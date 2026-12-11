@@ -120,6 +120,7 @@ data = {
         "foundations": "https://www.figma.com/design/GQOnlwl1HLPaJNCq0dS1bj/",
         "components": "https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/",
         "repo": "https://github.com/vigneshwaranv-droid/QP-OTT-Repo",
+        "site": "https://qp-ott-repo.vercel.app",
     },
 }
 (SITE / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))

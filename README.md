@@ -9,7 +9,7 @@ The **Quickplay OTT design system** in code form: the tokens, styles and compone
 
 Figma is the source of truth. Everything in this repo is exported from it and rebuilt with `scripts/build.py`.
 
-**Documentation site:** `site/` is a static docs site (foundations, components with previews, token reference, changelog) that re-themes live by brand, appearance, device and treatment. It deploys to Vercel with no build step (`vercel.json` serves `site/`). Preview locally with `python3 -m http.server -d site`.
+**Documentation site:** https://qp-ott-repo.vercel.app — `site/` is a static docs site (foundations, components with previews, token reference, changelog) that re-themes live by brand, appearance, device and treatment. It deploys to Vercel with no build step (`vercel.json` serves `site/`), and every push to `main` redeploys it automatically. Preview locally with `python3 -m http.server -d site`.
 
 ## How theming works
 
