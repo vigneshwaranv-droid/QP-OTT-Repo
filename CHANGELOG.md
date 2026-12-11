@@ -2,6 +2,15 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 0.9.1 — 11 Dec 2026
+
+- **Docs site:** a static documentation site in `site/`, deployable to Vercel.
+  - Foundations: color, typography, spacing, shape, elevation, motion, treatments and devices.
+  - Every component with a preview, its properties and Figma links.
+  - Searchable token reference, styles and changelog.
+  - Re-themes live by brand, appearance, device and treatment.
+- **Fix:** `weight-strong` type tokens now export as numeric font weights.
+
 ## 0.9.0 — 10 Dec 2026
 
 - **Repo:** first export of QP Foundations and QP OTT Components to GitHub. It contains DTCG token JSON, CSS custom properties, resolved values, styles and the component inventory.

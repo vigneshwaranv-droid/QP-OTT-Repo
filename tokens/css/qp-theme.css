@@ -242,8 +242,8 @@
   --qp-type-caption-sm-weight: 500;
   --qp-type-caption-sm-tracking: 0px;
   --qp-type-caption-sm-case: "none";
-  --qp-type-body-weight-strong: "Semi Bold";
-  --qp-type-caption-weight-strong: "Semi Bold";
+  --qp-type-body-weight-strong: 600;
+  --qp-type-caption-weight-strong: 600;
   --qp-shape-radius-badge: var(--qp-radius-sm);
   --qp-shape-radius-chip: var(--qp-radius-full);
   --qp-shape-radius-button: var(--qp-radius-full);
@@ -519,8 +519,8 @@
   --qp-type-caption-sm-weight: 500;
   --qp-type-caption-sm-tracking: 0px;
   --qp-type-caption-sm-case: "none";
-  --qp-type-body-weight-strong: "Semi Bold";
-  --qp-type-caption-weight-strong: "Semi Bold";
+  --qp-type-body-weight-strong: 600;
+  --qp-type-caption-weight-strong: 600;
   --qp-shape-radius-badge: var(--qp-radius-sm);
   --qp-shape-radius-chip: var(--qp-radius-full);
   --qp-shape-radius-button: var(--qp-radius-full);
@@ -796,8 +796,8 @@
   --qp-type-caption-sm-weight: 500;
   --qp-type-caption-sm-tracking: 0px;
   --qp-type-caption-sm-case: "none";
-  --qp-type-body-weight-strong: "Semi Bold";
-  --qp-type-caption-weight-strong: "Semi Bold";
+  --qp-type-body-weight-strong: 600;
+  --qp-type-caption-weight-strong: 600;
   --qp-shape-radius-badge: var(--qp-radius-sm);
   --qp-shape-radius-chip: var(--qp-radius-lg);
   --qp-shape-radius-button: var(--qp-radius-md);
@@ -1073,8 +1073,8 @@
   --qp-type-caption-sm-weight: 500;
   --qp-type-caption-sm-tracking: 0px;
   --qp-type-caption-sm-case: "none";
-  --qp-type-body-weight-strong: "Semi Bold";
-  --qp-type-caption-weight-strong: "Semi Bold";
+  --qp-type-body-weight-strong: 600;
+  --qp-type-caption-weight-strong: 600;
   --qp-shape-radius-badge: var(--qp-radius-sm);
   --qp-shape-radius-chip: var(--qp-radius-lg);
   --qp-shape-radius-button: var(--qp-radius-md);

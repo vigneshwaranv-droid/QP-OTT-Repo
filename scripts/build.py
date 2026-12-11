@@ -96,7 +96,7 @@ def css_value(var, raw):
     if t == "BOOLEAN":
         return "1" if raw else "0"
     s = str(raw)
-    if var["name"].endswith("/weight") and s.replace(" ", "").lower() in WEIGHTS:
+    if var["name"].split("/")[-1].startswith("weight") and s.replace(" ", "").lower() in WEIGHTS:
         return str(WEIGHTS[s.replace(" ", "").lower()])
     if s.startswith(("cubic-bezier", "linear", "ease", "steps")):
         return s
@@ -137,7 +137,7 @@ def dtcg_type(var):
         return "duration" if u == "ms" else "dimension" if u == "px" else "number"
     if n.endswith("/family"):
         return "fontFamily"
-    if n.endswith("/weight"):
+    if n.split("/")[-1].startswith("weight"):
         return "fontWeight"
     return "string"
 

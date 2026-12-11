@@ -2754,7 +2754,7 @@
         }
       },
       "weight-strong": {
-        "$type": "string",
+        "$type": "fontWeight",
         "$value": "Semi Bold",
         "$extensions": {
           "figma": {
@@ -3010,7 +3010,7 @@
         }
       },
       "weight-strong": {
-        "$type": "string",
+        "$type": "fontWeight",
         "$value": "Semi Bold",
         "$extensions": {
           "figma": {

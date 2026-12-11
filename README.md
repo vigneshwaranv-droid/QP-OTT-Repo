@@ -9,6 +9,8 @@ The **Quickplay OTT design system** in code form: the tokens, styles and compone
 
 Figma is the source of truth. Everything in this repo is exported from it and rebuilt with `scripts/build.py`.
 
+**Documentation site:** `site/` is a static docs site (foundations, components with previews, token reference, changelog) that re-themes live by brand, appearance, device and treatment. It deploys to Vercel with no build step (`vercel.json` serves `site/`). Preview locally with `python3 -m http.server -d site`.
+
 ## How theming works
 
 One component renders for any client by combining four independent switches. Each switch is a variable collection in Figma and a `data-` attribute in CSS:
@@ -71,8 +73,11 @@ components/
   README.md      Index of every Figma page with counts
   pages/*.md     Per page: each component, its variant axes and properties, usage notes, Figma links
   inventory.json Machine-readable inventory (names, keys, node ids, properties, descriptions)
+site/            Static documentation site (index.html, app.js, app.css, data.json, previews/, css/)
 figma-export/    Raw JSON pulled from the Figma files (input to the build)
-scripts/build.py Rebuilds tokens/, styles/ and components/ from figma-export/
+scripts/build.py      Rebuilds tokens/, styles/ and components/ from figma-export/
+scripts/build_site.py Rebuilds site/data.json and site/css/ from the above
+vercel.json      Vercel config: serves site/ as a static deployment
 CHANGELOG.md
 ```
 
@@ -106,7 +111,7 @@ Component keys in `inventory.json` let code or plugins import a component with `
 
 1. Publish the libraries in Figma.
 2. Re-export the raw JSON into `figma-export/`. It is the same data the Figma Plugin API returns for variables, styles and component sets.
-3. Run `python3 scripts/build.py`.
+3. Run `python3 scripts/build.py && python3 scripts/build_site.py`. Refresh `site/previews/` if components changed visually.
 4. Add an entry to `CHANGELOG.md` (keep it in step with the Change Log page in Figma), then commit.
 
 ## Open items
@@ -117,3 +122,4 @@ Component keys in `inventory.json` let code or plugins import a component with `
 - Sony yellow lacks contrast on the Light appearance. Frost selected chips look weak.
 - The **Brand Logo** set on the Navigation page has a placeholder property name ("Property 1") and no description.
 - The Device patterns pages (Mobile, Tablet, Web, TV) are still empty.
+- 17 component previews are still missing on the docs site, mostly on Commerce, because the Figma plan's tool-call limit was reached. They show "Preview pending" for now.
