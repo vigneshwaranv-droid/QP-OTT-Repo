@@ -63,13 +63,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------------------------------------------------------------- topbar */
 .brand { display: flex; align-items: center; gap: 10px; color: var(--qp-color-text-primary); text-decoration: none !important; }
-.brand-mark {
-  width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--qp-color-gradient-brand-start), var(--qp-color-gradient-brand-end));
-  color: var(--qp-color-text-on-brand);
-  box-shadow: 0 4px 16px -4px var(--qp-color-brand-primary-default);
-}
-.brand-mark svg { width: 18px; height: 18px; }
+.brand-mark { width: 32px; height: 32px; border-radius: 50%; display: block; flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-text strong { font-family: var(--site-display); font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
 .brand-text span { font-size: 11px; color: var(--qp-color-text-secondary); letter-spacing: .02em; }
