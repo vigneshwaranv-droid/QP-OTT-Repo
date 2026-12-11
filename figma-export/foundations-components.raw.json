@@ -1,27 +1,192 @@
 [
- {"page": "Icons", "id": "72:14", "sets": [
-  {"id": "72:65", "name": "Icon", "key": "ce01eb38d4dbf28fa65373ee40e638a7da476afd", "variants": 10,
-   "desc": "Brand- and device-aware icon. Swap \"Icon\" to any Hugeicons icon. Style/Corner come from Theme (icon/style/default|active, icon/corner); size and stroke from Device (size/icon/*, icon/stroke/*); color from the \"Color\" layer (default color/icon/primary — override with any color/icon/* token).",
-   "props": {"Icon": {"t": "SWAP"}, "Size": {"t": "VARIANT", "opts": ["XS", "SM", "MD", "LG", "XL"]}, "State": {"t": "VARIANT", "opts": ["Default", "Active"]}}},
-  {"id": "83:2754", "name": "Social Icons", "key": "2c475b90017a59a21880b67250ce4eada7a19ce6", "variants": 25,
-   "desc": "Official brand logos (full colour) for social sign-in, share targets and footers. Not themeable — brand colours are fixed by each owner. Mono logos (Apple, Instagram, GitHub, Medium) may be recoloured black or white only, for contrast. Use at Icon sizes (bind width/height to icon size tokens). Used by Social Button/* and Share Target in QP OTT Components.",
-   "props": {"Variant": {"t": "VARIANT", "opts": "25 options"}}},
-  {"id": "103:561", "name": "Custom Glyphs", "key": "f611ee16abbe2b96400a8ef5391079c1294e046c", "variants": 2,
-   "desc": "Glyphs missing from Hugeicons, drawn on the same 24 px grid with 1.5 px rounded strokes. Use through the Icon component's Icon swap (the glyph is a mask, so colour comes from Icon). Volume = sound on; Volume Off = muted.",
-   "props": {"Glyph": {"t": "VARIANT", "opts": ["Volume", "Volume Off"]}}}
- ], "comps": []},
- {"page": "Device Frames", "id": "54:2", "sets": [
-  {"id": "62:216", "name": "Device Frame", "key": "af08b1a5cce9088186c5a8f8e05ad7ca852ea030", "variants": 12,
-   "desc": "Device frames for every supported target. Each variant carries its Device mode (type, spacing, sizes, radius, grid follow automatically) and Grid/Columns. Set Theme mode on instances for the brand.",
-   "props": {"Device": {"t": "VARIANT", "opts": ["Mobile", "Tablet", "Web", "TV"]}, "Size": {"t": "VARIANT", "opts": ["Android 412×917", "iOS 402×874", "Android Portrait 800×1280", "Android Landscape 1280×800", "iPad Portrait 834×1194", "iPad Landscape 1194×834", "1920×1080", "1440×900", "1024×768", "744×1133", "412×915"]}}}
- ], "comps": []},
- {"page": "Illustration & Artwork", "id": "57:2", "sets": [
-  {"id": "57:45", "name": "Artwork", "key": "0c2914ece66cd25c1df6ca16ceb862a00b46d902", "variants": 21,
-   "desc": "Artwork placeholder by aspect ratio and state (Image, Skeleton loading, Fallback when the image fails). Radius bound to shape/radius/thumbnail (brand × device). Swap the fill for real artwork; keep the scrim when text overlays the image.",
-   "props": {"Ratio": {"t": "VARIANT", "opts": ["16:9", "2:3", "1:1", "4:3", "3:4", "21:9", "9:16"]}, "State": {"t": "VARIANT", "opts": ["Image", "Skeleton", "Fallback"]}}}
- ], "comps": [
-  {"name": "Illustration/No Results"}, {"name": "Illustration/Connection Error"}, {"name": "Illustration/Empty List"}
- ]},
- {"page": "Color Treatments", "id": "18:2", "sets": [], "comps": [{"name": "Treatment Specimen"}]},
- {"page": "Typography", "id": "32:2", "sets": [], "comps": [{"name": "Type Specimen"}]}
+ {
+  "page": "Icons",
+  "id": "72:14",
+  "sets": [
+   {
+    "id": "72:65",
+    "name": "Icon",
+    "key": "ce01eb38d4dbf28fa65373ee40e638a7da476afd",
+    "variants": 10,
+    "desc": "Brand- and device-aware icon. Swap \"Icon\" to any Hugeicons icon. Style/Corner come from Theme (icon/style/default|active, icon/corner); size and stroke from Device (size/icon/*, icon/stroke/*); color from the \"Color\" layer (default color/icon/primary — override with any color/icon/* token).",
+    "props": {
+     "Icon": {
+      "t": "SWAP"
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "XS",
+       "SM",
+       "MD",
+       "LG",
+       "XL"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Active"
+      ]
+     }
+    }
+   },
+   {
+    "id": "83:2754",
+    "name": "Social Icons",
+    "key": "2c475b90017a59a21880b67250ce4eada7a19ce6",
+    "variants": 25,
+    "desc": "Official brand logos (full colour) for social sign-in, share targets and footers. Not themeable — brand colours are fixed by each owner. Mono logos (Apple, Instagram, GitHub, Medium) may be recoloured black or white only, for contrast. Use at Icon sizes (bind width/height to icon size tokens). Used by Social Button/* and Share Target in QP OTT Components.",
+    "props": {
+     "Variant": {
+      "t": "VARIANT",
+      "opts": "25 options"
+     }
+    }
+   },
+   {
+    "id": "103:561",
+    "name": "Custom Glyphs",
+    "key": "f611ee16abbe2b96400a8ef5391079c1294e046c",
+    "variants": 2,
+    "desc": "Glyphs missing from Hugeicons, drawn on the same 24 px grid with 1.5 px rounded strokes. Use through the Icon component's Icon swap (the glyph is a mask, so colour comes from Icon). Volume = sound on; Volume Off = muted.",
+    "props": {
+     "Glyph": {
+      "t": "VARIANT",
+      "opts": [
+       "Volume",
+       "Volume Off"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": []
+ },
+ {
+  "page": "Device Frames",
+  "id": "54:2",
+  "sets": [
+   {
+    "id": "62:216",
+    "name": "Device Frame",
+    "key": "af08b1a5cce9088186c5a8f8e05ad7ca852ea030",
+    "variants": 12,
+    "desc": "Device frames for every supported target. Each variant carries its Device mode (type, spacing, sizes, radius, grid follow automatically) and Grid/Columns. Set Theme mode on instances for the brand.",
+    "props": {
+     "Device": {
+      "t": "VARIANT",
+      "opts": [
+       "Mobile",
+       "Tablet",
+       "Web",
+       "TV"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "Android 412×917",
+       "iOS 402×874",
+       "Android Portrait 800×1280",
+       "Android Landscape 1280×800",
+       "iPad Portrait 834×1194",
+       "iPad Landscape 1194×834",
+       "1920×1080",
+       "1440×900",
+       "1024×768",
+       "744×1133",
+       "412×915"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": []
+ },
+ {
+  "page": "Illustration & Artwork",
+  "id": "57:2",
+  "sets": [
+   {
+    "id": "110:92",
+    "name": "Logo",
+    "key": "3c03a5fbd6995146279cf6fc9a7240a4c5e91b48",
+    "variants": 4,
+    "desc": "Quickplay flame logo. Brand colours are fixed (#F36525 orange, white) and not themeable. Color = default on any background; Reverse = on orange or brand-coloured backgrounds; Glyph = flame only, orange, for light surfaces; Mono = white flame only, for photography and dark video. Scales freely (vector, constraints Scale). Keep clear space of a quarter of the logo height; do not recolour, rotate, outline or add effects.",
+    "props": {
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Color",
+       "Reverse",
+       "Glyph",
+       "Mono"
+      ]
+     }
+    }
+   },
+   {
+    "id": "57:45",
+    "name": "Artwork",
+    "key": "0c2914ece66cd25c1df6ca16ceb862a00b46d902",
+    "variants": 21,
+    "desc": "Artwork placeholder by aspect ratio and state (Image, Skeleton loading, Fallback when the image fails). Radius bound to shape/radius/thumbnail (brand × device). Swap the fill for real artwork; keep the scrim when text overlays the image.",
+    "props": {
+     "Ratio": {
+      "t": "VARIANT",
+      "opts": [
+       "16:9",
+       "2:3",
+       "1:1",
+       "4:3",
+       "3:4",
+       "21:9",
+       "9:16"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Image",
+       "Skeleton",
+       "Fallback"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "name": "Illustration/No Results"
+   },
+   {
+    "name": "Illustration/Connection Error"
+   },
+   {
+    "name": "Illustration/Empty List"
+   }
+  ]
+ },
+ {
+  "page": "Color Treatments",
+  "id": "18:2",
+  "sets": [],
+  "comps": [
+   {
+    "name": "Treatment Specimen"
+   }
+  ]
+ },
+ {
+  "page": "Typography",
+  "id": "32:2",
+  "sets": [],
+  "comps": [
+   {
+    "name": "Type Specimen"
+   }
+  ]
+ }
 ]

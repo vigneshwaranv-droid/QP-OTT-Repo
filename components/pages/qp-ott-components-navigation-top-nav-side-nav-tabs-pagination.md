@@ -9,7 +9,7 @@ Docs frames: [Navigation · Docs](https://www.figma.com/design/f8wZN3ElehsAASLPg
 | [Avatar](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=79-118) | 8 | **Initials** (text)<br>**Type**: Image / Initials<br>**Size**: XS / SM / MD / LG |
 | [Nav Item](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=79-183) | 6 | **Label** (text)<br>**Show Label** (bool, on)<br>**Selected**: False / True<br>**State**: Default / Pressed / Focused |
 | [Bottom Navigation](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=79-445) | 5 | **Style**: Solid / Floating / Centre action<br>**Items**: 4 / 5 |
-| [Brand Logo](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=203-13485) | 3 | **Property 1**: Default / Sonyliv / Variant3 |
+| [Brand Logo](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=203-13485) | 4 | **Brand**: Quickplay / Sony LIV / Sony LIV Side Nav / Quickplay Mark |
 | [Top Bar](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=80-620) | 9 | **Title** (text)<br>**Type**: Home / Detail / Title<br>**Background**: Transparent / Solid / Glass |
 | [Web Nav Link](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=80-645) | 6 | **Label** (text)<br>**Selected**: False / True<br>**State**: Default / Hover / Focused |
 | [Web Header](https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/?node-id=80-814) | 3 | **Background**: Transparent / Solid / Glass |
@@ -38,6 +38,12 @@ Key `382fc7c8f35dbb845ff7630205213f9c1c0f9bf0` · default size 72×56
 Mobile primary navigation, 4–5 destinations. Solid: full-width bar with a hairline top edge, height size/nav/bottom + safe area. Floating: inset glass pill (moodboard), 16 px from the edges and above the home indicator. Centre action: raised brand button in the middle slot. Fill / stroke / blur follow Treatment · Surfaces › Nav (Static / Gradient / Frost). Swap each item's Selected; hide on scroll down, show on scroll up.
 
 Key `a205177089f2f66eb549952871fa90b52020dd54` · default size 412×64
+
+### Brand Logo
+
+Client logo slot used by Top Bar, Web Header and Side Nav. Quickplay = flame mark + wordmark (reference brand); Quickplay Mark = flame only, for the collapsed Side Nav rail; Sony LIV = square mark; Sony LIV Side Nav = mark + Subscribe Nudge for the web / TV side navigation. Add a variant per client; keep height 24 (size/logo/height) and never recolour a client's mark.
+
+Key `c923fb6f4de978bab09858d2d08d72fbcecd34a6` · default size 118×24
 
 ### Top Bar
 

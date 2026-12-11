@@ -291,6 +291,14 @@ pre.code .c { color: #8d93a1; } pre.code .s { color: #8ee8fa; } pre.code .k { co
 .toc a:hover .chip { border-color: var(--qp-color-border-strong); color: var(--qp-color-text-primary); }
 .preview-note { display: flex; gap: 10px; align-items: center; margin-top: 16px; padding: 10px 14px; border-radius: 10px; background: var(--qp-color-surface-default); color: var(--qp-color-text-secondary); font-size: 12.5px; }
 
+/* patterns */
+.page.wide { max-width: 1400px; }
+.pattern { margin-top: 48px; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.pattern-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.pattern-head h2 { margin-top: 0; }
+.pattern-scroll { overflow-x: auto; border-radius: var(--r-lg); border: 1px solid var(--qp-color-border-subtle); background: #101010; cursor: zoom-in; scrollbar-width: thin; }
+.pattern-scroll img { display: block; height: min(560px, 62vh); width: auto; max-width: none; }
+
 /* tokens page */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0 16px; }
 .filters input { height: 36px; min-width: 260px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--qp-color-border-subtle); background: var(--qp-color-surface-default); color: var(--qp-color-text-primary); font: inherit; }
@@ -311,6 +319,10 @@ pre.code .c { color: #8d93a1; } pre.code .s { color: #8ee8fa; } pre.code .k { co
 /* lightbox */
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(4,5,8,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px; }
 .lightbox[hidden] { display: none; }
+.lightbox.wide { overflow: auto; justify-content: flex-start; align-items: flex-start; padding: 64px 24px 24px; }
+.lightbox.wide img { max-width: none; max-height: none; height: calc(100vh - 120px); }
+.lightbox.wide .lb-close { position: fixed; z-index: 2; background: rgba(0,0,0,.5); }
+.lightbox.wide .lb-caption { position: fixed; top: 8px; left: 24px; }
 .lightbox img { max-width: 100%; max-height: calc(100vh - 140px); object-fit: contain; }
 .lb-close { position: absolute; top: 16px; right: 16px; color: #fff; }
 .lb-caption { color: rgba(255,255,255,.7); margin-top: 16px; font-weight: 600; }

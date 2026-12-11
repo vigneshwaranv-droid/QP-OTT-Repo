@@ -2,6 +2,28 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 0.10.0 — 11 Dec 2026
+
+- **Logo**
+  - The Quickplay flame logo is a vector Logo component in QP Foundations, with four styles: Color, Reverse, Glyph and Mono.
+  - It appears on both Figma covers and in Brand Logo.
+  - Brand Logo's property is now called Brand: Quickplay, Quickplay Mark, Sony LIV and Sony LIV Side Nav. The collapsed Side Nav uses the mark only.
+- **Device patterns:** Mobile, Tablet, Web and TV Patterns pages, assembled from library components.
+  - Mobile: browse; title & watch; search & library; Shorts; sign in & plans.
+  - Tablet: portrait and landscape.
+  - Web: browse; title & watch; search.
+  - TV: browse; title & watch; system moments.
+  - New screens: players with live widgets; search; My List empty; offline; sign in; tablet portrait and landscape; TV audio & subtitles, widgets and exit dialog.
+- **Fixes**
+  - Play, pause, next and the IMDb star are now filled (Icon State=Active) in cards, metadata, the player and Shorts.
+  - Selected Chip, Segment and Pill Tab get a solid outline at `border/selected`, so Frost selection is clear.
+  - The Rail Arrow fade is bound to `color/scrim/canvas/*` and follows light themes.
+  - 32 small brand indicators (tab underlines, radio rings, dots, progress) now use `color/border/brand`.
+- **Contrast:** Sony LIV Light `color/border/brand` is now the deep amber `sony-liv/primary/900` (about 5:1). Quickplay Light `color/brand/secondary/hover` is now `secondary/600`.
+- **Docs site**
+  - New Patterns area for every device.
+  - All 155 component previews are in place, and the logo is on the site.
+
 ## 0.9.1 — 11 Dec 2026
 
 - **Docs site:** a static documentation site in `site/`, deployable to Vercel.

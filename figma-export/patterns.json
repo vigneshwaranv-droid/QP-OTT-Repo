@@ -1,0 +1,23 @@
+[
+ {"device":"Mobile","slug":"mobile","pageId":"1:19","intro":"Phones in portrait. Tab-root pages use the Top Bar and Bottom Navigation; pushed pages hide the Bottom Navigation and show a back button.",
+  "sections":[
+   {"id":"223:2","img":"mobile-1-browse","title":"Browse","desc":"Tab-root pages: Top Bar (transparent over the hero, solid on scroll) and Bottom Navigation. Home opens on a full-bleed hero or a card-carousel hero, then rails. Sports clients lead with live matches. Pulse (Shorts) enters from a contextual rail or the floating Pulse button."},
+   {"id":"223:5","img":"mobile-2-title-watch","title":"Title & watch","desc":"Pushed pages: the Bottom Navigation hides and a back button appears. The detail page leads with the artwork, metadata and one primary action. Playback starts inline in portrait with widgets below, and rotating goes full-screen landscape."},
+   {"id":"223:8","img":"mobile-3-search-library","title":"Search & library","desc":"Search keeps the Bottom Navigation. Results are a poster grid with filter chips. My List and Downloads share one tab with Underline tabs; an empty list always offers a way forward. Offline keeps a path to Downloads."},
+   {"id":"223:11","img":"mobile-4-shorts","title":"Shorts & Microdrama","desc":"Full-screen vertical player with the action rail; the system bars stay hidden. The full flow, with polls, sports stories and locked episodes, is on the Shorts page."},
+   {"id":"223:14","img":"mobile-5-signin-plans","title":"Sign in & plans","desc":"Sign in offers the providers the client supports, then phone and email. Plans change most between brands: with or without preview, SVOD tiers, TVOD rent or buy, and bundles."}]},
+ {"device":"Tablet","slug":"tablet","pageId":"1:20","intro":"Tablets in both orientations. Portrait keeps the mobile model at tablet scale; landscape swaps the Bottom Navigation for the collapsed Side Nav rail.",
+  "sections":[
+   {"id":"228:2","img":"tablet-1-portrait","title":"Portrait","desc":"Top Bar and a Solid Bottom Navigation stretched to the width. The Tablet device mode makes type, spacing and card sizes larger, so rails show more cards. Detail pages put metadata left-aligned beside wider artwork; the player stays inline with widgets below."},
+   {"id":"228:5","img":"tablet-2-landscape","title":"Landscape","desc":"Rotating swaps the Bottom Navigation for the collapsed Side Nav rail (Web, 100 px), so content keeps the full height. Same destinations, same order. The player goes full-screen; widgets open as the side panel."}]},
+ {"device":"Web","slug":"web","pageId":"1:21","intro":"Browsers from 412 to 1920 px. Side Nav expanded at 1440 and above, collapsed rail below; the Web Header is the alternative for classic sites.",
+  "sections":[
+   {"id":"231:2","img":"web-1-browse","title":"Browse","desc":"Hero, then rails with arrows on hover. Cards expand into the Web Hover Preview after a short delay."},
+   {"id":"231:5","img":"web-2-title-watch","title":"Title & watch","desc":"Detail pages keep left-aligned metadata over the backdrop. The player uses a bottom control bar with PiP and full screen; live sports open the widget panel beside the video, which shrinks to make room."},
+   {"id":"231:8","img":"web-3-search","title":"Search","desc":"Search opens as a page with the field focused and filter chips; results use landscape cards with the standard gutter."}]},
+ {"device":"TV","slug":"tv","pageId":"1:22","intro":"Ten-foot UI driven by the D-pad, at 1920 × 1080. Focus is always visible, and Back always closes the topmost layer first.",
+  "sections":[
+   {"id":"233:5","img":"tv-1-browse","title":"Browse","desc":"The Side Nav rail sits on the left and expands when focus moves left; Subscribe Now is the first item for non-subscribers. Cards scale up with the focus ring and glow, and rails keep the focused card in the same column as focus moves down."},
+   {"id":"233:8","img":"tv-2-title-watch","title":"Title & watch","desc":"No top chrome while watching: the title, Skip Intro (focused automatically) and the seek bar show, then hide after 5 s. Audio & subtitles and live widgets open as panels over the dimmed video."},
+   {"id":"233:11","img":"tv-3-system","title":"System moments","desc":"Exit confirmation when Back is pressed on Home: a centred Large dialog with focus starting on the safe option."}]}
+]

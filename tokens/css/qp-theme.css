@@ -310,7 +310,7 @@
   --qp-color-brand-primary-pressed: var(--qp-quickplay-base-primary-700);
   --qp-color-brand-primary-subtle: var(--qp-quickplay-base-primary-alpha-16);
   --qp-color-brand-secondary-default: var(--qp-quickplay-base-secondary-600);
-  --qp-color-brand-secondary-hover: var(--qp-quickplay-base-secondary-500);
+  --qp-color-brand-secondary-hover: var(--qp-quickplay-base-secondary-600);
   --qp-color-brand-secondary-pressed: var(--qp-quickplay-base-secondary-700);
   --qp-color-focus-ring: var(--qp-quickplay-base-primary-600);
   --qp-color-focus-glow: var(--qp-quickplay-base-primary-alpha-24);
@@ -858,7 +858,7 @@
   --qp-color-border-default: var(--qp-core-alpha-black-12);
   --qp-color-border-subtle: var(--qp-core-alpha-black-8);
   --qp-color-border-strong: var(--qp-core-alpha-black-30);
-  --qp-color-border-brand: var(--qp-sony-liv-primary-600);
+  --qp-color-border-brand: var(--qp-sony-liv-primary-900);
   --qp-color-brand-primary-default: var(--qp-sony-liv-primary-400);
   --qp-color-brand-primary-hover: var(--qp-sony-liv-primary-300);
   --qp-color-brand-primary-pressed: var(--qp-sony-liv-primary-600);

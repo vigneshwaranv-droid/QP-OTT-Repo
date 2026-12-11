@@ -93,7 +93,7 @@ Units: sizes, spacing, radius, blur and type are `px`; durations are `ms`; ratio
 
 ## Components
 
-Browse [components/README.md](components/README.md). The page groups are:
+Browse [components/README.md](components/README.md). Full-screen flows for every device are on the Mobile, Tablet, Web and TV Patterns pages in Figma, and on the docs site under Patterns. The page groups are:
 
 - **Core:** Actions, Selection, Status, Inputs
 - **Content:** Card, Rail, Hero & Spotlight, Metadata
@@ -116,10 +116,8 @@ Component keys in `inventory.json` let code or plugins import a component with `
 
 ## Open items
 
-- Publish QP Foundations so the new **Custom Glyphs** (Volume, Volume Off) are available. Then swap the local glyphs on the Shorts page to them.
-- The Filled glyph style is overridden by the theme icon style (IMDb star, play).
-- The Rail Arrow edge fade is a fixed near-black. Bind it to the canvas colour for light themes.
-- Sony yellow lacks contrast on the Light appearance. Frost selected chips look weak.
-- The **Brand Logo** set on the Navigation page has a placeholder property name ("Property 1") and no description.
-- The Device patterns pages (Mobile, Tablet, Web, TV) are still empty.
-- 17 component previews are still missing on the docs site, mostly on Commerce, because the Figma plan's tool-call limit was reached. They show "Preview pending" for now.
+- **Publish QP Foundations.** This rolls out the Custom Glyphs (Volume, Volume Off), the Logo component and the Sony LIV Light contrast fixes. After that:
+  - accept the library update in QP OTT Components;
+  - swap the local volume glyphs on the Shorts page to the Foundations Custom Glyphs.
+- **Sony LIV Light:** fills stay brand yellow with dark labels, and indicators use `color/border/brand`. Review any custom yellow text placed on light surfaces.
+- **Brand Logo:** add a variant for each new client as clients are onboarded.

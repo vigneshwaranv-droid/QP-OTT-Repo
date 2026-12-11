@@ -111,6 +111,24 @@
    "id": "57:2",
    "sets": [
     {
+     "id": "110:92",
+     "name": "Logo",
+     "key": "3c03a5fbd6995146279cf6fc9a7240a4c5e91b48",
+     "variants": 4,
+     "desc": "Quickplay flame logo. Brand colours are fixed (#F36525 orange, white) and not themeable. Color = default on any background; Reverse = on orange or brand-coloured backgrounds; Glyph = flame only, orange, for light surfaces; Mono = white flame only, for photography and dark video. Scales freely (vector, constraints Scale). Keep clear space of a quarter of the logo height; do not recolour, rotate, outline or add effects.",
+     "props": {
+      "Style": {
+       "t": "VARIANT",
+       "opts": [
+        "Color",
+        "Reverse",
+        "Glyph",
+        "Mono"
+       ]
+      }
+     }
+    },
+    {
      "id": "57:45",
      "name": "Artwork",
      "key": "0c2914ece66cd25c1df6ca16ceb862a00b46d902",
@@ -3033,17 +3051,18 @@
      "id": "203:13485",
      "name": "Brand Logo",
      "key": "c923fb6f4de978bab09858d2d08d72fbcecd34a6",
-     "desc": "",
-     "variants": 3,
+     "desc": "Client logo slot used by Top Bar, Web Header and Side Nav. Quickplay = flame mark + wordmark (reference brand); Quickplay Mark = flame only, for the collapsed Side Nav rail; Sony LIV = square mark; Sony LIV Side Nav = mark + Subscribe Nudge for the web / TV side navigation. Add a variant per client; keep height 24 (size/logo/height) and never recolour a client's mark.",
+     "variants": 4,
      "w": 118,
      "h": 24,
      "props": {
-      "Property 1": {
+      "Brand": {
        "t": "VARIANT",
        "opts": [
-        "Default",
-        "Sonyliv",
-        "Variant3"
+        "Quickplay",
+        "Sony LIV",
+        "Sony LIV Side Nav",
+        "Quickplay Mark"
        ]
       }
      }

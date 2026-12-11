@@ -95,6 +95,8 @@
       <div class="nav-group"><div class="nav-title">Components</div>
         ${link("/components", "All components", count(compPages().reduce((a, p) => a + p.items.length, 0)))}
         ${compPages().map((p) => link("/components/" + p.slug, navLabel(p), count(p.items.length))).join("")}</div>
+      <div class="nav-group"><div class="nav-title">Patterns</div>
+        ${(D.patterns || []).map((d) => link("/patterns/" + d.slug, d.device, count(d.sections.length))).join("")}</div>
       <div class="nav-group"><div class="nav-title">Reference</div>
         ${link("/tokens", "Tokens", count(D.tokens.length))}${link("/styles", "Styles", count(D.styles.text.length + D.styles.effect.length + D.styles.paint.length))}</div>
       <div class="nav-group"><div class="nav-title">Sources</div>
@@ -147,6 +149,7 @@
         <div class="hero-actions">
           <a class="btn primary" href="#/components">Browse components</a>
           <a class="btn" href="#/foundations/color">Foundations</a>
+          <a class="btn" href="#/patterns/mobile">Device patterns</a>
           <a class="btn" href="${D.files.repo}" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
         <div class="stats">
@@ -443,6 +446,20 @@
     while (depth > 0) { out.push("</ul>"); depth--; }
     return out.join("");
   }
+  function pagePatterns(slugName) {
+    const d = (D.patterns || []).find((x) => x.slug === slugName) || D.patterns[0];
+    const figma = (id) => `https://www.figma.com/design/${D.files.components.split("/design/")[1].split("/")[0]}/?node-id=${String(id).replace(":", "-")}`;
+    const secs = d.sections.map((s) => `<section class="pattern" id="p-${slug(s.title)}">
+        <div class="pattern-head"><div><h2>${esc(s.title)}</h2><p class="sub">${esc(s.desc)}</p></div>
+          <a class="btn" href="${figma(s.id)}" target="_blank" rel="noopener">Open in Figma ↗</a></div>
+        <div class="pattern-scroll" data-zoom="${s.src}" data-cap="${esc(d.device + " · " + s.title)}"><img src="${s.src}" alt="${esc(d.device + " " + s.title + " screens")}" loading="lazy" style="aspect-ratio:${s.w}/${s.h}"></div>
+      </section>`).join("");
+    return `<div class="page wide">${head("Patterns", d.device + " patterns", esc(d.intro), `<a class="btn" href="${figma(d.pageId)}" target="_blank" rel="noopener">Open ${esc(d.device)} Patterns in Figma ↗</a>`)}
+      <div class="toc">${d.sections.map((s) => `<a href="#/patterns/${d.slug}/${slug(s.title)}"><span class="chip">${esc(s.title)}</span></a>`).join("")}</div>
+      <div class="preview-note">Full screens assembled from the library components, with the device mode set on each frame. Scroll sideways or click to zoom.</div>
+      ${secs}</div>`;
+  }
+
   const pageChangelog = () => `<div class="page">${head("Start", "Changelog", "What changed, and when. Mirrors the Change Log page in Figma.")}<div class="md">${md(D.changelog)}</div></div>`;
 
   // ---------------------------------------------------------------- router
@@ -464,6 +481,7 @@
     else if (parts[0] === "tokens") { const q = new URLSearchParams(query || "").get("q"); html = pageTokens(q); after = mountTokens; }
     else if (parts[0] === "styles") html = pageStyles();
     else if (parts[0] === "changelog") html = pageChangelog();
+    else if (parts[0] === "patterns") { html = pagePatterns(parts[1]); active = "/patterns/" + (parts[1] || "mobile"); if (parts[2] && !keepScroll) after = () => { const el = document.getElementById("p-" + parts[2]); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }; }
     else html = pageOverview(), active = "/";
     $("#main").innerHTML = html;
     renderSidebar(active);
@@ -479,6 +497,7 @@
   function buildIndex() {
     INDEX = [];
     D.pages.forEach((p) => p.items.forEach((i) => { if (i.id || i.desc) INDEX.push({ kind: "Component", label: i.name, sub: navLabel(p), href: `#/components/${p.slug}/${slug(i.name)}`, hay: (i.name + " " + p.title + " " + i.desc).toLowerCase() }); }));
+    (D.patterns || []).forEach((d) => d.sections.forEach((s) => INDEX.push({ kind: "Pattern", label: d.device + " · " + s.title, sub: "Patterns", href: `#/patterns/${d.slug}/${slug(s.title)}`, hay: (d.device + " " + s.title + " " + s.desc).toLowerCase() })));
     FOUNDATION_PAGES.forEach(([k, l]) => INDEX.push({ kind: "Foundation", label: l, sub: "Foundations", href: "#/foundations/" + k, hay: l.toLowerCase() }));
     D.tokens.forEach((t) => INDEX.push({ kind: "Token", label: t.n, sub: t.c, href: "#/tokens?q=" + encodeURIComponent(t.n), hay: (t.n + " " + t.css).toLowerCase() }));
   }
@@ -511,8 +530,8 @@
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-copy]"); if (c) { copy(c.dataset.copy); return; }
     const z = e.target.closest("[data-zoom]");
-    if (z) { const lb = $("#lightbox"); $("img", lb).src = z.dataset.zoom; $(".lb-caption", lb).textContent = z.dataset.cap || ""; lb.hidden = false; return; }
-    if (e.target.closest(".lightbox")) $("#lightbox").hidden = true;
+    if (z) { const lb = $("#lightbox"); lb.classList.toggle("wide", z.dataset.zoom.startsWith("patterns/")); $("img", lb).src = z.dataset.zoom; $(".lb-caption", lb).textContent = z.dataset.cap || ""; lb.hidden = false; return; }
+    if (e.target.closest(".lb-close") || (e.target.closest(".lightbox") && !$("#lightbox").classList.contains("wide"))) $("#lightbox").hidden = true;
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#lightbox").hidden = true; });
   document.addEventListener("mouseover", (e) => { const d = e.target.closest(".motion-demo"); $$(".motion-demo").forEach((x) => x.classList.toggle("motion-play", x === d)); });

@@ -109,6 +109,13 @@ for k in styles:
 
 changelog = (ROOT / "CHANGELOG.md").read_text()
 
+PATTERNS = json.loads((ROOT / "figma-export/patterns.json").read_text())
+PDIMS = json.loads((SITE / "patterns/_dims.json").read_text()) if (SITE / "patterns/_dims.json").exists() else {}
+for dev in PATTERNS:
+    for sec in dev["sections"]:
+        sec["src"] = f"patterns/{sec['img']}.webp"
+        sec["w"], sec["h"] = PDIMS.get(sec["img"], [None, None])
+
 data = {
     "generated": "2026-12-11",
     "modes": {c: col["modes"] for c, col in cols.items()},
@@ -116,6 +123,7 @@ data = {
     "styles": styles,
     "pages": pages,
     "changelog": changelog,
+    "patterns": PATTERNS,
     "files": {
         "foundations": "https://www.figma.com/design/GQOnlwl1HLPaJNCq0dS1bj/",
         "components": "https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/",

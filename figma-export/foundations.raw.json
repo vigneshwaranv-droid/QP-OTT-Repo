@@ -3459,9 +3459,10 @@
        "alias": "sony-liv/primary/400"
       },
       "Sony LIV · Light": {
-       "alias": "sony-liv/primary/600"
+       "alias": "sony-liv/primary/900"
       }
-     }
+     },
+     "description": "Brand-coloured outlines and small indicators (selected underline, active dot, focus accents). Must reach 3:1 against the canvas, so it is darker than brand/primary on light appearances (Sony LIV Light uses the deep amber)."
     },
     {
      "name": "color/brand/primary/default",
@@ -3597,7 +3598,7 @@
        "alias": "quickplay-base/secondary/400"
       },
       "Quickplay Base · Light": {
-       "alias": "quickplay-base/secondary/500"
+       "alias": "quickplay-base/secondary/600"
       },
       "Sony LIV · Dark": {
        "alias": "sony-liv/secondary/400"

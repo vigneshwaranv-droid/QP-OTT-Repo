@@ -326,6 +326,7 @@
       "brand": {
         "$type": "color",
         "$value": "{quickplay-base.primary.500}",
+        "$description": "Brand-coloured outlines and small indicators (selected underline, active dot, focus accents). Must reach 3:1 against the canvas, so it is darker than brand/primary on light appearances (Sony LIV Light uses the deep amber).",
         "$extensions": {
           "figma": {
             "scopes": [
