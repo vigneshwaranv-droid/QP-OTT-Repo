@@ -1,0 +1,4765 @@
+[
+ {
+  "page": "Actions · Button, Icon Button, Link",
+  "id": "1:5",
+  "sets": [
+   {
+    "id": "7:512",
+    "name": "Button/Primary",
+    "key": "26c66181233782ab1bd447d5d253e4ed76370710",
+    "desc": "Primary button. Fill, edge and blur from Treatment/Action/Primary/* (Static · Gradient · Frost via the Treatment · Actions mode); label/icon action/primary/content. Height size/control/*, padding space/component/button-x (SM: space/sm), gap space/component/inline (Device). Radius shape/radius/button (brand × device). Hover/Pressed = state layer (color/surface/hover|pressed); Focused = focus ring (color/focus/ring, border/focus) + Elevation/Focus Glow; Disabled = 40% opacity. Loading = spinner (content color, icon size) replaces the label; width preserved. One Primary per view.",
+    "variants": 18,
+    "w": 72,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Button"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled",
+       "Loading"
+      ]
+     }
+    }
+   },
+   {
+    "id": "7:753",
+    "name": "Button/Secondary",
+    "key": "00b0b5dd16d3d192d272143781f169cd93e04806",
+    "desc": "Secondary button. Fill, edge and blur from Treatment/Action/Secondary/* (Static · Gradient · Frost via the Treatment · Actions mode); label/icon action/secondary/content. Height size/control/*, padding space/component/button-x (SM: space/sm), gap space/component/inline (Device). Radius shape/radius/button (brand × device). Hover/Pressed = state layer (color/surface/hover|pressed); Focused = focus ring (color/focus/ring, border/focus) + Elevation/Focus Glow; Disabled = 40% opacity. Loading = spinner (content color, icon size) replaces the label; width preserved. One Primary per view.",
+    "variants": 18,
+    "w": 72,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Button"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled",
+       "Loading"
+      ]
+     }
+    }
+   },
+   {
+    "id": "7:994",
+    "name": "Button/Tertiary",
+    "key": "8869042da7c3841938ddc7cfbb1448e920b78976",
+    "desc": "Tertiary (text) button — lowest emphasis: Skip, No, Cancel, See all. No container; label/icon color/text/primary. Height size/control/*, padding space/component/button-x (SM: space/sm), gap space/component/inline (Device). Radius shape/radius/button (brand × device). Hover/Pressed = state layer (color/surface/hover|pressed); Focused = focus ring (color/focus/ring, border/focus) + Elevation/Focus Glow; Disabled = 40% opacity. Loading = spinner (content color, icon size) replaces the label; width preserved. One Primary per view.",
+    "variants": 18,
+    "w": 70,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Button"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled",
+       "Loading"
+      ]
+     }
+    }
+   },
+   {
+    "id": "12:505",
+    "name": "Button/Outline",
+    "key": "9d48faea0ffa38065446f9532d2937fd7d610db1",
+    "desc": "Outline button — bordered, no fill (secondary actions in groups: + Watchlist, Like, Share). Border color/border/strong at border/default width; label/icon color/text/primary. Size, spacing, radius, states as Button/Primary.",
+    "variants": 18,
+    "w": 72,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Button"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled",
+       "Loading"
+      ]
+     }
+    }
+   },
+   {
+    "id": "24:2386",
+    "name": "Button/Premium",
+    "key": "3189432558d91f296d1ece256c17d51d3974d1a7",
+    "desc": "Premium / upgrade CTA (Subscribe, Upgrade, Unlock). Always the brand premium gradient (Gradient/Premium), independent of the Actions treatment, with paint/badge/premium/on-gradient content and a crown icon by default. Size, spacing, radius and states (incl. Loading) as Button/Primary. Monetisation moments only — max one per view.",
+    "variants": 18,
+    "w": 107,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Upgrade"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled",
+       "Loading"
+      ]
+     }
+    }
+   },
+   {
+    "id": "25:2719",
+    "name": "Button/Destructive",
+    "key": "1749c3b07960da743c7219f2c66de5f133157e9e",
+    "desc": "Destructive actions — Log out, Remove from Watchlist, Delete download, Cancel subscription. Style Outline (bordered) or Text; label, icon and border use color/status/error/text (passes AA in every brand mode). No filled destructive: confirm in a dialog whose primary action is a neutral Button. Size, spacing, radius, states as Button.",
+    "variants": 30,
+    "w": 72,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Button"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Outline",
+       "Text"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "13:529",
+    "name": "Icon Button/Primary",
+    "key": "221554eb1018672532d8ad6fad5c93aea11a2c7b",
+    "desc": "Primary icon button. Filled hero action (big Play). Treatment/Action/Primary/*; icon action/primary/content. Size = size/control/* square (Device); icon Icon SM/MD/LG. Shape: Circle (full) or Square (shape/radius/input). States as Button. Toggle (e.g. + → ✓, ♡ → ♥): set the nested Icon to State=Active. Always provide an accessible label.",
+    "variants": 30,
+    "w": 32,
+    "h": 32,
+    "props": {
+     "Shape": {
+      "t": "VARIANT",
+      "opts": [
+       "Circle",
+       "Square"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "13:830",
+    "name": "Icon Button/Secondary",
+    "key": "f0542d8aa4f365cadf5e9d8fcceb3eee134c28bb",
+    "desc": "Secondary icon button. Companion to a button (+ My List next to Watch now). Treatment/Action/Secondary/*; icon action/secondary/content. Size = size/control/* square (Device); icon Icon SM/MD/LG. Shape: Circle (full) or Square (shape/radius/input). States as Button. Toggle (e.g. + → ✓, ♡ → ♥): set the nested Icon to State=Active. Always provide an accessible label.",
+    "variants": 30,
+    "w": 32,
+    "h": 32,
+    "props": {
+     "Shape": {
+      "t": "VARIANT",
+      "opts": [
+       "Circle",
+       "Square"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "13:1131",
+    "name": "Icon Button/Ghost",
+    "key": "4a69f5be5fb8eb72442ca804de94baf8e1f53906",
+    "desc": "Ghost icon button. No container — top bars and toolbars (search, notifications, download). Icon color/icon/primary. Size = size/control/* square (Device); icon Icon SM/MD/LG. Shape: Circle (full) or Square (shape/radius/input). States as Button. Toggle (e.g. + → ✓, ♡ → ♥): set the nested Icon to State=Active. Always provide an accessible label.",
+    "variants": 30,
+    "w": 32,
+    "h": 32,
+    "props": {
+     "Shape": {
+      "t": "VARIANT",
+      "opts": [
+       "Circle",
+       "Square"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "13:1432",
+    "name": "Icon Button/Overlay",
+    "key": "eb74a6ad727b91083947ed8182a339b8d9bd335c",
+    "desc": "Overlay icon button. Always frosted glass, for controls on artwork and video (back, cast, share, mute). color/glass/fill + color/glass/stroke + Material/Glass/Regular; icon color/icon/primary. Size = size/control/* square (Device); icon Icon SM/MD/LG. Shape: Circle (full) or Square (shape/radius/input). States as Button. Toggle (e.g. + → ✓, ♡ → ♥): set the nested Icon to State=Active. Always provide an accessible label.",
+    "variants": 30,
+    "w": 32,
+    "h": 32,
+    "props": {
+     "Shape": {
+      "t": "VARIANT",
+      "opts": [
+       "Circle",
+       "Square"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "27:2932",
+    "name": "Social Button/Google",
+    "key": "6fc09673df47da03d0b62d83fe1e89eed6a07709",
+    "desc": "Google sign-in button. Provider-mandated colors (hard-coded, not brand tokens) per the Google sign-in branding guidelines; size, spacing, radius and states from Foundations. Logo is the official mark from Foundations › Social Icons, sized by size/icon/md. Google also specifies Roboto Medium for the label. Labels: &amp;quot;Continue with Google&amp;quot; or &amp;quot;Sign in with Google&amp;quot;.",
+    "variants": 15,
+    "w": 230,
+    "h": 48,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Continue with Google"
+     },
+     "Theme": {
+      "t": "VARIANT",
+      "opts": [
+       "Light",
+       "Dark",
+       "Neutral"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "27:3098",
+    "name": "Social Button/Apple",
+    "key": "b56db9c4f5c0de03e86945c16fbfdcf89d5230c2",
+    "desc": "Apple sign-in button. Provider-mandated colors (hard-coded, not brand tokens) per the Apple sign-in branding guidelines; size, spacing, radius and states from Foundations. Logo is the official mark from Foundations › Social Icons, sized by size/icon/md. Apple mark is white on Black, black on White / White Outline. Labels: &amp;quot;Continue with Apple&amp;quot; or &amp;quot;Sign in with Apple&amp;quot;.",
+    "variants": 15,
+    "w": 218,
+    "h": 48,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Continue with Apple"
+     },
+     "Theme": {
+      "t": "VARIANT",
+      "opts": [
+       "Black",
+       "White",
+       "White Outline"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "27:3154",
+    "name": "Social Button/Facebook",
+    "key": "bda4743f9b95b2e800fcee806a74331e3ab308cd",
+    "desc": "Facebook sign-in button. Provider-mandated colors (hard-coded, not brand tokens) per the Facebook sign-in branding guidelines; size, spacing, radius and states from Foundations. Logo is the official mark from Foundations › Social Icons, sized by size/icon/md. The Facebook mark is white on the blue button, per Facebook&#39;s login button. Labels: &amp;quot;Continue with Facebook&amp;quot; or &amp;quot;Sign in with Facebook&amp;quot;.",
+    "variants": 5,
+    "w": 249,
+    "h": 48,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Continue with Facebook"
+     },
+     "Theme": {
+      "t": "VARIANT",
+      "opts": [
+       "Blue"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "27:3265",
+    "name": "Social Button/Phone",
+    "key": "8d7896b1dc72037d48df62fdb7544397abb87f0a",
+    "desc": "Phone (OTP) sign-in, styled as a brand Secondary action (Treatment/Action/Secondary/*, so it follows Static / Gradient / Frost per client). Place under the provider buttons on the sign-in sheet.",
+    "variants": 5,
+    "w": 223,
+    "h": 48,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Continue with phone"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "30:2794",
+    "name": "Social Button/Email",
+    "key": "b4e37266c667224106c60ef2ea83bf2f371539c5",
+    "desc": "Email sign-in, styled as a brand Secondary action (Treatment/Action/Secondary/*, so it follows Static / Gradient / Frost per client). Place under the provider buttons on the sign-in sheet.",
+    "variants": 5,
+    "w": 216,
+    "h": 48,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Continue with email"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "21:1923",
+    "name": "Action Item",
+    "key": "34bea95fd4c0cf2bc66142f5a0f9ef33da1ce658",
+    "desc": "Labelled action — icon above label (Watchlist, Share, Download, Rate, Like) for detail pages and players. Selected = icon Active style in color/icon/brand + Caption/Medium Strong label (e.g. added to Watchlist). Icon Icon/LG (exposed: swap glyph). Padding space/component/chip-x|y, gap space/2xs, radius shape/radius/input. Place in a row with equal widths.",
+    "variants": 10,
+    "w": 78,
+    "h": 52,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Watchlist"
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "21:2106",
+    "name": "Link",
+    "key": "0541cd1846b615aedbcc17ee4111a1ded5af121e",
+    "desc": "Text link — &amp;quot;See all ›&amp;quot; on section headers, &amp;quot;More&amp;quot; on synopses, inline links in body copy. Brand tone = color/text/link; Neutral = color/text/primary; Destructive = color/status/error/text (Remove, Log out). MD = Body/Medium Strong, SM = Body/Small Strong. Hover/Pressed underline; Focused ring (color/focus/ring). Trailing chevron optional (Icon, exposed).",
+    "variants": 30,
+    "w": 63,
+    "h": 20,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "See all"
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Tone": {
+      "t": "VARIANT",
+      "opts": [
+       "Brand",
+       "Neutral",
+       "Destructive"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "MD",
+       "SM"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "27:3458",
+    "name": "Share Target",
+    "key": "c1477ef09b8ef2e08acb93a3d8448ba9f2117d56",
+    "desc": "Share-sheet destination: neutral token circle (color/surface/raised, size/control/lg) with a mono brand glyph and Caption/Medium label. Logo slot is a Hugeicons placeholder; brand-colored official logos may replace it per each platform&amp;amp;#39;s brand rules. Lay out in a horizontally scrolling row; &amp;amp;quot;Copy link&amp;amp;quot; and native &amp;amp;quot;More&amp;amp;quot; always last.",
+    "variants": 18,
+    "w": 60,
+    "h": 68,
+    "props": {
+     "Target": {
+      "t": "VARIANT",
+      "opts": [
+       "WhatsApp",
+       "Instagram",
+       "X",
+       "Facebook",
+       "Copy link",
+       "Email"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Pressed",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "33:6214",
+    "name": "Store Badge",
+    "key": "ee60582d941da6d5542eda9a4c730c2530313fe6",
+    "desc": "Official app-store badges (from the previous design system). Use unmodified — do not recolour, crop or redraw. State: Brand (full-colour, for dark UI), Black outline (white badge, for light UI), White outline (mono dark badge). Sizes md 40 px (Mobile/Web) and lg 44 px. Show only the stores the client actually ships to; Galaxy Store / AppGallery / F-Droid for Android markets where relevant. Keep clear space of ¼ badge height.",
+    "variants": 30,
+    "w": 135,
+    "h": 40,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "App Store",
+       "AppGallery",
+       "F-Droid",
+       "Galaxy Store",
+       "Google Play"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Black outline",
+       "Brand",
+       "White outline"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "lg",
+       "md"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "8:52",
+    "name": "Button · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "20:1096",
+    "name": "Icon Button · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "22:1938",
+    "name": "Action Item & Link · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "32:2889",
+    "name": "Social, Share & Store · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "26:4257",
+    "name": "Buttons",
+    "type": "SECTION"
+   },
+   {
+    "id": "26:4258",
+    "name": "Icon Buttons",
+    "type": "SECTION"
+   },
+   {
+    "id": "26:5108",
+    "name": "Social Buttons",
+    "type": "SECTION"
+   },
+   {
+    "id": "26:6193",
+    "name": "Action Items & Link",
+    "type": "SECTION"
+   }
+  ]
+ },
+ {
+  "page": "Selection · Chip, Tab, Toggle, Checkbox, Radio, Segmented",
+  "id": "1:6",
+  "sets": [
+   {
+    "id": "61:364",
+    "name": "Chip",
+    "key": "f0ffe6ae00d58a4f1db317b740f2f5cbfaa25c3d",
+    "desc": "Selectable pill for filters and single/multi choice — genre filters on Browse, language &amp; interest pickers in onboarding, sort/filter bars, season pickers on small screens. Selected uses the client&#39;s Secondary action treatment (Treatment · Actions › Secondary) so it always contrasts; unselected is Outline (page) or Filled (Treatment · Surfaces › Chip — Static / Gradient / Frost, for floating glass filter bars). Leading icon: tick for multi-select or a category icon. Trailing icon: chevron for a dropdown chip, or swap to cancel for a removable (applied-filter) chip. Height size/control/sm; TV scales via Device.",
+    "variants": 20,
+    "w": 70,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Action"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Outline",
+       "Filled"
+      ]
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "65:644",
+    "name": "Checkbox",
+    "key": "5522debfdb3279e472c4bf3bf9f91af1d5016367",
+    "desc": "Multi-select and consent (e.g. &quot;Remember me&quot;, download quality options, parental-control categories). Checked and Indeterminate fill with the brand primary. 40 px touch target with a 20 px box; the whole row is tappable. Label + optional description.",
+    "variants": 15,
+    "w": 88,
+    "h": 40,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Label"
+     },
+     "Show label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Description": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Description text": {
+      "t": "TEXT",
+      "def": "Supporting text"
+     },
+     "Checked": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True",
+       "Indeterminate"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "65:645",
+    "name": "Radio",
+    "key": "7c07f80b92dedb5f3880c8407e2e5c0fe9cbc606",
+    "desc": "Single choice from a short visible list (video quality, subtitle language, plan selection when cards aren&#39;t used). Selected ring + dot use the brand primary. For 6+ options or long lists prefer a select / sheet; for 2–4 visual options prefer Segmented Control.",
+    "variants": 10,
+    "w": 88,
+    "h": 40,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Label"
+     },
+     "Show label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Description": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Description text": {
+      "t": "TEXT",
+      "def": "Supporting text"
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "65:646",
+    "name": "Toggle",
+    "key": "bcff078c5f5693e46cc4eb37cba739effc5a12d4",
+    "desc": "Instant on/off setting — autoplay next episode, download on Wi-Fi only, notifications, data saver. Takes effect immediately (no Save button). On track uses the brand primary; thumb grows 16 → 20 px. On TV the whole row is the focus target.",
+    "variants": 10,
+    "w": 100,
+    "h": 40,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Label"
+     },
+     "Show label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Description": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Description text": {
+      "t": "TEXT",
+      "def": "Supporting text"
+     },
+     "On": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "68:775",
+    "name": "Segment",
+    "key": "c171273a0d8cd6b50f724a00db2e35081c77848e",
+    "desc": "One option inside a Segmented Control. Selected = Treatment · Actions › Secondary; unselected = transparent on the control&#39;s chip track. Use only inside Segmented Control.",
+    "variants": 10,
+    "w": 85,
+    "h": 32,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Segment"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "68:868",
+    "name": "Segmented Control",
+    "key": "10d95c340309160207e73d904fa109574f14a4d3",
+    "desc": "2–4 mutually exclusive views of the same content — Movies / Shows on a Browse page, Episodes / Trailers / More like this on small screens, Day / Week schedules. Track follows Treatment · Surfaces › Chip (great as a floating glass bar), selected segment follows Treatment · Actions › Secondary. Swap a segment&#39;s Selected property to move the selection. Set width to Fill for equal-width segments on mobile.",
+    "variants": 3,
+    "w": 153,
+    "h": 38,
+    "props": {
+     "Items": {
+      "t": "VARIANT",
+      "opts": [
+       "2",
+       "3",
+       "4"
+      ]
+     }
+    }
+   },
+   {
+    "id": "68:1037",
+    "name": "Tab",
+    "key": "d9e8c9e9dd812571b256356bda8ee1eb2f9db177",
+    "desc": "Switches between sections of the same page — Episodes / More like this / Trailers on a detail page, Home / Movies / Shows sub-navigation, Account tabs. Underline: selected label color/text/primary + 3 px brand indicator (color/brand/primary/default). Pill: selected uses Treatment · Actions › Secondary. Label/Large for Underline, Label/Medium for Pill. Use Tab Bar to lay tabs out.",
+    "variants": 16,
+    "w": 53,
+    "h": 40,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Tab"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Underline",
+       "Pill"
+      ]
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "68:1312",
+    "name": "Tab Bar",
+    "key": "dafb7fc6480bbaba45ad62808e67fe067ec4d13a",
+    "desc": "Row of Tabs. Underline sits on a 1 px color/border/subtle divider; Pill tabs are spaced 8 px. Scroll horizontally on mobile when tabs overflow (keep the selected tab in view); on TV, focus moves with left/right and content updates on focus after 300 ms. Swap a tab&#39;s Selected property to move the selection.",
+    "variants": 6,
+    "w": 305,
+    "h": 41,
+    "props": {
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Underline",
+       "Pill"
+      ]
+     },
+     "Items": {
+      "t": "VARIANT",
+      "opts": [
+       "3",
+       "4",
+       "5"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "61:363",
+    "name": "Chips",
+    "type": "SECTION"
+   },
+   {
+    "id": "63:198",
+    "name": "Chips · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "65:643",
+    "name": "Controls",
+    "type": "SECTION"
+   },
+   {
+    "id": "66:354",
+    "name": "Checkbox, Radio & Toggle · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "68:683",
+    "name": "Tabs & Segments",
+    "type": "SECTION"
+   },
+   {
+    "id": "69:850",
+    "name": "Segmented Control & Tabs · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Status · Badge, Tag, Progress, Live indicator",
+  "id": "1:7",
+  "sets": [
+   {
+    "id": "43:277",
+    "name": "Badge",
+    "key": "5709fdc1184c510259ab18691719d7cb153c70ca",
+    "desc": "Short status label on cards, heroes and detail pages. Tones: Premium / Upcoming follow Treatment · Badges (Static / Gradient / Frost per client); Glass for badges over artwork (New Episode, New Release); Neutral for editorial labels (Trending, Top 10); Success / Warning / Error / Info for download &amp;amp; entitlement states. Label: 1–2 words, uppercase by brand convention. For live content use Live Badge. Sizes: SM on cards, MD on hero/detail; spacing and icon sizes follow the Device mode.",
+    "variants": 16,
+    "w": 33,
+    "h": 19,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "NEW"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Tone": {
+      "t": "VARIANT",
+      "opts": [
+       "Premium",
+       "Upcoming",
+       "Glass",
+       "Neutral",
+       "Success",
+       "Warning",
+       "Error",
+       "Info"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD"
+      ]
+     }
+    }
+   },
+   {
+    "id": "45:8",
+    "name": "Live Badge",
+    "key": "966d9e683f6371822b4e3b15052e0a30d1bec918",
+    "desc": "Live indicator. Solid follows Treatment · Badges › Live (Static / Gradient / Frost per client); Minimal is dot + label for rows over artwork or the player. Optional viewer count (&quot;· 12.4K&quot;). Animate the dot with Motion/Pulse (opacity 1 → 0.4, 1.2 s loop); respect reduced motion. Use only for content that is live now — Upcoming badge for scheduled.",
+    "variants": 4,
+    "w": 39,
+    "h": 19,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "NEW"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Label2": {
+      "t": "TEXT",
+      "def": "LIVE"
+     },
+     "Viewer count": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Viewers": {
+      "t": "TEXT",
+      "def": "· 12.4K"
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Minimal",
+       "Solid"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD"
+      ]
+     }
+    }
+   },
+   {
+    "id": "46:54",
+    "name": "Meta Badge",
+    "key": "09cd08eac1ac11a99eba2e7d95603c62e0024670",
+    "desc": "Content metadata: age rating (U/A 13+, A, 16+), quality and accessibility (4K, HDR, Dolby Atmos, CC, AD), language count. Not a status — never coloured. Outline on page surfaces, Filled in dense rows, On media over artwork (scrim + Material/Glass). Ratings follow each region&#39;s certification labels verbatim.",
+    "variants": 6,
+    "w": 45,
+    "h": 20,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "U/A 13+"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Outline",
+       "Filled",
+       "On media"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD"
+      ]
+     }
+    }
+   },
+   {
+    "id": "46:61",
+    "name": "Count Indicator",
+    "key": "b7ad0d7331122d3dad4408ed26c86c1349e383c9",
+    "desc": "Unread / new-item indicator pinned to the top-right of an Icon Button, nav item or avatar (offset −4 px). Dot = something new; Count = number, cap at &quot;99+&quot;. Fill color/ott/live; 2 px canvas-colour ring separates it from the icon. Never use on TV focus targets — announce counts in the label for screen readers.",
+    "variants": 4,
+    "w": 8,
+    "h": 8,
+    "props": {
+     "Count": {
+      "t": "TEXT",
+      "def": "3"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Dot",
+       "Count"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD"
+      ]
+     }
+    }
+   },
+   {
+    "id": "51:361",
+    "name": "Progress Bar",
+    "key": "ee1f29aef7e18bdb6972f900cab7b0df817c2d8a",
+    "desc": "Linear progress. Inset: watch progress under a card title or in lists (rounded). Flush: pinned to the bottom edge of artwork on Continue Watching cards (square ends, full card width). Indeterminate: loading with unknown duration (animate Segment left→right, motion/duration/slower, loop). Set the value by resizing the Fill layer (it scales with the bar). Buffer (optional) shows downloaded/buffered amount. Height SM 3 · MD 4 · LG 6 (TV). Player seek bar with thumb lives on the Player page.",
+    "variants": 9,
+    "w": 240,
+    "h": 3,
+    "props": {
+     "Buffer": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Inset",
+       "Flush",
+       "Indeterminate"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG"
+      ]
+     }
+    }
+   },
+   {
+    "id": "51:386",
+    "name": "Spinner",
+    "key": "069c702217bdabeedc3dc7f5663138bf6b4b110d",
+    "desc": "Indeterminate loading. Rotate the Arc 360° linear, 0.9 s loop; with reduced motion, pulse opacity instead. Brand for page / rail loading, Neutral over artwork or inside buttons. SM 16 inline · MD 24 buttons/rows · LG 40 page · XL 64 player buffering &amp; TV. Show after 300 ms; prefer Skeletons for content areas.",
+    "variants": 8,
+    "w": 16,
+    "h": 16,
+    "props": {
+     "Tone": {
+      "t": "VARIANT",
+      "opts": [
+       "Brand",
+       "Neutral"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD",
+       "LG",
+       "XL"
+      ]
+     }
+    }
+   },
+   {
+    "id": "51:499",
+    "name": "Download Indicator",
+    "key": "d6b59dbdccfbdb6205bcd78a91cc96369b27f76a",
+    "desc": "Offline download status for episode rows, Action Item and detail pages. Idle → Queued (short arc, spinning) → Downloading (ring = % complete, tap Stop) → Paused (neutral ring, tap to resume) → Done (filled check) / Error (tap to retry). Set progress by editing the Progress arc&#39;s sweep. Always pair with a text status or accessible label (&quot;Downloading, 60%&quot;). Place inside Icon Button/Ghost for the touch target.",
+    "variants": 12,
+    "w": 24,
+    "h": 24,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Idle",
+       "Queued",
+       "Downloading",
+       "Paused",
+       "Done",
+       "Error"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "MD",
+       "LG"
+      ]
+     }
+    }
+   },
+   {
+    "id": "58:561",
+    "name": "Tag",
+    "key": "ce9f087388e8240bbc5af67c89647e67661e2965",
+    "desc": "Descriptive, non-selectable label for genre, language, mood or cast — e.g. on detail pages under the title. Tappable tags link to a browse page (Hover / Pressed / Focused); static tags just use Default. Outline on page surfaces; Filled follows Treatment · Surfaces › Chip (Static / Gradient / Frost per client) and reads on artwork. For selecting or filtering, use Chip (Selection) — tags never toggle.",
+    "variants": 16,
+    "w": 64,
+    "h": 22,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Drama"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Outline",
+       "Filled"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "47:2",
+    "name": "Badges",
+    "type": "SECTION"
+   },
+   {
+    "id": "47:644",
+    "name": "Badges · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "51:327",
+    "name": "Progress",
+    "type": "SECTION"
+   },
+   {
+    "id": "53:264",
+    "name": "Progress · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "58:560",
+    "name": "Tags",
+    "type": "SECTION"
+   },
+   {
+    "id": "59:386",
+    "name": "Tags · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Inputs · Text Field, Search, PIN / OTP",
+  "id": "1:8",
+  "sets": [
+   {
+    "id": "71:233",
+    "name": "Text Field",
+    "key": "982f2e53ef7d542b6d0927fef8ebf433ba2c043a",
+    "desc": "Single-line text input for sign-in (email, phone, name), profile and payment forms. Label above, optional helper or error below. Focused: 2 px brand border + caret; Error: 2 px error border + error helper (keep the user&#39;s value). Trailing icon: eye for password visibility or cancel to clear. Width = Fill in forms; height size/control/lg (TV scales via Device). On TV prefer the system keyboard / phone pairing.",
+    "variants": 6,
+    "w": 320,
+    "h": 90,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Email"
+     },
+     "Show label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Placeholder": {
+      "t": "TEXT",
+      "def": "Enter your email"
+     },
+     "Helper": {
+      "t": "TEXT",
+      "def": "We'll send a verification code"
+     },
+     "Show helper": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Value": {
+      "t": "TEXT",
+      "def": "name@example.com"
+     },
+     "Error message": {
+      "t": "TEXT",
+      "def": "Enter a valid email address"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Focused",
+       "Filled",
+       "Error",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "71:332",
+    "name": "Search Field",
+    "key": "8f03552f1218f7597ccef46394661ed918d33a4c",
+    "desc": "Search entry for the Search tab and the top bar. Default shows the placeholder and voice (mic) action; Filled swaps the trailing icon to clear (cancel). Solid on page surfaces; Glass follows Treatment · Surfaces › Chip for search over artwork or in a floating top bar. Show recent and trending searches below while empty; results update as you type (debounce ~300 ms). On TV pair with the on-screen keyboard and voice.",
+    "variants": 6,
+    "w": 360,
+    "h": 48,
+    "props": {
+     "Query": {
+      "t": "TEXT",
+      "def": "Search movies, shows, sports"
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Solid",
+       "Glass"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused",
+       "Filled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "76:474",
+    "name": "Phone Field",
+    "key": "6f8b677b6b076e2ededab6253b38948224aff43a",
+    "desc": "Mobile number input for phone sign-in. Country segment (flag + dialling code + chevron) opens a searchable country picker sheet; default to the user&#39;s region. Number formats as you type (e.g. 98765 43210) and uses the phone keypad. Same states and tokens as Text Field. Pair with Code Input (OTP 4–8 digits) on the next step.",
+    "variants": 6,
+    "w": 320,
+    "h": 90,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Mobile number"
+     },
+     "Show label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Country code": {
+      "t": "TEXT",
+      "def": "+91"
+     },
+     "Placeholder": {
+      "t": "TEXT",
+      "def": "Mobile number"
+     },
+     "Value": {
+      "t": "TEXT",
+      "def": "98765 43210"
+     },
+     "Helper": {
+      "t": "TEXT",
+      "def": "We'll send you a one-time code"
+     },
+     "Error message": {
+      "t": "TEXT",
+      "def": "Enter a 10-digit mobile number"
+     },
+     "Show helper": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Flag": {
+      "t": "SWAP"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Focused",
+       "Filled",
+       "Error",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "72:182",
+    "name": "Select",
+    "key": "87bbdf35b71ff56f2290c25ed505e33605ea0d7b",
+    "desc": "Opens a list of options. Field: form select (language, country, video quality) — same box as Text Field. Inline: the season selector on detail pages (&quot;Season 1 ▾&quot;, Headline/Small) and sort menus. Open rotates the chevron; the options appear in a Menu (mobile: bottom sheet; web: dropdown; TV: side panel). Show the current value, never a placeholder, for seasons.",
+    "variants": 10,
+    "w": 240,
+    "h": 48,
+    "props": {
+     "Value": {
+      "t": "TEXT",
+      "def": "Season 1"
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Field",
+       "Inline"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Focused",
+       "Open",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "72:197",
+    "name": "Code Cell",
+    "key": "6196409de9e94ab6802973fb8525b8a28f7ae73d",
+    "desc": "One digit of a verification code or PIN. Masked shows a dot (parental PIN, purchase PIN). Width size/control/lg so cells grow on TV.",
+    "variants": 8,
+    "w": 48,
+    "h": 56,
+    "props": {
+     "Digit": {
+      "t": "TEXT",
+      "def": "4"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Empty",
+       "Focused",
+       "Filled",
+       "Error"
+      ]
+     },
+     "Masked": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     }
+    }
+   },
+   {
+    "id": "77:732",
+    "name": "OTP Input",
+    "key": "94e535123d6f5c246de6fd3bf2f50692b46fdd4a",
+    "desc": "One-time code from SMS / email. Length 4–8 to match the provider. States: Empty (screen opens, first cell gets focus on tap), Typing (filled cells + caret cell), Filled (all digits — auto-submit), Error (all cells red + error message, digits kept so the user can fix them). Helper shows the resend timer, switch to a &quot;Resend code&quot; Link when it reaches 0. Cells share the width (max 360 px). Auto-fill from SMS where the OS allows; paste fills every cell.",
+    "variants": 20,
+    "w": 216,
+    "h": 80,
+    "props": {
+     "Error message": {
+      "t": "TEXT",
+      "def": "Incorrect code. Check and try again."
+     },
+     "Helper": {
+      "t": "TEXT",
+      "def": "Didn't get it? Resend in 0:30"
+     },
+     "Show helper": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Length": {
+      "t": "VARIANT",
+      "opts": [
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Empty",
+       "Typing",
+       "Filled",
+       "Error"
+      ]
+     }
+    }
+   },
+   {
+    "id": "77:824",
+    "name": "PIN Input",
+    "key": "46636f86332bbb62429ce78902dc6557ed4fc95f",
+    "desc": "Masked PIN for parental controls, purchases and profile locks. Length 4 or 6. Same states as OTP Input; Error shows attempts left. Never reveal digits; offer &quot;Forgot PIN?&quot; (Link) below.",
+    "variants": 8,
+    "w": 216,
+    "h": 80,
+    "props": {
+     "Error message": {
+      "t": "TEXT",
+      "def": "Incorrect PIN. 2 attempts left."
+     },
+     "Helper": {
+      "t": "TEXT",
+      "def": "Enter your parental PIN"
+     },
+     "Show helper": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Length": {
+      "t": "VARIANT",
+      "opts": [
+       "4",
+       "6"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Empty",
+       "Typing",
+       "Filled",
+       "Error"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "76:598",
+    "name": "Flag/India",
+    "key": "09bea57fd42aa1c2c552fb67f0e5f1e93cd8006b",
+    "desc": "Country flag for Phone Field / country picker. 20×14, 2 px radius, hairline edge. Add other countries as Flag/&lt;Country&gt; components (from a licensed flag set) and swap via the Phone Field &quot;Flag&quot; property.",
+    "w": 20,
+    "h": 14,
+    "props": {}
+   }
+  ],
+  "sections": [
+   {
+    "id": "71:110",
+    "name": "Fields",
+    "type": "SECTION"
+   },
+   {
+    "id": "72:88",
+    "name": "Select & Code",
+    "type": "SECTION"
+   },
+   {
+    "id": "73:431",
+    "name": "Inputs · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Content · Card",
+  "id": "1:9",
+  "sets": [
+   {
+    "id": "148:81",
+    "name": "Card Tag",
+    "key": "362a2091e5a3b22c2a1d0e8c1ca16ab8a1c47885",
+    "desc": "Content-announcement tag on the bottom edge of a card (Sony 3.0 badging). Tone by lifecycle: Upcoming (brand gradient) · Available (new season / episode / show) · Live · Registration · Leaving / not available · Brand (recently added, top pick). Single line, Stacked (event + date / frequency, Sony) or Inline (New episode | Watch now, Netflix). Max 30 characters.",
+    "variants": 18,
+    "w": 90,
+    "h": 20,
+    "props": {
+     "Label 2": {
+      "t": "TEXT",
+      "def": "16 May"
+     },
+     "Tone": {
+      "t": "VARIANT",
+      "opts": [
+       "Upcoming",
+       "Available",
+       "Live",
+       "Registration",
+       "Leaving",
+       "Brand"
+      ]
+     },
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "Single",
+       "Stacked",
+       "Inline"
+      ]
+     }
+    }
+   },
+   {
+    "id": "148:119",
+    "name": "Entitlement Badge",
+    "key": "e124d240e7818bc59aa20d0a8a710931ef727047",
+    "desc": "Top-left of a card: who can watch it. Free / Free preview / EP1 free (brand gradient), Premium crown (paid — Sony shows the crown only), Premium label (sports apps), Rent with price (TVOD), Included (with the viewer’s plan / partner). Show one at a time.",
+    "variants": 7,
+    "w": 41,
+    "h": 20,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Free",
+       "Free preview",
+       "Episode free",
+       "Premium",
+       "Premium label",
+       "Rent",
+       "Included"
+      ]
+     }
+    }
+   },
+   {
+    "id": "148:140",
+    "name": "Corner Badge",
+    "key": "4bdf353dd7b282e05435b01829449e6bd18ab2a1",
+    "desc": "Top-right / bottom corner markers: Top 10 (rank row), Time (live/upcoming slot), Provider (partner or channel logo slot), Duration (sports replay / clips), Tab (Prime-style corner label: New season, Trending), Replay / Highlights label. Use Live Badge for live content.",
+    "variants": 6,
+    "w": 29,
+    "h": 34,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Sun 4:00 am"
+     },
+     "Duration": {
+      "t": "TEXT",
+      "def": "2:35:00"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Top 10",
+       "Time",
+       "Provider",
+       "Duration",
+       "Tab",
+       "Replay"
+      ]
+     }
+    }
+   },
+   {
+    "id": "149:540",
+    "name": "Poster Card",
+    "key": "9c2581071a9a0798b08c4ce36f044fee231a124c",
+    "desc": "2:3 portrait card. Width/height come from Device tokens size/card/2x3/{s,r,l}/* so one card scales across mobile, tablet, web and TV. Overlay slots: Entitlement (top-left), Corner badge (top-right), Play icon (direct playback), Content tag (bottom edge), Progress, Scrim; title block below is optional (off for Sony posters). States: Hover = web (lift Elevation/3, brand play, quick add; scale by motion/scale/focus), Focused = TV / keyboard (ring color/focus/ring at border/focus + Focus Glow, title revealed), Pressed = touch.",
+    "variants": 12,
+    "w": 161,
+    "h": 242,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Maharani"
+     },
+     "Subtitle": {
+      "t": "TEXT",
+      "def": "Drama · 2024"
+     },
+     "Show text": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Show subtitle": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Show more": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Entitlement": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Corner badge": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Content tag": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Play icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Progress": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Scrim": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "S",
+       "R",
+       "L"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Focused",
+       "Pressed"
+      ]
+     }
+    }
+   },
+   {
+    "id": "149:1012",
+    "name": "Landscape Card",
+    "key": "6d826561fa8a54d2cd639832b8aaaa168a20d4ee",
+    "desc": "16:9 card for continue watching, episodes, sports, clips. Sized by size/card/16x9/{s,r,l}/*. Same slots and states as Poster Card; title + subtitle + More menu below on by default; turn on Progress for continue watching.",
+    "variants": 12,
+    "w": 161,
+    "h": 142,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Ted Lasso"
+     },
+     "Subtitle": {
+      "t": "TEXT",
+      "def": "S4 E4 · 43m left"
+     },
+     "Show text": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Show subtitle": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Show more": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Entitlement": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Corner badge": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Content tag": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Play icon": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Progress": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Scrim": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "S",
+       "R",
+       "L"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Focused",
+       "Pressed"
+      ]
+     }
+    }
+   },
+   {
+    "id": "151:336",
+    "name": "Top 10 Card",
+    "key": "490e93b3d091a7f87ae8587447722bfc4da884e8",
+    "desc": "Ranked card for Top 10 rows, five industry styles. Outline: outlined numeral behind the poster (Netflix). Solid: bright gradient numeral over the poster’s bottom-left (JioHotstar). Shadow: large dark numeral behind (sports apps). Corner: Top 10 corner badge on a normal poster. Label: Trending badge + &quot;#1 in Movies today&quot; under the poster (Prime). Rank is one shared property; Default / Focused (TV).",
+    "variants": 10,
+    "w": 200,
+    "h": 210,
+    "props": {
+     "Rank": {
+      "t": "TEXT",
+      "def": "1"
+     },
+     "Content tag": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Outline",
+       "Solid",
+       "Shadow",
+       "Corner",
+       "Label"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "151:371",
+    "name": "Square Card",
+    "key": "fa8d511410dd44d40ed0c0a09466676a7be91f12",
+    "desc": "1:1 card for partner apps / OTT providers, genres, mobile games and music. Size via size/card/1x1/*.",
+    "variants": 4,
+    "w": 120,
+    "h": 147,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Streamer A"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "App",
+       "Game"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "151:404",
+    "name": "Circle Card",
+    "key": "3654bd64842e5c8ededf2341ec5a170cf3ba6ac0",
+    "desc": "Round card for cast / celebrities, teams, leagues and followed competitions (watchlist). Team uses a logo on a light plate.",
+    "variants": 4,
+    "w": 96,
+    "h": 124,
+    "props": {
+     "Name": {
+      "t": "TEXT",
+      "def": "Kriti Sanon"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Person",
+       "Team"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "151:457",
+    "name": "Live Channel Card",
+    "key": "4eedbfa5005f586917152ca2d35bafd20de855aa",
+    "desc": "Linear / FAST channel: live frame, channel logo, LIVE badge, programme name and time with a progress bar for how far the programme has run.",
+    "variants": 2,
+    "w": 248,
+    "h": 191,
+    "props": {
+     "Channel": {
+      "t": "TEXT",
+      "def": "News18 Tamil Nadu"
+     },
+     "Programme": {
+      "t": "TEXT",
+      "def": "Prime Time · 8:00 – 9:00 PM"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "151:534",
+    "name": "Match Card",
+    "key": "b8038898a0f13fed789b7452420067259b2ce7b4",
+    "desc": "Sports fixture card for schedule / live rows: tournament, two teams with logos and scores, and a status line (start time, live situation, result). Live adds the LIVE badge.",
+    "variants": 6,
+    "w": 260,
+    "h": 144,
+    "props": {
+     "Status": {
+      "t": "VARIANT",
+      "opts": [
+       "Upcoming",
+       "Live",
+       "Result"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "151:592",
+    "name": "Episode Card",
+    "key": "9dc379fa794bd16e54c99ee4f826072b5dea1de3",
+    "desc": "Episode row for Detail pages and the TV episode list: thumbnail with entitlement, play and progress; label (Free preview / Latest), title, number · date · duration, 2-line synopsis.",
+    "variants": 2,
+    "w": 560,
+    "h": 128,
+    "props": {
+     "Show label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Title": {
+      "t": "TEXT",
+      "def": "Daya Ke Wapas Aane Ki News"
+     },
+     "Meta": {
+      "t": "TEXT",
+      "def": "E3934 · 16 Jan 2024 · 45 mins"
+     },
+     "Progress": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Entitlement": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "162:2762",
+    "name": "Match Feature Card",
+    "key": "933b27cca83d4d7625393500f723283b22ac0d09",
+    "desc": "Large match card for a sports hero carousel or a featured row. Portrait (Apple TV MLS style): full-bleed art, league logo, status (time chip / LIVE / Replay), two team rows with logos and score, provider + status line, 2-line preview, Watch live CTA when live. Landscape (Prime / Sony style): 16:9 VS lockup with team logos and score, league + status, title and entitlement below. Team logos and league logo are image slots from the sports feed.",
+    "variants": 6,
+    "w": 364,
+    "h": 520,
+    "props": {
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "Portrait",
+       "Landscape"
+      ]
+     },
+     "Status": {
+      "t": "VARIANT",
+      "opts": [
+       "Upcoming",
+       "Live",
+       "Replay"
+      ]
+     }
+    }
+   },
+   {
+    "id": "162:2833",
+    "name": "Match Tile",
+    "key": "8674f2cca3c64c7df11f85554a447dee2e367be2",
+    "desc": "16:9 match tile for schedule and &quot;Live now&quot; rows. Split (Apple TV): home / away team colours split diagonally with both logos, time chip or LIVE, league and fixture below. Image (FanCode / sports apps): match photo with LIVE / time, tournament and two team rows with logos. Team colours come from the sports feed (placeholders use brand tokens).",
+    "variants": 4,
+    "w": 252,
+    "h": 206,
+    "props": {
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Split",
+       "Image"
+      ]
+     },
+     "Status": {
+      "t": "VARIANT",
+      "opts": [
+       "Upcoming",
+       "Live"
+      ]
+     }
+    }
+   },
+   {
+    "id": "154:526",
+    "name": "Feature Card",
+    "key": "0d423da43f1056bf1d4be1cdbd2f3606fe485aed",
+    "desc": "Large mobile hero card (Netflix / JioHotstar style) at the top of Home: 3:4 art, content tag, title logo or text, meta row and Play + My List. Stack in a peek carousel with Page Indicator.",
+    "variants": 2,
+    "w": 364,
+    "h": 520,
+    "props": {
+     "Title": {
+      "t": "VARIANT",
+      "opts": [
+       "Logo",
+       "Text"
+      ]
+     }
+    }
+   },
+   {
+    "id": "154:597",
+    "name": "Promo Card",
+    "key": "a7448cafa6f107c6612aa5e36a86101d0f349fb3",
+    "desc": "Full-width promotional card between rails: partner / event banner or sponsored ad (Sponsored label required). 21:9 art faded left behind the headline + CTA.",
+    "variants": 2,
+    "w": 380,
+    "h": 160,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Banner",
+       "Ad"
+      ]
+     }
+    }
+   },
+   {
+    "id": "154:724",
+    "name": "TV Expanded Card",
+    "key": "4ca1eb920ff2ff594c87d0b4645fdeaf8d52d210",
+    "desc": "TV focus pattern (JioHotstar / Prime): the focused poster widens in place to landscape art with title logo, meta, synopsis and a content tag; neighbours slide right. Use the Poster Card Focused state when the rail should not expand. Sized for TV (1920).",
+    "variants": 2,
+    "w": 195,
+    "h": 292,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Collapsed",
+       "Expanded"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "154:598",
+    "name": "Web Hover Preview",
+    "key": "2b6a1bb795206411b4b4503f43da2e7279fef045",
+    "desc": "Web only. After ~600 ms hover on a Poster / Landscape card, this pops out centred on the card at ~1.5× with trailer autoplay (muted), Play, My List, Like, More info, rating, meta and a 2-line synopsis. Leaving the card collapses it. Not used on touch.",
+    "w": 360,
+    "h": 364,
+    "props": {}
+   }
+  ],
+  "sections": [
+   {
+    "id": "148:2",
+    "name": "Card badges & tags",
+    "type": "SECTION"
+   },
+   {
+    "id": "149:22",
+    "name": "Poster & landscape cards",
+    "type": "SECTION"
+   },
+   {
+    "id": "151:316",
+    "name": "Specialty cards",
+    "type": "SECTION"
+   },
+   {
+    "id": "154:414",
+    "name": "Feature & expanded cards",
+    "type": "SECTION"
+   },
+   {
+    "id": "157:547",
+    "name": "Cards in context",
+    "type": "SECTION"
+   },
+   {
+    "id": "158:4348",
+    "name": "Cards · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Content · Rail",
+  "id": "1:10",
+  "sets": [
+   {
+    "id": "164:165",
+    "name": "Rail Header",
+    "key": "97f7f3cd1db20a8ce052a908c9bc7ad280ec995d",
+    "desc": "Section header above a rail. Side padding is layout/margin so it lines up with the first card on every device; title is Title/Large (scales by device). Styles: Default (title + See all), Subtitle (editorial line, Apple TV), Eyebrow (league / collection kicker, sports), Logo (partner or channel rails, Prime channels), Sponsored (&quot;Presented by&quot; + sponsor logo slot), Filters (chips that re-filter the rail, e.g. Top 10 by language). On TV hide the action and use a See All card at the end of the rail instead.",
+    "variants": 6,
+    "w": 412,
+    "h": 22,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Trending now"
+     },
+     "Show action": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Action label": {
+      "t": "TEXT",
+      "def": "See all"
+     },
+     "Subtitle": {
+      "t": "TEXT",
+      "def": "The reigning West champs stare down a St. Louis side eyeing more history."
+     },
+     "Eyebrow": {
+      "t": "TEXT",
+      "def": "Home of world champions"
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Subtitle",
+       "Eyebrow",
+       "Logo",
+       "Sponsored",
+       "Filters"
+      ]
+     }
+    }
+   },
+   {
+    "id": "164:219",
+    "name": "See All Card",
+    "key": "09284a7518ef9edeb6e55eb9775970819044ce7c",
+    "desc": "Last item in a rail that opens the full listing. Matches the rail’s card size (size/card/*/r). Required on TV (no header action there); optional on web and mobile.",
+    "variants": 6,
+    "w": 248,
+    "h": 372,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "See all"
+     },
+     "Ratio": {
+      "t": "VARIANT",
+      "opts": [
+       "2:3",
+       "16:9",
+       "Circle"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "164:253",
+    "name": "Rail Arrow",
+    "key": "45139e0801da3b75eabbd7b8fe230f49618b02d3",
+    "desc": "Web only. Appears over the rail edges while the pointer is on the rail; pages by one screen width. Height matches the card row. Hidden on the left at the start and on the right at the end. Not used on touch or TV.",
+    "variants": 4,
+    "w": 80,
+    "h": 200,
+    "props": {
+     "Direction": {
+      "t": "VARIANT",
+      "opts": [
+       "Left",
+       "Right"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover"
+      ]
+     }
+    }
+   },
+   {
+    "id": "165:2079",
+    "name": "Rail",
+    "key": "9a413cefb3ca8908e977bc3ca07bd69978cd617f",
+    "desc": "A horizontal row of cards with its section header. Resize the instance to the screen width (412 mobile, 834 tablet, 1440 / 1920 web, 1920 TV) and set the Device mode: card sizes, margins (layout/margin) and gaps (layout/rail-gap) follow. Types (from Sony’s tray layouts and the moodboard): Portrait, Big Portrait, Landscape, Continue Watching, Top 10 (with language filters), Square (apps / genres), Circle (stars / teams), Live (channels), Matches, Shorts, Editorial (header with subtitle) and Branded (sponsored tray on a background image). Header is exposed so its title, action and style can be edited per rail; See all card optional (required on TV).",
+    "variants": 12,
+    "w": 412,
+    "h": 216,
+    "props": {
+     "See all card": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Show header": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Portrait",
+       "Big Portrait",
+       "Landscape",
+       "Continue Watching",
+       "Top 10",
+       "Square",
+       "Circle",
+       "Live",
+       "Matches",
+       "Shorts",
+       "Editorial",
+       "Branded"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "164:2",
+    "name": "Rail parts",
+    "type": "SECTION"
+   },
+   {
+    "id": "165:92",
+    "name": "Rails",
+    "type": "SECTION"
+   },
+   {
+    "id": "167:1758",
+    "name": "Rails in context",
+    "type": "SECTION"
+   },
+   {
+    "id": "168:5377",
+    "name": "Rails · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Content · Hero & Spotlight",
+  "id": "1:11",
+  "sets": [
+   {
+    "id": "169:17",
+    "name": "Hero Thumbnail",
+    "key": "71c4519cdb8e824c53f8c2ea622fdca9494bf2f9",
+    "desc": "Small 16:9 slide picker in the web / TV hero. Active = the slide on screen, with an auto-advance timer bar. Focused = TV focus. Size from size/card/16x9/s.",
+    "variants": 3,
+    "w": 161,
+    "h": 91,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Active",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "169:1329",
+    "name": "Hero",
+    "key": "74efd098cb39e9c28a9c8d0b3e15b52d5317eeb0",
+    "desc": "Top-of-page spotlight / masthead. Full-bleed artwork or autoplay trailer with Scrim/Hero Bottom (and Scrim/Hero Left on wide screens), content eyebrow, title logo, meta, synopsis and actions. Mobile is centred with page dots; Tablet / Web / TV are left-aligned with a mute toggle and, on Web / TV, a strip of Hero Thumbnails to jump between slides. Content: Default (Play + My List), Upcoming (Coming soon tag, Remind me), Live (LIVE + Watch live), Premium (crown + Subscribe to watch), Ad (Sponsored masthead). Each variant is pinned to its Device mode. Text is edited directly on the instance.",
+    "variants": 20,
+    "w": 412,
+    "h": 600,
+    "props": {
+     "Show description": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Show slide nav": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Show mute": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Device": {
+      "t": "VARIANT",
+      "opts": [
+       "Mobile",
+       "Tablet",
+       "Web",
+       "TV"
+      ]
+     },
+     "Content": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Upcoming",
+       "Live",
+       "Premium",
+       "Ad"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "169:2",
+    "name": "Hero",
+    "type": "SECTION"
+   },
+   {
+    "id": "174:699",
+    "name": "Hero in context",
+    "type": "SECTION"
+   },
+   {
+    "id": "178:5858",
+    "name": "Hero · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Content · Metadata, Avatar, Logo",
+  "id": "1:12",
+  "sets": [
+   {
+    "id": "180:55",
+    "name": "Rating Chip",
+    "key": "40fe41ef43910a1e237de7a61b9fa9661901dfc8",
+    "desc": "Rating and format markers in the detail title block: IMDb score, community likes %, age rating (boxed), quality (4K / Full HD / HDR, boxed), audio (Dolby Atmos / Vision mark slot), languages. Separate with a thin divider in a row. Replace the Dolby mark with the licensed logo.",
+    "variants": 7,
+    "w": 72,
+    "h": 16,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "IMDb",
+       "Likes",
+       "Age",
+       "Quality",
+       "Format",
+       "Audio",
+       "Language"
+      ]
+     }
+    }
+   },
+   {
+    "id": "180:60",
+    "name": "Meta Line",
+    "key": "75fa60cac28820911b8d986c46d9f85a8d5ea01d",
+    "desc": "Bullet-separated facts: year • language(s) • age rating • seasons / duration • genres. Order is fixed so viewers learn where to look.",
+    "variants": 2,
+    "w": 276,
+    "h": 18,
+    "props": {
+     "Meta": {
+      "t": "TEXT",
+      "def": "2009 • English • U/A 16+ • Drama, Documentary"
+     },
+     "Align": {
+      "t": "VARIANT",
+      "opts": [
+       "Center",
+       "Left"
+      ]
+     }
+    }
+   },
+   {
+    "id": "180:81",
+    "name": "Synopsis",
+    "key": "82b9ed2598e98de62e3cd0ff9ac62a3417acfd93",
+    "desc": "Two-line synopsis with &quot;more&quot;. On mobile &quot;more&quot; opens the Info Sheet with full credits; on web it expands in place; on TV it opens a details overlay.",
+    "variants": 2,
+    "w": 380,
+    "h": 40,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Collapsed",
+       "Expanded"
+      ]
+     }
+    }
+   },
+   {
+    "id": "180:199",
+    "name": "Watch Button",
+    "key": "9b06e2b7f5b0cac7a4226811342b54b4df286253",
+    "desc": "Full-width primary action on the detail page (Sony LIV). Watch Now / Resume with progress + time left / Resume episode / Watch latest season / Subscribe (premium colour, with a benefit line) / Remind me → Reminder set / Watch trailer. Stack at most two. On web / TV use the standard Button sizes in the hero.",
+    "variants": 8,
+    "w": 380,
+    "h": 48,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Watch",
+       "Resume",
+       "Resume Episode",
+       "Latest",
+       "Subscribe",
+       "Remind",
+       "Reminder Set",
+       "Trailer"
+      ]
+     }
+    }
+   },
+   {
+    "id": "180:477",
+    "name": "Detail Action",
+    "key": "86c9599b178a9f112a6d3c951060e422a6dd6dd8",
+    "desc": "Secondary action on the detail page, in a row of 4–5 (Sony LIV). Toggles: My List ↔ Added, Like ↔ Liked, Download ↔ Downloaded. Active uses Icon Active (brand). Focused for TV.",
+    "variants": 18,
+    "w": 88,
+    "h": 62,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "My List",
+       "Added",
+       "Like",
+       "Liked",
+       "Not for me",
+       "Download",
+       "Downloaded",
+       "Share",
+       "Remind me"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "184:264",
+    "name": "Title Block",
+    "key": "86c35b9e2dbfd665a6545e3dce957e25f65f0074",
+    "desc": "Title (text or logo), rating row (Rating Chips with a divider after IMDb) and Meta Line. Center for mobile detail pages (Sony LIV), Left for tablet / web / TV over the backdrop.",
+    "variants": 4,
+    "w": 380,
+    "h": 78,
+    "props": {
+     "Title": {
+      "t": "VARIANT",
+      "opts": [
+       "Text",
+       "Logo"
+      ]
+     },
+     "Show ratings": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Align": {
+      "t": "VARIANT",
+      "opts": [
+       "Center",
+       "Left"
+      ]
+     }
+    }
+   },
+   {
+    "id": "184:622",
+    "name": "Detail Info",
+    "key": "d540c7baa69df1313eff9c8edc77720e9ae99d58",
+    "desc": "Mobile detail metadata under the artwork (Sony LIV): Title Block, one or two Watch Buttons, Synopsis and a row of Detail Actions. Movie (Watch now), Series (Resume S1 E1 + Watch latest season), Upcoming (Remind me + trailer), Premium (free preview + Subscribe). Swap nested buttons / actions for other states (Resume, Added, Liked, Reminder set).",
+    "variants": 4,
+    "w": 380,
+    "h": 276,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Movie",
+       "Series",
+       "Upcoming",
+       "Premium"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "180:478",
+    "name": "Credit Row",
+    "key": "838af5b66214ad932667c4a723e6a76f7f03cc9f",
+    "desc": "Label: value line for the Info Sheet / web details (Cast, Director, Producer, Genre, Age rating, Release year, Languages, Audio, Subtitles). Bold the label up to the colon.",
+    "w": 340,
+    "h": 36,
+    "props": {}
+   },
+   {
+    "id": "184:623",
+    "name": "Info Sheet",
+    "key": "48e565d9cb2e12203e9e36540cbcb2c24b9547f0",
+    "desc": "Opened from &quot;more&quot; on mobile: full synopsis and credits (Cast, Director, Producer, Genre, Age rating, Audio, Subtitles) as Credit Rows.",
+    "w": 380,
+    "h": 487,
+    "props": {}
+   }
+  ],
+  "sections": [
+   {
+    "id": "180:2",
+    "name": "Metadata parts",
+    "type": "SECTION"
+   },
+   {
+    "id": "184:149",
+    "name": "Detail metadata",
+    "type": "SECTION"
+   },
+   {
+    "id": "187:533",
+    "name": "Detail pages in context",
+    "type": "SECTION"
+   },
+   {
+    "id": "187:3818",
+    "name": "Metadata · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Navigation · Top Nav, Side Nav, Tabs, Pagination",
+  "id": "1:13",
+  "sets": [
+   {
+    "id": "79:118",
+    "name": "Avatar",
+    "key": "cb2db8ff6929e56595cf534f0e99ee7cdf8e1afb",
+    "desc": "Profile picture or initials (brand primary fill). XS 24 bottom nav · SM 32 top bar / web header · MD 40 lists · LG 64 profile switcher (&quot;Who&#39;s watching?&quot; uses Profile Tile in Content).",
+    "variants": 8,
+    "w": 24,
+    "h": 24,
+    "props": {
+     "Initials": {
+      "t": "TEXT",
+      "def": "AK"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Image",
+       "Initials"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "XS",
+       "SM",
+       "MD",
+       "LG"
+      ]
+     }
+    }
+   },
+   {
+    "id": "79:183",
+    "name": "Nav Item",
+    "key": "382fc7c8f35dbb845ff7630205213f9c1c0f9bf0",
+    "desc": "Bottom-navigation destination: icon + short label. Selected uses color/icon/brand + color/text/brand (Caption/Medium Strong). Swap the Icon glyph per destination; use Avatar (XS) for the profile tab. 72 × 56 hit area.",
+    "variants": 6,
+    "w": 72,
+    "h": 56,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Home"
+     },
+     "Show Label": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Pressed",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "79:445",
+    "name": "Bottom Navigation",
+    "key": "a205177089f2f66eb549952871fa90b52020dd54",
+    "desc": "Mobile primary navigation, 4–5 destinations. Solid: full-width bar with a hairline top edge, height size/nav/bottom + safe area. Floating: inset glass pill (moodboard), 16 px from the edges and above the home indicator. Centre action: raised brand button in the middle slot. Fill / stroke / blur follow Treatment · Surfaces › Nav (Static / Gradient / Frost). Swap each item&#39;s Selected; hide on scroll down, show on scroll up.",
+    "variants": 5,
+    "w": 412,
+    "h": 64,
+    "props": {
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Solid",
+       "Floating",
+       "Centre action"
+      ]
+     },
+     "Items": {
+      "t": "VARIANT",
+      "opts": [
+       "4",
+       "5"
+      ]
+     }
+    }
+   },
+   {
+    "id": "203:13485",
+    "name": "Brand Logo",
+    "key": "c923fb6f4de978bab09858d2d08d72fbcecd34a6",
+    "desc": "",
+    "variants": 3,
+    "w": 118,
+    "h": 24,
+    "props": {
+     "Property 1": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Sonyliv",
+       "Variant3"
+      ]
+     }
+    }
+   },
+   {
+    "id": "80:620",
+    "name": "Top Bar",
+    "key": "d124640e3160c4c22d0e1249c642bb585e349efc",
+    "desc": "Mobile / tablet top app bar. Home: client logo + Cast, Search, profile. Detail: back + Cast, Share over the hero. Title: back + page title + one action. Transparent sits on artwork with the Scrim/Player Top gradient and Overlay icon buttons; it turns Solid (Treatment · Surfaces › Nav) or Glass once the page scrolls under it. Height size/nav/top + status-bar safe area; margins layout/margin.",
+    "variants": 9,
+    "w": 412,
+    "h": 56,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Downloads"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Home",
+       "Detail",
+       "Title"
+      ]
+     },
+     "Background": {
+      "t": "VARIANT",
+      "opts": [
+       "Transparent",
+       "Solid",
+       "Glass"
+      ]
+     }
+    }
+   },
+   {
+    "id": "80:645",
+    "name": "Web Nav Link",
+    "key": "a7ea13c49c5ec51c4370f77097342ed8b2109180",
+    "desc": "Primary link in the Web Header. Selected: color/text/primary + 16 px brand indicator (Label/Large throughout); Hover lifts the colour to primary. Keyboard focus shows the focus ring.",
+    "variants": 6,
+    "w": 80,
+    "h": 40,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Movies"
+     },
+     "Selected": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "80:814",
+    "name": "Web Header",
+    "key": "99409d6786e525525504374e0af8aa51bbc48719",
+    "desc": "Alternative web navigation: top header with logo, primary links (Web Nav Link), Search, Notifications and profile. Sony LIV uses the Side Nav instead — pick one per client. Transparent over the hero with Scrim/Player Top, Solid (Treatment · Surfaces › Nav) or Glass on scroll. Height 72; margins follow the Web Device mode.",
+    "variants": 3,
+    "w": 1440,
+    "h": 72,
+    "props": {
+     "Background": {
+      "t": "VARIANT",
+      "opts": [
+       "Transparent",
+       "Solid",
+       "Glass"
+      ]
+     }
+    }
+   },
+   {
+    "id": "81:780",
+    "name": "Page Indicator",
+    "key": "c7a46e65d3291e2099c83df18f577f5fd00dc651",
+    "desc": "Hero carousel position. Active dot stretches to 24 px (animate width over motion/duration/base; with autoplay, fill it left→right as a timer). Place centred under the hero or bottom-left on TV. Not focusable on TV — left/right on the hero moves slides.",
+    "variants": 3,
+    "w": 48,
+    "h": 6,
+    "props": {
+     "Count": {
+      "t": "VARIANT",
+      "opts": [
+       "3",
+       "5",
+       "7"
+      ]
+     }
+    }
+   },
+   {
+    "id": "90:1812",
+    "name": "Side Nav Item",
+    "key": "7c7aee530649ce33b3beeeae19f83e597468a853",
+    "desc": "Side-navigation destination for Web and TV (Sony LIV pattern). Web: 42 px icon box (radius 9) + Label/Medium 14; Hover tints the box (color/surface/hover) and bolds the label; Selected = filled icon (Icon State=Active) + bold primary label. TV: collapsed 80 × 64 with a 32 px icon; expanded 336 × 72 (radius 16, 24 px label, 40 px icon); Focused = Treatment · Actions › Secondary pill (Sony: white→grey gradient) with dark content; Selected = filled icon. Swap the Icon glyph per destination.",
+    "variants": 12,
+    "w": 42,
+    "h": 42,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Home"
+     },
+     "Platform": {
+      "t": "VARIANT",
+      "opts": [
+       "Web",
+       "TV"
+      ]
+     },
+     "Expanded": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Selected",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "93:2400",
+    "name": "Side Nav",
+    "key": "0d12d42f82e936c5cb67d8f251eac431e44fd24b",
+    "desc": "Primary navigation for Web and TV (Sony LIV pattern — a left rail, no top header). Collapsed 100 px rail: logo, Subscribe Nudge, destination icons, profile at the bottom. Expands on hover (Web, 212 px) or when D-pad focus moves left (TV, 384 px) over a Scrim/Hero Left gradient with labels. TV: the focused item is the Treatment · Actions › Secondary pill; &quot;Subscribe Now&quot; (premium gold) is the first TV item; profile shows name + &quot;Profile &amp; Settings&quot;. Selected destination = filled icon. Device modes: Web 1920 / TV.",
+    "variants": 4,
+    "w": 100,
+    "h": 1080,
+    "props": {
+     "Platform": {
+      "t": "VARIANT",
+      "opts": [
+       "Web",
+       "TV"
+      ]
+     },
+     "Expanded": {
+      "t": "VARIANT",
+      "opts": [
+       "False",
+       "True"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "79:184",
+    "name": "Nav Centre Action",
+    "key": "6e704ac4fc918c69bcf5d5868b06d18db29a2f62",
+    "desc": "Floating centre button for the bottom nav (moodboard: raised play / &quot;Live&quot; / shorts entry). Brand primary, Elevation/1, sits 16 px above the bar. Use for one hero destination only.",
+    "w": 56,
+    "h": 56,
+    "props": {}
+   },
+   {
+    "id": "90:1695",
+    "name": "Subscribe Nudge",
+    "key": "835726d66c2abf756353e6a27d1ad419d435afb3",
+    "desc": "Premium upsell pill under the logo in the side nav (Sony LIV: glass pill, crown + &quot;Subscribe&quot; in the premium gold). Hidden for subscribers. Opens the plans page.",
+    "w": 88,
+    "h": 26,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Subscribe"
+     }
+    }
+   }
+  ],
+  "sections": [
+   {
+    "id": "79:93",
+    "name": "Mobile navigation",
+    "type": "SECTION"
+   },
+   {
+    "id": "80:333",
+    "name": "Top bars & web header",
+    "type": "SECTION"
+   },
+   {
+    "id": "81:588",
+    "name": "Side Nav (Web & TV) & indicators",
+    "type": "SECTION"
+   },
+   {
+    "id": "83:1001",
+    "name": "Navigation · Docs",
+    "type": "FRAME"
+   },
+   {
+    "id": "134:2294",
+    "name": "Navigation · Types map",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Overlays · Modal, Sheet, Menu, Tooltip",
+  "id": "1:14",
+  "sets": [
+   {
+    "id": "100:181",
+    "name": "Menu Item",
+    "key": "172cc7069ee8db69b8c4b15fdfffeac770478e07",
+    "desc": "Row inside a Menu, Bottom Sheet or settings list. Leading icon, label + optional description, trailing chevron (navigates) or check (Selected). Selected uses color/surface/selected + brand icon. 48 px minimum height (size/control/lg on TV via padding tokens). Destructive rows: recolour label/icon to color/status/error/text.",
+    "variants": 6,
+    "w": 320,
+    "h": 48,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Add to My List"
+     },
+     "Description": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Description text": {
+      "t": "TEXT",
+      "def": "Save it to watch later"
+     },
+     "Leading icon": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Trailing icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Hover",
+       "Pressed",
+       "Focused",
+       "Selected",
+       "Disabled"
+      ]
+     }
+    }
+   },
+   {
+    "id": "100:320",
+    "name": "Menu",
+    "key": "e639d359a9c1d2f4d7bddfae6e0a97bd132a2f70",
+    "desc": "Dropdown / context menu for Web and Tablet (opens from Select, &quot;…&quot; buttons, profile). Surface follows Treatment · Surfaces › Sheet with Elevation/3; 8 px inset. On mobile the same content appears as a Bottom Sheet; on TV as a side panel.",
+    "variants": 2,
+    "w": 280,
+    "h": 162,
+    "props": {
+     "Items": {
+      "t": "VARIANT",
+      "opts": [
+       "3",
+       "5"
+      ]
+     }
+    }
+   },
+   {
+    "id": "100:557",
+    "name": "Bottom Sheet",
+    "key": "7167a4416bce737907477fd6cde89f02cab369a3",
+    "desc": "Mobile overlay that slides up from the bottom over a color/scrim/modal backdrop. Actions: header with thumbnail + title (moodboard) and Menu Items. Picker: choose one option (season, audio, quality) — Selected row is ticked. Confirm: illustration, title, body and stacked Primary + Tertiary buttons. Surface follows Treatment · Surfaces › Sheet (Static / Gradient / Frost), top radius shape/radius/sheet, 24 px bottom safe area. Drag the handle or tap the scrim to dismiss.",
+    "variants": 3,
+    "w": 412,
+    "h": 339,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Actions",
+       "Picker",
+       "Confirm"
+      ]
+     }
+    }
+   },
+   {
+    "id": "101:471",
+    "name": "Dialog",
+    "key": "c56e315219574a1ba840cd6ba691e370104274c3",
+    "desc": "Modal that interrupts for a decision, centred over color/scrim/modal. Confirm (Secondary + Primary), Destructive (Secondary + Destructive Outline — the safe choice is never the bright button), Info (single Primary). Compact 328 for phones, Large 480 for tablet, web and TV (Sony LIV TV exit dialog pattern: centred title, body, two equal buttons; focus starts on the safe option). Surface follows Treatment · Surfaces › Sheet + Elevation/4; radius shape/radius/modal; padding space/component/modal. Optional status icon. Edit Title/Body text directly per use.",
+    "variants": 6,
+    "w": 328,
+    "h": 184,
+    "props": {
+     "Icon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Confirm",
+       "Destructive",
+       "Info"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "Compact",
+       "Large"
+      ]
+     }
+    }
+   },
+   {
+    "id": "101:504",
+    "name": "Toast",
+    "key": "5a02f96074dc0fcc570e72a86884a58d4c3dc47d",
+    "desc": "Brief, non-blocking confirmation that appears above the bottom nav (mobile) or bottom-centre (web / TV) for 4 s. Neutral for simple confirmations (&quot;Added to My List&quot; + Undo), Success / Error with a status icon; one optional text action. Never put the only way to do something in a toast. radius shape/radius/toast, Elevation/3.",
+    "variants": 3,
+    "w": 360,
+    "h": 52,
+    "props": {
+     "Action": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Action label": {
+      "t": "TEXT",
+      "def": "Undo"
+     },
+     "Message": {
+      "t": "TEXT",
+      "def": "Added to My List"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Neutral",
+       "Success",
+       "Error"
+      ]
+     }
+    }
+   },
+   {
+    "id": "101:517",
+    "name": "Tooltip",
+    "key": "a357a8bb7f8d0bc0c2b0c74524ff48e0afe23018",
+    "desc": "Short label for an icon-only control on Web (hover) and TV (after 1 s focus). Inverse surface, Caption/Medium, 6 px arrow pointing at the control. Placement = side of the control the tooltip sits on. Not used on touch.",
+    "variants": 4,
+    "w": 103,
+    "h": 28,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Add to My List"
+     },
+     "Placement": {
+      "t": "VARIANT",
+      "opts": [
+       "Top",
+       "Bottom",
+       "Left",
+       "Right"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "100:71",
+    "name": "Menus & sheets",
+    "type": "SECTION"
+   },
+   {
+    "id": "101:226",
+    "name": "Dialogs, toasts & tooltips",
+    "type": "SECTION"
+   },
+   {
+    "id": "102:595",
+    "name": "Overlays · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Feedback · Toast, Banner, Skeleton, Empty & Error",
+  "id": "1:15",
+  "sets": [
+   {
+    "id": "103:240",
+    "name": "Skeleton",
+    "key": "424c09abf971f8a46b1ebc476d73c1115ca5e63c",
+    "desc": "Loading placeholders shaped like the content they replace (color/surface/raised + a 6 % white shimmer; animate the shimmer left→right over ~1.2 s, pause under reduced motion). Use for rails, cards, detail pages and lists on first load; use Spinner only for short actions. Artwork itself has a Skeleton state in the Foundations Artwork component.",
+    "variants": 7,
+    "w": 240,
+    "h": 52,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Text",
+       "Title",
+       "Avatar",
+       "Button",
+       "Card 16:9",
+       "Card 2:3",
+       "Rail"
+      ]
+     }
+    }
+   },
+   {
+    "id": "103:339",
+    "name": "Empty State",
+    "key": "42bc586ddef3f9017cbbc37f4b78a1a57a9af011",
+    "desc": "Shown when a list has nothing to show yet — search with no results, empty My List, no downloads. Friendly title, one-line guidance and one action that moves people forward. Illustration slot uses brand subtle + icon; swap for client illustrations when available (Illustration &amp; Artwork foundation).",
+    "variants": 3,
+    "w": 360,
+    "h": 286,
+    "props": {
+     "Action": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "No results",
+       "Empty list",
+       "No downloads"
+      ]
+     }
+    }
+   },
+   {
+    "id": "103:495",
+    "name": "Error State",
+    "key": "36a14e57d2c467dfc043950cb11dac6ce14b0333",
+    "desc": "Full-screen or full-panel error. Offline (keeps a path to Downloads), Generic (with error code for support), Not in region (geo-blocked), Playback (inside the player — Try again + Change quality). Error code is small and copyable; never blame the user. On TV, focus starts on the primary action.",
+    "variants": 4,
+    "w": 360,
+    "h": 286,
+    "props": {
+     "Error code": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Offline",
+       "Generic",
+       "Not in region",
+       "Playback"
+      ]
+     }
+    }
+   },
+   {
+    "id": "103:597",
+    "name": "Banner",
+    "key": "d64237611f5afdbab0b91bb4308c021a65a4493b",
+    "desc": "Inline, persistent message inside a page — account and entitlement states (payment due / failed, subscription active), feature nudges. Tone = color/status/*/subtle background + status icon; title, one line of body, optional text action and dismiss. Use Toast for transient confirmations and Dialog for blocking decisions.",
+    "variants": 4,
+    "w": 420,
+    "h": 88,
+    "props": {
+     "Action": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Dismissible": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Tone": {
+      "t": "VARIANT",
+      "opts": [
+       "Info",
+       "Success",
+       "Warning",
+       "Error"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [],
+  "sections": [
+   {
+    "id": "103:214",
+    "name": "Feedback",
+    "type": "SECTION"
+   },
+   {
+    "id": "104:893",
+    "name": "Feedback · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Player · Layouts, Controls, Seek Bar, PiP, Tracks",
+  "id": "1:16",
+  "sets": [
+   {
+    "id": "105:211",
+    "name": "Seek Bar",
+    "key": "f2f7a57b0d5bfd19c16a3f385bfd8cceb353f79b",
+    "desc": "Player timeline. VOD: played (color/ott/progress/fill), buffered, track. Markers: ad breaks (premium gold) and key moments (white ticks) — sports and chapters. Live: red played bar with LIVE label and time behind live (DVR); jump to live with the Go Live action. Ad: gold ad progress, not seekable. Scrubbing: thicker bar, bigger thumb, show Scrub Preview above the thumb. Set width to Fill; resize Played/Buffer to set position. TV: move with left/right in 10 s steps.",
+    "variants": 8,
+    "w": 360,
+    "h": 40,
+    "props": {
+     "Times": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "VOD",
+       "Markers",
+       "Live",
+       "Ad"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Scrubbing"
+      ]
+     }
+    }
+   },
+   {
+    "id": "105:302",
+    "name": "Player Control",
+    "key": "7ad065cac388aec0d6109b81017e851671cd2735",
+    "desc": "Centre transport controls over video: Play / Pause (XL icon, 16 px pad), Back 10 / Forward 10 and Next (LG icon). Default is a glass circle (color/surface/overlay + Material/Glass) so it reads on any frame; Focused (TV / keyboard) is the Treatment · Actions › Secondary circle. Double-tap left/right on touch seeks ±10 s.",
+    "variants": 10,
+    "w": 64,
+    "h": 64,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Play",
+       "Pause",
+       "Back 10",
+       "Forward 10",
+       "Next"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "105:390",
+    "name": "Player Action Button",
+    "key": "357e326e6927969a14c7b4d165cde60ff0862890",
+    "desc": "Contextual buttons over the video, bottom-right above the Seek Bar. Skip Intro / Skip Recap (during marked intros), Skip Ad countdown → Skip Ad (after 5 s), Go Live (behind live edge), Watch Credits (with Next Episode), Next Episode (thumbnail + title; the brand bar fills as the auto-play countdown runs). Default glass; Focused = Treatment · Actions › Secondary. On TV the button takes focus automatically when it appears.",
+    "variants": 14,
+    "w": 139,
+    "h": 46,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Skip Intro",
+       "Skip Recap",
+       "Skip Ad countdown",
+       "Skip Ad",
+       "Go Live",
+       "Watch Credits",
+       "Next Episode"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused"
+      ]
+     }
+    }
+   },
+   {
+    "id": "106:989",
+    "name": "Player",
+    "key": "f23f293dfadad22eb93dc8485d3af9e2e2658032",
+    "desc": "Full player chrome per device. Mobile / Tablet Portrait: inline 16:9 player at the top of the screen (minimise chevron, Cast, Settings, centre controls, compact seek bar + fullscreen); content and Player Widgets scroll below. Landscape (mobile, tablet): full-screen with title, centre controls, seek bar, Lock / Episodes / Audio &amp; Subtitles / Next episode, Skip Intro. Web: bottom control bar with PiP and fullscreen. TV: no top chrome; title, Skip Intro (auto-focused), seek bar and an action row. Controls auto-hide after 3 s (5 s on TV). Uses Scrim/Player Top + Scrim/Media Bottom over the video.",
+    "variants": 6,
+    "w": 412,
+    "h": 232,
+    "props": {
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "Mobile Portrait",
+       "Mobile Landscape",
+       "Tablet Portrait",
+       "Tablet Landscape",
+       "Web",
+       "TV"
+      ]
+     }
+    }
+   },
+   {
+    "id": "107:764",
+    "name": "Mini Player",
+    "key": "95cc1f4cf2c640da69d393ae2f9e84046e094948",
+    "desc": "Keeps playback going while people browse. In-app bar: docked above the Bottom Navigation when the player is minimised (swipe down / chevron); tap to expand, × to stop; progress line on top. Floating PiP: draggable 16:9 window (in-app PiP or the OS picture-in-picture), snaps to corners, tap to show expand / close / play. Web PiP: bottom-right window with ±10 s; also the browser&#39;s native PiP. Live sports keep the score bug visible in PiP.",
+    "variants": 3,
+    "w": 412,
+    "h": 64,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "In-app bar",
+       "Floating PiP",
+       "Web PiP"
+      ]
+     }
+    }
+   },
+   {
+    "id": "107:1012",
+    "name": "Track Picker",
+    "key": "a909554436e98cc4dd087ac3c3716ca5ef1ffca9",
+    "desc": "Audio &amp; subtitle selection. Panel (web / TV): two columns over the dimmed player, D-pad moves between columns; choice applies immediately. Sheet (mobile / tablet): Segmented Control switches Audio / Subtitles; ticked row is the active track. Video quality and playback speed use the same pattern (Menu Items with a tick).",
+    "variants": 2,
+    "w": 640,
+    "h": 296,
+    "props": {
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "Panel",
+       "Sheet"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "105:212",
+    "name": "Scrub Preview",
+    "key": "536449184aaf3149a3ce8c5574e3f48e956d6c7d",
+    "desc": "Frame preview above the Seek Bar thumb while scrubbing (trick-play thumbnails). 160 × 90 on mobile/web, scale with Device on TV. Key-moment label can replace the time (&quot;Wicket · 18.3&quot;).",
+    "w": 160,
+    "h": 116,
+    "props": {}
+   }
+  ],
+  "sections": [
+   {
+    "id": "105:130",
+    "name": "Player controls",
+    "type": "SECTION"
+   },
+   {
+    "id": "106:988",
+    "name": "Player layouts",
+    "type": "SECTION"
+   },
+   {
+    "id": "107:610",
+    "name": "PiP & player panels",
+    "type": "SECTION"
+   },
+   {
+    "id": "109:1215",
+    "name": "Player · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Player Widgets · Score, Key Moments, Multi View, Chat, Polls, Shop",
+  "id": "109:2518",
+  "sets": [
+   {
+    "id": "110:34",
+    "name": "Score Bug",
+    "key": "78c1f11315a0e6d09015169088ea689e32af2709",
+    "desc": "Compact live score over the video (top-left, below the top bar) and in PiP. Glass pill, Live Badge, team crests (swap for licensed logos), score and over / match clock. Taps open the Scorecard widget. Keep inside the TV title-safe area.",
+    "variants": 2,
+    "w": 409,
+    "h": 38,
+    "props": {
+     "Sport": {
+      "t": "VARIANT",
+      "opts": [
+       "Cricket",
+       "Football"
+      ]
+     }
+    }
+   },
+   {
+    "id": "110:126",
+    "name": "Scorecard",
+    "key": "0bacfc041f5e9be457a2e64f1f2a6efb55033633",
+    "desc": "Live scorecard widget. Cricket: innings header, batting and bowling tables, this over (W in error red, 4/6 in brand). Football: score + clock, team stats with comparison bars. Data refreshes live; numbers use tabular figures. Lives in the Widget Panel (Scorecard tab).",
+    "variants": 2,
+    "w": 360,
+    "h": 279,
+    "props": {
+     "Sport": {
+      "t": "VARIANT",
+      "opts": [
+       "Cricket",
+       "Football"
+      ]
+     }
+    }
+   },
+   {
+    "id": "110:307",
+    "name": "Key Moment",
+    "key": "93ee04460162ee88128f5fc27334b8330913b618",
+    "desc": "One moment in the Key Moments list and a marker on the Seek Bar (Markers type). Thumbnail with a type tag (Wicket / Six / Four / Goal / Card / Highlight), time (over or minute) and a one-line description. Tap or select to jump the stream; Playing = the moment currently on screen. Edit the Time / Title text per moment.",
+    "variants": 18,
+    "w": 360,
+    "h": 72,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Wicket",
+       "Six",
+       "Four",
+       "Goal",
+       "Card",
+       "Highlight"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused",
+       "Playing"
+      ]
+     }
+    }
+   },
+   {
+    "id": "112:165",
+    "name": "Feed Tile",
+    "key": "9ee3bc38d35bc7165027bdb6ce66a75e4f580636",
+    "desc": "One camera / match feed in Multi View. Active = the feed whose audio is playing (brand outline + AUDIO tag); Focused = D-pad / keyboard focus. Select a tile to make it active; long-press or OK-hold to make it the main feed.",
+    "variants": 3,
+    "w": 320,
+    "h": 180,
+    "props": {
+     "Feed name": {
+      "t": "TEXT",
+      "def": "Cam 2 · Stumps"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Focused",
+       "Active"
+      ]
+     }
+    }
+   },
+   {
+    "id": "112:265",
+    "name": "Multi View",
+    "key": "356fe9aa3625a3432e50f5012273886b935a5c3a",
+    "desc": "Watch several feeds at once (cameras, matches or commentary languages). 2-up, 4-up and 1+3 (main + side feeds). Only the Active tile plays audio. Available on tablet landscape, web and TV; on phones offer 2-up in landscape only. Exit returns to the single player with the active feed.",
+    "variants": 3,
+    "w": 960,
+    "h": 540,
+    "props": {
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "2-up",
+       "4-up",
+       "1+3"
+      ]
+     }
+    }
+   },
+   {
+    "id": "112:327",
+    "name": "Chat Message",
+    "key": "3866f66a84da24f2445ee4bfd1c2f6b0eea483bc",
+    "desc": "Live chat line. Message (avatar, name, text), Host (pinned announcement on brand subtle with PINNED tag), Reaction (message with reaction counts), System (joins, slow-mode notices). Newest at the bottom; auto-scroll pauses when the user scrolls up. Moderation and report live in the message long-press menu.",
+    "variants": 4,
+    "w": 360,
+    "h": 52,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Message",
+       "Host",
+       "Reaction",
+       "System"
+      ]
+     }
+    }
+   },
+   {
+    "id": "112:465",
+    "name": "Poll",
+    "key": "eee95e606a14f07baaace4c49dd89a85290f463b",
+    "desc": "Live poll / prediction. Open: options as Secondary buttons with a countdown. Voted: results with your choice ticked (brand bar). Closed: final result, winner highlighted. Can pop up over the player as a compact card, or live in the Polls tab. Points / leaderboard extend this card.",
+    "variants": 3,
+    "w": 360,
+    "h": 264,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Open",
+       "Voted",
+       "Closed"
+      ]
+     }
+    }
+   },
+   {
+    "id": "112:538",
+    "name": "Order In",
+    "key": "ead80bce21e422c1c16c48313278fe1c26d7e40d",
+    "desc": "Shoppable card shown in the Shop tab or as a timed overlay during breaks — food ordering (Order In) or official merch. Sponsored label in premium gold, product image, title, delivery / size info, price and a Primary CTA. Checkout opens in a sheet without stopping playback. Partner logos replace the bag icon per deal.",
+    "variants": 2,
+    "w": 360,
+    "h": 126,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Food",
+       "Merch"
+      ]
+     }
+    }
+   },
+   {
+    "id": "113:656",
+    "name": "Widget Panel",
+    "key": "2b0c84604b15d79a803c330ee9621e549b73d927",
+    "desc": "Container for player widgets. Portrait (phone / tablet portrait): sits under the inline player; Underline tabs Live · Scorecard · Key moments · Chat · Shop; content scrolls while video stays pinned. Side (landscape tablet / web): 392 px panel beside the video (video shrinks), Pill tabs. TV: right-side panel over the video opened from the action row; D-pad focus moves into the list; Back closes it. Swap the Content instances for any widget: Scorecard, Key Moment list, Multi View switcher, Chat, Poll, Order In.",
+    "variants": 3,
+    "w": 412,
+    "h": 640,
+    "props": {
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "Portrait",
+       "Side",
+       "TV"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "112:328",
+    "name": "Chat Composer",
+    "key": "88c2b17fef35629f91bc2a0919d7c12b82bb96ec",
+    "desc": "Chat input pinned to the bottom of the Chat tab: text field, emoji/reaction picker and send. Shows slow-mode countdown and sign-in prompt when needed. Not shown on TV (read-only chat).",
+    "w": 360,
+    "h": 56,
+    "props": {}
+   }
+  ],
+  "sections": [
+   {
+    "id": "110:2",
+    "name": "Sports widgets",
+    "type": "SECTION"
+   },
+   {
+    "id": "112:137",
+    "name": "Interactive widgets",
+    "type": "SECTION"
+   },
+   {
+    "id": "113:655",
+    "name": "Widget panels",
+    "type": "SECTION"
+   },
+   {
+    "id": "114:2002",
+    "name": "Player Widgets · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Shorts · Feed, Microdrama, Pulse",
+  "id": "120:2",
+  "sets": [
+   {
+    "id": "120:208",
+    "name": "Shorts Action",
+    "key": "4168221ce0bf7ddd4e18b951fb32fb34666cb8f3",
+    "desc": "Round glass action on the Shorts / Microdrama player. Regular 48 (vertical rail) and Compact 36 (inline row on sports story). Sound ↔ Muted, Like ↔ Liked, My List ↔ Added toggle in place. Episodes opens the Microdrama episode sheet.",
+    "variants": 16,
+    "w": 48,
+    "h": 48,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Sound",
+       "Muted",
+       "Share",
+       "Like",
+       "Liked",
+       "My List",
+       "Added",
+       "Episodes"
+      ]
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "Regular",
+       "Compact"
+      ]
+     }
+    }
+   },
+   {
+    "id": "120:273",
+    "name": "Poll Chip",
+    "key": "350310527e790a46a692195d0515e63c61969615",
+    "desc": "Glass pill above the title on a Short that carries a poll. Opens the Poll Sheet. Voted after submitting.",
+    "variants": 2,
+    "w": 136,
+    "h": 36,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Voted"
+      ]
+     }
+    }
+   },
+   {
+    "id": "120:284",
+    "name": "Show Link",
+    "key": "3d6b050328253ab4c281011c4ddb8b4cd99c6e96",
+    "desc": "Arch thumbnail bottom-right of a Short that links to the full title. Artwork for shows/episodes (label: Watch Episode, Episode 2, Watch Show); Logo for sports/tournaments (dashed ring, label: Highlights, Watch Live).",
+    "variants": 2,
+    "w": 100,
+    "h": 94,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Watch Episode"
+     },
+     "Style": {
+      "t": "VARIANT",
+      "opts": [
+       "Artwork",
+       "Logo"
+      ]
+     }
+    }
+   },
+   {
+    "id": "120:298",
+    "name": "Shorts Progress",
+    "key": "40b412430ec15956dc5f41102399fd0bc44fcf3f",
+    "desc": "Seekable progress along the bottom of every Short. Thin while playing; grows with a thumb and time readout while the user drags.",
+    "variants": 2,
+    "w": 380,
+    "h": 4,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Playing",
+       "Scrubbing"
+      ]
+     }
+    }
+   },
+   {
+    "id": "120:315",
+    "name": "Story Progress",
+    "key": "379f1e96e15e47db5a9d5ecf3bf078afb09e308a",
+    "desc": "Segmented progress for a sports / event story of several clips (one segment per clip). Watched segments fill, current fills with time.",
+    "variants": 2,
+    "w": 380,
+    "h": 4,
+    "props": {
+     "Segments": {
+      "t": "VARIANT",
+      "opts": [
+       "4",
+       "6"
+      ]
+     }
+    }
+   },
+   {
+    "id": "122:191",
+    "name": "Shorts Action Rail",
+    "key": "cfb7b407fb54501f2304e39c3f3978af0bb60192",
+    "desc": "Stack of Shorts Actions. Shorts: sound, share, like, My List. Microdrama adds Episodes. Inline: compact row beside the CTA on sports stories. Swap each instance to Muted / Liked / Added for state.",
+    "variants": 3,
+    "w": 48,
+    "h": 237,
+    "props": {
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Shorts",
+       "Microdrama",
+       "Inline"
+      ]
+     }
+    }
+   },
+   {
+    "id": "122:235",
+    "name": "Shorts Meta",
+    "key": "b57de839c966587894aec2dbd9acd719e8f174ac",
+    "desc": "Bottom-left info on a Short: optional Poll Chip, title logo (Text fallback when no logo), genre · languages, 2-line description with More, and the Show Link on the right.",
+    "variants": 2,
+    "w": 380,
+    "h": 170,
+    "props": {
+     "Show poll": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Show link": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Genre": {
+      "t": "TEXT",
+      "def": "Drama, Politics · 7 Languages"
+     },
+     "Description": {
+      "t": "TEXT",
+      "def": "Maharani Season 4 opens in 2012 as Rani Bharti returns to power… More"
+     },
+     "Title": {
+      "t": "VARIANT",
+      "opts": [
+       "Logo",
+       "Text"
+      ]
+     }
+    }
+   },
+   {
+    "id": "122:553",
+    "name": "Shorts Player",
+    "key": "32848cda626401579c103da095df37e270d8279c",
+    "desc": "Full-screen vertical Short (412×917 mobile frame). Show: poll chip + Show Link to the episode. Sports: logo link to Highlights. Sports Story: segmented progress, title + event logo header, CTA with inline actions. Microdrama: rail adds Episodes; Show Link jumps to the next episode. Paused shows a centre play button. Swipe up / down moves between Shorts.",
+    "variants": 4,
+    "w": 412,
+    "h": 917,
+    "props": {
+     "Paused": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Title": {
+      "t": "TEXT",
+      "def": "Women's Asia Cup · India vs Pakistan"
+     },
+     "CTA": {
+      "t": "TEXT",
+      "def": "Watch Highlights"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Show",
+       "Sports",
+       "Sports Story",
+       "Microdrama"
+      ]
+     }
+    }
+   },
+   {
+    "id": "123:526",
+    "name": "Episode Cell",
+    "key": "1d92493ae416e8077cf0e7701cdf5c0b1708e27a",
+    "desc": "Numbered episode in the Microdrama episode sheet. Current = brand fill + playing wave. Watched = progress underline. Locked = lock + muted number (opens Unlock Sheet). Set Number to &quot;Promo&quot; for the trailer cell.",
+    "variants": 4,
+    "w": 56,
+    "h": 56,
+    "props": {
+     "Number": {
+      "t": "TEXT",
+      "def": "1"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Current",
+       "Watched",
+       "Locked"
+      ]
+     }
+    }
+   },
+   {
+    "id": "123:792",
+    "name": "Episode Sheet",
+    "key": "38b85ad034fec309e10a6039343771ddd179abaa",
+    "desc": "Microdrama episode picker opened from the Episodes action. Half sheet over the playing episode; drag up for Full. Range pills page through long series (30 per range). First cell is the Promo.",
+    "variants": 2,
+    "w": 412,
+    "h": 509,
+    "props": {
+     "Count": {
+      "t": "TEXT",
+      "def": "59 Episodes"
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "Half",
+       "Full"
+      ]
+     }
+    }
+   },
+   {
+    "id": "123:846",
+    "name": "Episode Tile",
+    "key": "f1b0f6f4f6854a6973e3b3f8e494ad76f26a43d5",
+    "desc": "Vertical thumbnail for the Microdrama Episodes grid screen (4 columns on mobile). Playing shows wave + progress; Locked dims and swaps the play glyph for a lock.",
+    "variants": 3,
+    "w": 89,
+    "h": 158,
+    "props": {
+     "Episode": {
+      "t": "TEXT",
+      "def": "E1"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Playing",
+       "Locked"
+      ]
+     }
+    }
+   },
+   {
+    "id": "123:950",
+    "name": "Poll Option",
+    "key": "8f832fef10a34bd7d894a769e31d9728704e5fdd",
+    "desc": "Answer row in the Shorts Poll Sheet. Results fill the bar to the vote share; your vote uses the brand tint with a tick.",
+    "variants": 4,
+    "w": 364,
+    "h": 44,
+    "props": {
+     "Option": {
+      "t": "TEXT",
+      "def": "2 Persons"
+     },
+     "Percent": {
+      "t": "TEXT",
+      "def": "45%"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Selected",
+       "Result",
+       "Result · Your vote"
+      ]
+     }
+    }
+   },
+   {
+    "id": "123:1117",
+    "name": "Poll Sheet",
+    "key": "05698db4fee51e38bc604635948904bcb1bd1271",
+    "desc": "Half sheet opened from the Poll Chip on a Short. The video keeps playing above. Submit stays disabled until an answer is picked; after submitting, results show with your vote highlighted and the chip changes to Voted.",
+    "variants": 3,
+    "w": 412,
+    "h": 489,
+    "props": {
+     "Question": {
+      "t": "TEXT",
+      "def": "How many people can get invested by the Sharks this season?"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Open",
+       "Selected",
+       "Submitted"
+      ]
+     }
+    }
+   },
+   {
+    "id": "127:850",
+    "name": "Shorts Card",
+    "key": "8ee7f11dd5b5985812332571d9f7245bb3297750",
+    "desc": "Vertical 9:16 card for Shorts / Pulse rails (home, category pages, the Pulse tab on Details). Badge marks it as a Short. Tapping opens the Shorts Player at that clip; swiping continues through the rail. Optional 2-line title.",
+    "variants": 4,
+    "w": 118,
+    "h": 210,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Shark Tank India · Pitch of the week"
+     },
+     "Show title": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "Regular",
+       "Large"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Watched"
+      ]
+     }
+    }
+   },
+   {
+    "id": "127:961",
+    "name": "Pulse FAB",
+    "key": "4047265ab252f005d6705da8d2a02efe3fa9545e",
+    "desc": "Floating Pulse entry bottom-right above the Bottom Navigation on Home, Movies, Originals and Sports. Default: animated pulse glyph. Preview: rotating thumbnail of the next contextual Short with a progress ring. Expanded: label on first visit or after scroll stops. Opens the Shorts Player.",
+    "variants": 3,
+    "w": 64,
+    "h": 64,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Watch Pulse"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Preview",
+       "Expanded"
+      ]
+     }
+    }
+   },
+   {
+    "id": "127:1080",
+    "name": "Feed Post",
+    "key": "62e8e83ab7a342867772401bd72ec941dce37c33",
+    "desc": "Story-style feed card (Pulse feed carousel): autoplay media with poll chip + inline actions, progress, carousel dots for multi-clip posts, source (show or creator), headline and body text.",
+    "variants": 2,
+    "w": 380,
+    "h": 614,
+    "props": {
+     "Source": {
+      "t": "TEXT",
+      "def": "Indian Idol"
+     },
+     "Headline": {
+      "t": "TEXT",
+      "def": "Factory discharge threatens Riverdell ecosystem"
+     },
+     "Show poll": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Media": {
+      "t": "VARIANT",
+      "opts": [
+       "Portrait",
+       "Landscape"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "120:4",
+    "name": "Glyph/Volume",
+    "key": "c59dd40158b39cd88127cdcb4e45b1096d192bb6",
+    "desc": "Speaker / sound on. Local stand-in: Hugeicons library has no volume glyph. Move to Foundations Icons.",
+    "w": 24,
+    "h": 24,
+    "props": {}
+   },
+   {
+    "id": "120:9",
+    "name": "Glyph/Volume Off",
+    "key": "e35d912bb34e75d19a2a817859861ae62e3e3473",
+    "desc": "Speaker muted. Local stand-in — move to Foundations Icons.",
+    "w": 24,
+    "h": 24,
+    "props": {}
+   },
+   {
+    "id": "123:847",
+    "name": "Unlock Sheet",
+    "key": "c3aa738113fdeafae947fe48d8c729aabebdee58",
+    "desc": "Shown when a viewer swipes into or taps a locked Microdrama episode. Premium unlocks the series; an optional rewarded-ad path unlocks one episode.",
+    "w": 412,
+    "h": 375,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Episode 11 is locked"
+     },
+     "Body": {
+      "t": "TEXT",
+      "def": "Subscribe to unlock all 59 episodes, or watch a short ad to unlock this one."
+     }
+    }
+   },
+   {
+    "id": "127:851",
+    "name": "Shorts Rail",
+    "key": "0c86ac125dcd9f5cdf0555c6d2737aa5525ad15e",
+    "desc": "Contextual Shorts / Pulse rail inside a page (Home, Movies, Originals, Sports) or the Pulse tab on Details. First cards are contextual to the page, then mixed recommendations.",
+    "w": 412,
+    "h": 244,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Shorts"
+     }
+    }
+   }
+  ],
+  "sections": [
+   {
+    "id": "120:3",
+    "name": "Shorts parts",
+    "type": "SECTION"
+   },
+   {
+    "id": "122:99",
+    "name": "Shorts player",
+    "type": "SECTION"
+   },
+   {
+    "id": "123:404",
+    "name": "Microdrama & poll sheets",
+    "type": "SECTION"
+   },
+   {
+    "id": "127:763",
+    "name": "Entry points",
+    "type": "SECTION"
+   },
+   {
+    "id": "129:943",
+    "name": "Shorts screens",
+    "type": "SECTION"
+   },
+   {
+    "id": "131:4541",
+    "name": "Shorts · Docs",
+    "type": "FRAME"
+   }
+  ]
+ },
+ {
+  "page": "Commerce · Plan Card, Price, Offer",
+  "id": "1:17",
+  "sets": [
+   {
+    "id": "140:53",
+    "name": "Plan Feature",
+    "key": "1fd66f1f5b5e17204bc3ed79207ca6e1e50b41ab",
+    "desc": "Icon + 2-line caption used in rows of 5 on a plan card (devices, quality, audio, ads). Swap the nested Icon glyph. Excluded = dimmed + struck through.",
+    "variants": 2,
+    "w": 64,
+    "h": 58,
+    "props": {
+     "Label": {
+      "t": "TEXT",
+      "def": "Watch on\n2 devices"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Included",
+       "Excluded"
+      ]
+     }
+    }
+   },
+   {
+    "id": "140:141",
+    "name": "Price Option",
+    "key": "75cd5b3ccec199b84bbd68e01e635380844ffb64",
+    "desc": "Selectable billing period inside a plan (Monthly / Quarterly / Yearly). Tile = two side by side; Row = full width (single period or a list). Show saving reveals the struck-through original price and a Save badge.",
+    "variants": 4,
+    "w": 170,
+    "h": 60,
+    "props": {
+     "Period": {
+      "t": "TEXT",
+      "def": "Monthly"
+     },
+     "Price": {
+      "t": "TEXT",
+      "def": "₹399"
+     },
+     "Show saving": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Original price": {
+      "t": "TEXT",
+      "def": "₹4,788"
+     },
+     "Layout": {
+      "t": "VARIANT",
+      "opts": [
+       "Tile",
+       "Row"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Selected"
+      ]
+     }
+    }
+   },
+   {
+    "id": "140:234",
+    "name": "Coupon Row",
+    "key": "0f6bfc949b94e40256f35f3bdec673e9e9d0d273",
+    "desc": "Opens the coupon sheet. Applied shows the saving with Remove; Error explains why the code was rejected.",
+    "variants": 3,
+    "w": 380,
+    "h": 54,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Applied",
+       "Error"
+      ]
+     }
+    }
+   },
+   {
+    "id": "140:300",
+    "name": "Pay Bar",
+    "key": "c6408b19b1167311901684b67e80ad9453fb922c",
+    "desc": "Sticky bottom bar on plan, bundle and checkout pages. Button-only (Sony), Summary with total + renewal terms, Loading while the payment page opens.",
+    "variants": 3,
+    "w": 412,
+    "h": 85,
+    "props": {
+     "Total": {
+      "t": "TEXT",
+      "def": "₹1,499"
+     },
+     "Terms": {
+      "t": "TEXT",
+      "def": "Yearly · renews 9 Dec 2027"
+     },
+     "Type": {
+      "t": "VARIANT",
+      "opts": [
+       "Button",
+       "Summary",
+       "Loading"
+      ]
+     }
+    }
+   },
+   {
+    "id": "140:368",
+    "name": "Plans Header",
+    "key": "ba33fe70b3165f505a297423671507339e65965a",
+    "desc": "Top of the plans page. With preview: artwork of the title or catalogue the viewer came from (carousel) + pitch. Without preview: plain title bar — for brands that open plans from settings or keep checkout minimal. Sign in hides once signed in.",
+    "variants": 2,
+    "w": 412,
+    "h": 340,
+    "props": {
+     "Headline": {
+      "t": "TEXT",
+      "def": "Unlock unlimited\nentertainment"
+     },
+     "Subtitle": {
+      "t": "TEXT",
+      "def": "Choose your subscription plan"
+     },
+     "Show sign in": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Title": {
+      "t": "TEXT",
+      "def": "Subscription plans"
+     },
+     "Preview": {
+      "t": "VARIANT",
+      "opts": [
+       "With",
+       "Without"
+      ]
+     }
+    }
+   },
+   {
+    "id": "141:661",
+    "name": "Plan Card · List",
+    "key": "5da529ba1a86782465ac8aa2c26a49f9343821c1",
+    "desc": "Sony-style stacked plan list. Collapsed shows name, tagline and &quot;Starts from&quot;; tapping expands to features + billing periods. Selected tints the card with the brand and outlines it. Use Prices=One for single-period plans (e.g. Mobile yearly).",
+    "variants": 6,
+    "w": 380,
+    "h": 74,
+    "props": {
+     "Starts from": {
+      "t": "TEXT",
+      "def": "₹399/month"
+     },
+     "Plan name": {
+      "t": "TEXT",
+      "def": "Super Premium"
+     },
+     "Tagline": {
+      "t": "TEXT",
+      "def": "Ad free + LIV Premium"
+     },
+     "Show badge": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Collapsed",
+       "Expanded",
+       "Selected"
+      ]
+     },
+     "Prices": {
+      "t": "VARIANT",
+      "opts": [
+       "Two",
+       "One"
+      ]
+     }
+    }
+   },
+   {
+    "id": "141:989",
+    "name": "Plan Card · Tier",
+    "key": "3b14a372690f833fb4355017e06d4d168814c33d",
+    "desc": "Column card for tier pickers (horizontal carousel on mobile, 3–4 across on tablet / web / TV). Recommended adds the ribbon and brand outline; Current shows a badge and disables the CTA. Feature rows use tick / cross; edit or hide rows per brand.",
+    "variants": 4,
+    "w": 280,
+    "h": 372,
+    "props": {
+     "Show ribbon": {
+      "t": "BOOLEAN",
+      "def": false
+     },
+     "Ribbon": {
+      "t": "TEXT",
+      "def": "MOST POPULAR"
+     },
+     "Plan name": {
+      "t": "TEXT",
+      "def": "Premium"
+     },
+     "Price": {
+      "t": "TEXT",
+      "def": "₹399"
+     },
+     "Per": {
+      "t": "TEXT",
+      "def": "/month"
+     },
+     "Saving": {
+      "t": "TEXT",
+      "def": "₹3,999 billed yearly · save 17%"
+     },
+     "Show saving": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Recommended",
+       "Selected",
+       "Current"
+      ]
+     }
+    }
+   },
+   {
+    "id": "142:694",
+    "name": "Access Option",
+    "key": "e6da079783169af1acdd9615e0a09191e400212b",
+    "desc": "One way to get a title: AVOD (free with ads), SVOD (subscribe), TVOD Rent or Buy. Used in the Rent or Buy sheet and the Access sheet; brands enable only the models they sell.",
+    "variants": 8,
+    "w": 380,
+    "h": 64,
+    "props": {
+     "Model": {
+      "t": "VARIANT",
+      "opts": [
+       "AVOD",
+       "SVOD",
+       "Rent",
+       "Buy"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Selected"
+      ]
+     }
+    }
+   },
+   {
+    "id": "142:954",
+    "name": "Rent or Buy Sheet",
+    "key": "2bc84d99028d05a143029c2a16a9de4b301fd893",
+    "desc": "TVOD sheet from a Detail page. With preview shows the poster; Without keeps it to title + meta. Quality changes the prices; the CTA restates the choice and price.",
+    "variants": 2,
+    "w": 412,
+    "h": 532,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Bullet Train"
+     },
+     "Meta": {
+      "t": "TEXT",
+      "def": "2022 · Action, Thriller · 2h 6m · U/A 16+"
+     },
+     "Preview": {
+      "t": "VARIANT",
+      "opts": [
+       "With",
+       "Without"
+      ]
+     }
+    }
+   },
+   {
+    "id": "142:1178",
+    "name": "Access Sheet",
+    "key": "bcc14a3b7e276129d40ef1f2a2629092174f8567",
+    "desc": "Hybrid monetisation for a single title: free with ads, subscribe, or rent. Shown when a viewer taps Play on a title they can’t watch yet. Show only the models the brand offers for that title.",
+    "variants": 2,
+    "w": 412,
+    "h": 562,
+    "props": {
+     "Title": {
+      "t": "TEXT",
+      "def": "Bullet Train"
+     },
+     "Meta": {
+      "t": "TEXT",
+      "def": "2022 · Action, Thriller · 2h 6m · U/A 16+"
+     },
+     "Preview": {
+      "t": "VARIANT",
+      "opts": [
+       "With",
+       "Without"
+      ]
+     }
+    }
+   },
+   {
+    "id": "143:839",
+    "name": "App Logo",
+    "key": "cfa916476e3535c8496abe60aeb911ea22a70252",
+    "desc": "Partner app / channel logo slot for bundles. Replace the placeholder with the partner’s approved logo image (fill); keep the rounded square. SM overlaps in stacks with a canvas-coloured ring.",
+    "variants": 2,
+    "w": 32,
+    "h": 32,
+    "props": {
+     "Initial": {
+      "t": "TEXT",
+      "def": "A"
+     },
+     "Size": {
+      "t": "VARIANT",
+      "opts": [
+       "SM",
+       "MD"
+      ]
+     }
+    }
+   },
+   {
+    "id": "143:886",
+    "name": "App Tile",
+    "key": "ce1f7db8d8d346deb0ab0801acce5dc3be528625",
+    "desc": "Selectable partner app in Build your bundle (3-column grid on mobile). Tap toggles Default ↔ Selected. Included = already in the viewer’s plan (not selectable). Unavailable = not offered in the region / on this device.",
+    "variants": 4,
+    "w": 116,
+    "h": 136,
+    "props": {
+     "App name": {
+      "t": "TEXT",
+      "def": "Streamer A"
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Selected",
+       "Included",
+       "Unavailable"
+      ]
+     }
+    }
+   },
+   {
+    "id": "143:1107",
+    "name": "Bundle Card",
+    "key": "2ae0595c9dcd6ee92a1849193bf8890d3cd8e8f1",
+    "desc": "Pre-built multi-app bundle. With preview shows posters from the included apps; Without keeps it to logos and price. Price compares against buying the apps separately.",
+    "variants": 4,
+    "w": 380,
+    "h": 300,
+    "props": {
+     "Bundle name": {
+      "t": "TEXT",
+      "def": "Entertainment Max"
+     },
+     "Show badge": {
+      "t": "BOOLEAN",
+      "def": true
+     },
+     "Included apps": {
+      "t": "TEXT",
+      "def": "6 apps · Streamer A, B, C, D, E and F"
+     },
+     "Price": {
+      "t": "TEXT",
+      "def": "₹499/month"
+     },
+     "Original price": {
+      "t": "TEXT",
+      "def": "₹897"
+     },
+     "Preview": {
+      "t": "VARIANT",
+      "opts": [
+       "With",
+       "Without"
+      ]
+     },
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Default",
+       "Selected"
+      ]
+     }
+    }
+   },
+   {
+    "id": "143:1171",
+    "name": "Bundle Summary",
+    "key": "33fd9de27861681f2be02635f441d5d0132ea9d0",
+    "desc": "Sticky footer in Build your bundle. Building nudges toward the next discount tier; Ready confirms the saving. Logos show the selected apps.",
+    "variants": 2,
+    "w": 412,
+    "h": 121,
+    "props": {
+     "State": {
+      "t": "VARIANT",
+      "opts": [
+       "Building",
+       "Ready"
+      ]
+     }
+    }
+   }
+  ],
+  "comps": [
+   {
+    "id": "141:990",
+    "name": "Plan Comparison",
+    "key": "1dfa1aed36ba95a9344378d3850079b84f3ace0f",
+    "desc": "Feature comparison for 2–4 plans; the recommended column is tinted with the brand. Edit row labels and cells per brand; ticks / crosses come from the Icon set.",
+    "w": 380,
+    "h": 359,
+    "props": {}
+   }
+  ],
+  "sections": [
+   {
+    "id": "140:2",
+    "name": "Plan parts",
+    "type": "SECTION"
+   },
+   {
+    "id": "141:93",
+    "name": "SVOD plans",
+    "type": "SECTION"
+   },
+   {
+    "id": "142:498",
+    "name": "TVOD & AVOD",
+    "type": "SECTION"
+   },
+   {
+    "id": "143:834",
+    "name": "Bundles",
+    "type": "SECTION"
+   },
+   {
+    "id": "144:938",
+    "name": "Plan screens",
+    "type": "SECTION"
+   },
+   {
+    "id": "145:4862",
+    "name": "Plans · Docs",
+    "type": "FRAME"
+   }
+  ]
+ }
+]

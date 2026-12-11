@@ -1,0 +1,158 @@
+{
+  "action": {
+    "primary": {
+      "fill-start": {
+        "$type": "color",
+        "$value": "{paint.action.primary.gradient-start}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "css": "--qp-action-primary-fill-start"
+          }
+        }
+      },
+      "fill-end": {
+        "$type": "color",
+        "$value": "{paint.action.primary.gradient-end}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "css": "--qp-action-primary-fill-end"
+          }
+        }
+      },
+      "stroke-start": {
+        "$type": "color",
+        "$value": "{paint.action.primary.stroke}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "css": "--qp-action-primary-stroke-start"
+          }
+        }
+      },
+      "stroke-end": {
+        "$type": "color",
+        "$value": "{paint.action.primary.stroke}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "css": "--qp-action-primary-stroke-end"
+          }
+        }
+      },
+      "content": {
+        "$type": "color",
+        "$value": "{paint.action.primary.on-gradient}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ],
+            "css": "--qp-action-primary-content"
+          }
+        }
+      },
+      "blur": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "EFFECT_FLOAT"
+            ],
+            "css": "--qp-action-primary-blur"
+          }
+        }
+      }
+    },
+    "secondary": {
+      "fill-start": {
+        "$type": "color",
+        "$value": "{paint.action.secondary.gradient-start}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "css": "--qp-action-secondary-fill-start"
+          }
+        }
+      },
+      "fill-end": {
+        "$type": "color",
+        "$value": "{paint.action.secondary.gradient-end}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "css": "--qp-action-secondary-fill-end"
+          }
+        }
+      },
+      "stroke-start": {
+        "$type": "color",
+        "$value": "{paint.action.secondary.stroke}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "css": "--qp-action-secondary-stroke-start"
+          }
+        }
+      },
+      "stroke-end": {
+        "$type": "color",
+        "$value": "{paint.action.secondary.stroke}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "STROKE_COLOR"
+            ],
+            "css": "--qp-action-secondary-stroke-end"
+          }
+        }
+      },
+      "content": {
+        "$type": "color",
+        "$value": "{paint.action.secondary.on-gradient}",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ],
+            "css": "--qp-action-secondary-content"
+          }
+        }
+      },
+      "blur": {
+        "$type": "dimension",
+        "$value": "0px",
+        "$extensions": {
+          "figma": {
+            "scopes": [
+              "EFFECT_FLOAT"
+            ],
+            "css": "--qp-action-secondary-blur"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,950 @@
+[
+  {
+    "name": "Gradient/Brand",
+    "key": "c636ecadc9ceb5e0411284e4a707c20b56ced1ae",
+    "description": "Primary brand gradient. Stops bound to color/gradient/brand/*. Resolves per Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#4a44e0",
+            "variable": "color/gradient/brand/start"
+          },
+          {
+            "position": 0.5,
+            "color": "#7a7fff",
+            "variable": "color/gradient/brand/mid"
+          },
+          {
+            "position": 1,
+            "color": "#22c1e4",
+            "variable": "color/gradient/brand/end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Gradient/Premium",
+    "key": "de5d3370b66dfd378d232e9d842d7ff03410db56",
+    "description": "Premium / subscription gradient. Stops bound to color/gradient/premium/*.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffd166",
+            "variable": "color/gradient/premium/start"
+          },
+          {
+            "position": 1,
+            "color": "#f5a70a",
+            "variable": "color/gradient/premium/end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Scrim/Hero Bottom",
+    "key": "afcb26a0ddd035fbfb0f4288941589dec2223827",
+    "description": "Fades hero artwork into the page canvas (bottom edge).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#0c0d11",
+            "variable": "color/scrim/canvas/solid"
+          },
+          {
+            "position": 0.44999998807907104,
+            "color": "#0c0d11a3",
+            "variable": "color/scrim/canvas/mid"
+          },
+          {
+            "position": 1,
+            "color": "#0c0d1100",
+            "variable": "color/scrim/canvas/clear"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            -1,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Scrim/Hero Left",
+    "key": "fc25eaafbd4bab9a5e569e33ba6d3bbe9a0e253e",
+    "description": "Fades hero artwork into the canvas behind left-aligned metadata.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#0c0d11",
+            "variable": "color/scrim/canvas/solid"
+          },
+          {
+            "position": 0.4000000059604645,
+            "color": "#0c0d11a3",
+            "variable": "color/scrim/canvas/mid"
+          },
+          {
+            "position": 1,
+            "color": "#0c0d1100",
+            "variable": "color/scrim/canvas/clear"
+          }
+        ],
+        "transform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Scrim/Media Bottom",
+    "key": "89783128bed21435e009744311e76806663df7e9",
+    "description": "Text-legibility scrim over imagery (cards, player chrome). Black-based, appearance-independent.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#000000cc",
+            "variable": "color/scrim/media/strong"
+          },
+          {
+            "position": 0.5,
+            "color": "#0000007a",
+            "variable": "color/scrim/media/medium"
+          },
+          {
+            "position": 1,
+            "color": "#00000000",
+            "variable": "color/scrim/media/clear"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            -1,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Scrim/Player Top",
+    "key": "9e011199312398c379879b59f11efa77a32c6274",
+    "description": "Top scrim for player controls and back navigation.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#0000007a",
+            "variable": "color/scrim/media/medium"
+          },
+          {
+            "position": 1,
+            "color": "#00000000",
+            "variable": "color/scrim/media/clear"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Action/Primary/Fill",
+    "key": "913cdfddb1180c38057a7f45932aeb42231f1e71",
+    "description": "Fill for action/primary. Stops bound to Treatment action/primary/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#5b5bf6",
+            "variable": "action/primary/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#5b5bf6",
+            "variable": "action/primary/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Action/Primary/Stroke",
+    "key": "6358ebb6c3f3de49424fd3384f04f39f05d951aa",
+    "description": "Stroke for action/primary (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff00",
+            "variable": "action/primary/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff00",
+            "variable": "action/primary/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Action/Secondary/Fill",
+    "key": "b9796cb43ce9c0a9a9b910cc8895c958105638d5",
+    "description": "Fill for action/secondary. Stops bound to Treatment action/secondary/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff",
+            "variable": "action/secondary/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff",
+            "variable": "action/secondary/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Action/Secondary/Stroke",
+    "key": "86a1ed9332c552f4afc183b4b172a67b69db0926",
+    "description": "Stroke for action/secondary (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff00",
+            "variable": "action/secondary/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff00",
+            "variable": "action/secondary/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Card/Fill",
+    "key": "03e7c4e7abb2d93201bb6d833ab0dcf617a59f16",
+    "description": "Fill for surface/card. Stops bound to Treatment surface/card/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1c1e25",
+            "variable": "surface/card/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#1c1e25",
+            "variable": "surface/card/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Card/Stroke",
+    "key": "7e1e60778ea357c7e236412d97fe52db2e1020a2",
+    "description": "Stroke for surface/card (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff14",
+            "variable": "surface/card/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff14",
+            "variable": "surface/card/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Nav/Fill",
+    "key": "0945c835f2edab1c583ba59c469ea556e0386ab4",
+    "description": "Fill for surface/nav. Stops bound to Treatment surface/nav/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#0c0d11",
+            "variable": "surface/nav/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#0c0d11",
+            "variable": "surface/nav/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Nav/Stroke",
+    "key": "6cece587d3d3462893f1581c069daca12e3b0394",
+    "description": "Stroke for surface/nav (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff14",
+            "variable": "surface/nav/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff14",
+            "variable": "surface/nav/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Sheet/Fill",
+    "key": "de5c789c29d25a513499049e64c3f0e4d5869776",
+    "description": "Fill for surface/sheet. Stops bound to Treatment surface/sheet/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1c1e25",
+            "variable": "surface/sheet/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#1c1e25",
+            "variable": "surface/sheet/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Sheet/Stroke",
+    "key": "1e77f17548eb89715b4bd3f937d64467314483c5",
+    "description": "Stroke for surface/sheet (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff14",
+            "variable": "surface/sheet/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff14",
+            "variable": "surface/sheet/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Chip/Fill",
+    "key": "d2bef097587e1f1b2849a0632912a2eeb4e2395a",
+    "description": "Fill for surface/chip. Stops bound to Treatment surface/chip/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#272a33",
+            "variable": "surface/chip/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#272a33",
+            "variable": "surface/chip/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Chip/Stroke",
+    "key": "a8d51fb7e64f015659fec639082e137c058f7177",
+    "description": "Stroke for surface/chip (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff00",
+            "variable": "surface/chip/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff00",
+            "variable": "surface/chip/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Premium/Fill",
+    "key": "e3595a52882cb996132e77d337fde100fd73fb56",
+    "description": "Fill for badge/premium. Stops bound to Treatment badge/premium/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffd166",
+            "variable": "badge/premium/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffd166",
+            "variable": "badge/premium/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Premium/Stroke",
+    "key": "4fb9041b3560d19e787f89e36bc6ce4daa0057ae",
+    "description": "Stroke for badge/premium (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff00",
+            "variable": "badge/premium/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff00",
+            "variable": "badge/premium/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Live/Fill",
+    "key": "dc49a7bf10ac2ffb59127b3d79f4e9619e109322",
+    "description": "Fill for badge/live. Stops bound to Treatment badge/live/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#b21e28",
+            "variable": "badge/live/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#b21e28",
+            "variable": "badge/live/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Live/Stroke",
+    "key": "5ca8cf6c90705a9abfa2dce9f5005ad3faa698e6",
+    "description": "Stroke for badge/live (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff00",
+            "variable": "badge/live/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff00",
+            "variable": "badge/live/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Upcoming/Fill",
+    "key": "9688f4270eec1c8064d8c73d537093030531baa3",
+    "description": "Fill for badge/upcoming. Stops bound to Treatment badge/upcoming/fill-start → fill-end. Static/Gradient/Frost via Treatment mode; brand via Theme mode.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a56b0",
+            "variable": "badge/upcoming/fill-start"
+          },
+          {
+            "position": 1,
+            "color": "#1a56b0",
+            "variable": "badge/upcoming/fill-end"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Upcoming/Stroke",
+    "key": "b95ef6d27db222b4d136aae5ecd758da375cbdf6",
+    "description": "Stroke for badge/upcoming (gradient edge in Frost).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff00",
+            "variable": "badge/upcoming/stroke-start"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff00",
+            "variable": "badge/upcoming/stroke-end"
+          }
+        ],
+        "transform": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Gradient/Ambient Glow",
+    "key": "8d3b7948cea9237fe91d98942b98effb4c07b38a",
+    "description": "Radial brand glow for artwork backgrounds and empty heroes; combine with Blur/Ambient.",
+    "paints": [
+      {
+        "type": "GRADIENT_RADIAL",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#4a44e0",
+            "variable": "color/gradient/brand/start"
+          },
+          {
+            "position": 0.550000011920929,
+            "color": "#22c1e4",
+            "variable": "color/gradient/brand/end"
+          },
+          {
+            "position": 1,
+            "color": "#0c0d1100",
+            "variable": "color/scrim/canvas/clear"
+          }
+        ],
+        "transform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Gradient/Skeleton Shimmer",
+    "key": "968a45e22a4f2619c36b81cf34cd418ca9995474",
+    "description": "Loading shimmer for artwork and text placeholders (animate position).",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#ffffff14",
+            "variable": "color/skeleton/base"
+          },
+          {
+            "position": 0.5,
+            "color": "#ffffff29",
+            "variable": "color/skeleton/highlight"
+          },
+          {
+            "position": 1,
+            "color": "#ffffff14",
+            "variable": "color/skeleton/base"
+          }
+        ],
+        "transform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Gradient/Artwork Fallback",
+    "key": "9c14fa15d02dd75e01a5e994a70db831813db52b",
+    "description": "Shown when artwork fails to load: brand gradient tile with the title set on top.",
+    "paints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "stops": [
+          {
+            "position": 0,
+            "color": "#4a44e0",
+            "variable": "color/gradient/brand/start"
+          },
+          {
+            "position": 1,
+            "color": "#14161b",
+            "variable": "color/surface/default"
+          }
+        ],
+        "transform": [
+          [
+            0.707099974155426,
+            0.707099974155426,
+            -0.2071000039577484
+          ],
+          [
+            -0.707099974155426,
+            0.707099974155426,
+            0.5
+          ]
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,506 @@
+[
+  {
+    "name": "Display/Large",
+    "key": "b6bdad419d5b8769e98cfbbd9e84f5619609a1db",
+    "description": "Hero / spotlight titles. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/display/lg/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "ExtraBold",
+    "fontSize": 28,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 34
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": -1
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/display/lg/tracking",
+      "fontSize": "type/display/lg/size",
+      "fontStyle": "type/display/lg/weight",
+      "fontFamily": "type/display/lg/family",
+      "lineHeight": "type/display/lg/line-height"
+    }
+  },
+  {
+    "name": "Display/Medium",
+    "key": "f56705d4ad9a2fe587331ecf478c146f3deedde6",
+    "description": "Hero / spotlight titles. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/display/md/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "ExtraBold",
+    "fontSize": 24,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 28
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": -0.75
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/display/md/tracking",
+      "fontSize": "type/display/md/size",
+      "fontStyle": "type/display/md/weight",
+      "fontFamily": "type/display/md/family",
+      "lineHeight": "type/display/md/line-height"
+    }
+  },
+  {
+    "name": "Headline/Large",
+    "key": "9d295f020b1b4b758869655e7aafa5c4e22792f0",
+    "description": "Page and section headings. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/headline/lg/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "Bold",
+    "fontSize": 20,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": -0.5
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/headline/lg/tracking",
+      "fontSize": "type/headline/lg/size",
+      "fontStyle": "type/headline/lg/weight",
+      "fontFamily": "type/headline/lg/family",
+      "lineHeight": "type/headline/lg/line-height"
+    }
+  },
+  {
+    "name": "Headline/Medium",
+    "key": "154dc7b5f61d5b12194624581e5e9dbd2bbeb14c",
+    "description": "Page and section headings. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/headline/md/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "Bold",
+    "fontSize": 18,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 22
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": -0.25
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/headline/md/tracking",
+      "fontSize": "type/headline/md/size",
+      "fontStyle": "type/headline/md/weight",
+      "fontFamily": "type/headline/md/family",
+      "lineHeight": "type/headline/md/line-height"
+    }
+  },
+  {
+    "name": "Headline/Small",
+    "key": "99d9963f8a206370143b2b3be4d26453eb09863d",
+    "description": "Page and section headings. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/headline/sm/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "Bold",
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 22
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/headline/sm/tracking",
+      "fontSize": "type/headline/sm/size",
+      "fontStyle": "type/headline/sm/weight",
+      "fontFamily": "type/headline/sm/family",
+      "lineHeight": "type/headline/sm/line-height"
+    }
+  },
+  {
+    "name": "Title/Large",
+    "key": "4452522b38acb707eda0ab5a75e3521a1436a9f7",
+    "description": "Rail titles, card titles, dialog titles. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/title/lg/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "Bold",
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 22
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/title/lg/tracking",
+      "fontSize": "type/title/lg/size",
+      "fontStyle": "type/title/lg/weight",
+      "fontFamily": "type/title/lg/family",
+      "lineHeight": "type/title/lg/line-height"
+    }
+  },
+  {
+    "name": "Title/Medium",
+    "key": "8f781955260c297be20671fd344f088be751f768",
+    "description": "Rail titles, card titles, dialog titles. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/title/md/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "SemiBold",
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/title/md/tracking",
+      "fontSize": "type/title/md/size",
+      "fontStyle": "type/title/md/weight",
+      "fontFamily": "type/title/md/family",
+      "lineHeight": "type/title/md/line-height"
+    }
+  },
+  {
+    "name": "Title/Small",
+    "key": "23385ebadec52a664e8cb576d30d5478785faf57",
+    "description": "Rail titles, card titles, dialog titles. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/title/sm/*",
+    "fontFamily": "Manrope",
+    "fontStyle": "SemiBold",
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/title/sm/tracking",
+      "fontSize": "type/title/sm/size",
+      "fontStyle": "type/title/sm/weight",
+      "fontFamily": "type/title/sm/family",
+      "lineHeight": "type/title/sm/line-height"
+    }
+  },
+  {
+    "name": "Body/Large",
+    "key": "cb51f3b389fab4d42b9724346ad85b610f86aeeb",
+    "description": "Running text, synopses, descriptions. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/body/lg/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Regular",
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/body/lg/tracking",
+      "fontSize": "type/body/lg/size",
+      "fontStyle": "type/body/lg/weight",
+      "fontFamily": "type/body/lg/family",
+      "lineHeight": "type/body/lg/line-height"
+    }
+  },
+  {
+    "name": "Body/Medium",
+    "key": "947e39568a655c0490b32a0a941dffc3268c30a0",
+    "description": "Running text, synopses, descriptions. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/body/md/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Regular",
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/body/md/tracking",
+      "fontSize": "type/body/md/size",
+      "fontStyle": "type/body/md/weight",
+      "fontFamily": "type/body/md/family",
+      "lineHeight": "type/body/md/line-height"
+    }
+  },
+  {
+    "name": "Body/Small",
+    "key": "df7d671b8eb8d4bdf5e9a90168707d69c617b85c",
+    "description": "Running text, synopses, descriptions. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/body/sm/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Regular",
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 18
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/body/sm/tracking",
+      "fontSize": "type/body/sm/size",
+      "fontStyle": "type/body/sm/weight",
+      "fontFamily": "type/body/sm/family",
+      "lineHeight": "type/body/sm/line-height"
+    }
+  },
+  {
+    "name": "Label/Large",
+    "key": "bba72cab4cdfaf6aaca63b62ebc57fb96ac9aa03",
+    "description": "Buttons, navigation, chips, badges (case via type/*/case in code). Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/label/lg/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/label/lg/tracking",
+      "fontSize": "type/label/lg/size",
+      "fontStyle": "type/label/lg/weight",
+      "fontFamily": "type/label/lg/family",
+      "lineHeight": "type/label/lg/line-height"
+    }
+  },
+  {
+    "name": "Label/Medium",
+    "key": "8343f04704d8ab32a15e61dd7baab2817a240b3e",
+    "description": "Buttons, navigation, chips, badges (case via type/*/case in code). Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/label/md/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 18
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/label/md/tracking",
+      "fontSize": "type/label/md/size",
+      "fontStyle": "type/label/md/weight",
+      "fontFamily": "type/label/md/family",
+      "lineHeight": "type/label/md/line-height"
+    }
+  },
+  {
+    "name": "Label/Small",
+    "key": "1cc24281296935c967f0642a042cb61c613be0e4",
+    "description": "Buttons, navigation, chips, badges (case via type/*/case in code). Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/label/sm/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Bold",
+    "fontSize": 10,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 12
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0.5
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/label/sm/tracking",
+      "fontSize": "type/label/sm/size",
+      "fontStyle": "type/label/sm/weight",
+      "fontFamily": "type/label/sm/family",
+      "lineHeight": "type/label/sm/line-height"
+    }
+  },
+  {
+    "name": "Caption/Medium",
+    "key": "b497375d439c5cee7afe958d15160f89d82e919c",
+    "description": "Metadata, timestamps, helper text. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/caption/md/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Medium",
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/caption/md/tracking",
+      "fontSize": "type/caption/md/size",
+      "fontStyle": "type/caption/md/weight",
+      "fontFamily": "type/caption/md/family",
+      "lineHeight": "type/caption/md/line-height"
+    }
+  },
+  {
+    "name": "Caption/Small",
+    "key": "b21654ac0ef61407e9b23905ba42e6996e2bee5b",
+    "description": "Metadata, timestamps, helper text. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/caption/sm/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Medium",
+    "fontSize": 10,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 14
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/caption/sm/tracking",
+      "fontSize": "type/caption/sm/size",
+      "fontStyle": "type/caption/sm/weight",
+      "fontFamily": "type/caption/sm/family",
+      "lineHeight": "type/caption/sm/line-height"
+    }
+  },
+  {
+    "name": "Body/Large Strong",
+    "key": "41370ea739c059b5eab73893a9af09e2bf9ac10b",
+    "description": "Running text, synopses, descriptions. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/body/lg/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/body/lg/tracking",
+      "fontSize": "type/body/lg/size",
+      "fontStyle": "type/body/weight-strong",
+      "fontFamily": "type/body/lg/family",
+      "lineHeight": "type/body/lg/line-height"
+    }
+  },
+  {
+    "name": "Body/Medium Strong",
+    "key": "51f84b675f3e32fa9ba665dbb17a803d173e38c2",
+    "description": "Running text, synopses, descriptions. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/body/md/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/body/md/tracking",
+      "fontSize": "type/body/md/size",
+      "fontStyle": "type/body/weight-strong",
+      "fontFamily": "type/body/md/family",
+      "lineHeight": "type/body/md/line-height"
+    }
+  },
+  {
+    "name": "Body/Small Strong",
+    "key": "e0fc8e16eedd4fa3dc53feca291b69bd1cff1a9c",
+    "description": "Running text, synopses, descriptions. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/body/sm/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 18
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/body/sm/tracking",
+      "fontSize": "type/body/sm/size",
+      "fontStyle": "type/body/weight-strong",
+      "fontFamily": "type/body/sm/family",
+      "lineHeight": "type/body/sm/line-height"
+    }
+  },
+  {
+    "name": "Caption/Medium Strong",
+    "key": "3d1fa180633750abfa7603a46a0c60e56ac8bcf4",
+    "description": "Metadata, timestamps, helper text. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/caption/md/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/caption/md/tracking",
+      "fontSize": "type/caption/md/size",
+      "fontStyle": "type/caption/weight-strong",
+      "fontFamily": "type/caption/md/family",
+      "lineHeight": "type/caption/md/line-height"
+    }
+  },
+  {
+    "name": "Caption/Small Strong",
+    "key": "3a5b2c9933fb29983b9788e07cfe2e918d6972eb",
+    "description": "Metadata, timestamps, helper text. Family/weight/tracking from Theme (brand); size/line-height from Device. Tokens: type/caption/sm/*",
+    "fontFamily": "Inter",
+    "fontStyle": "Semi Bold",
+    "fontSize": 10,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 14
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "textCase": "ORIGINAL",
+    "bound": {
+      "letterSpacing": "type/caption/sm/tracking",
+      "fontSize": "type/caption/sm/size",
+      "fontStyle": "type/caption/weight-strong",
+      "fontFamily": "type/caption/sm/family",
+      "lineHeight": "type/caption/sm/line-height"
+    }
+  }
+]

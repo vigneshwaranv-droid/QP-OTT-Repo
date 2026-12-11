@@ -1,0 +1,25 @@
+{
+  "exported": "2026-12-11",
+  "files": {
+    "foundations": {
+      "name": "QP Foundations",
+      "fileKey": "GQOnlwl1HLPaJNCq0dS1bj",
+      "url": "https://www.figma.com/design/GQOnlwl1HLPaJNCq0dS1bj/"
+    },
+    "components": {
+      "name": "QP OTT Components",
+      "fileKey": "f8wZN3ElehsAASLPg1hceZ",
+      "url": "https://www.figma.com/design/f8wZN3ElehsAASLPg1hceZ/"
+    }
+  },
+  "variableCollections": {
+    "Primitives": { "modes": ["Value"] },
+    "Theme": { "key": "1573c44760244b609dda27f545d5fbf5bfc25d47", "modes": ["Quickplay Base · Dark", "Quickplay Base · Light", "Sony LIV · Dark", "Sony LIV · Light"] },
+    "Device": { "key": "b19e85ca0f5cee1d3dcdbeddc548e347a345df12", "modes": ["Mobile", "Tablet", "Web · 1920", "Web · 1440", "Web · 1024", "Web · 744", "Web · 412", "TV"] },
+    "Treatment · Actions": { "modes": ["Static", "Gradient", "Frost"] },
+    "Treatment · Surfaces": { "modes": ["Static", "Gradient", "Frost"] },
+    "Treatment · Badges": { "modes": ["Static", "Gradient", "Frost"] }
+  },
+  "iconLibrary": "Hugeicons (Stroke, Rounded) via the Foundations Icon component",
+  "note": "Primitives collection key: 565084974d41d36b52d610565ede09200b63afa6"
+}

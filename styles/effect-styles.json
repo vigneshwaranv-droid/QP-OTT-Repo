@@ -1,0 +1,417 @@
+[
+  {
+    "name": "Material/Glass/Regular",
+    "key": "3fb870741be226df9360a716bcaa1d3652185615",
+    "description": "Background blur bound to Device blur/lg. Pair with color/glass/*.",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 24,
+        "bound": {
+          "radius": "blur/lg"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Material/Glass/Thick",
+    "key": "a491d662168419c9ce18db58b4e0955d6bfafbec",
+    "description": "Background blur bound to Device blur/xl. Pair with color/glass/*.",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 40,
+        "bound": {
+          "radius": "blur/xl"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Action/Primary/Backdrop",
+    "key": "f5351767b1beca4b794603cd9aa1f417f1704b9f",
+    "description": "Background blur for action/primary; radius bound to action/primary/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "action/primary/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Action/Secondary/Backdrop",
+    "key": "bdb0268a1ccbc50bbea95d4a56ac2882634ecf16",
+    "description": "Background blur for action/secondary; radius bound to action/secondary/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "action/secondary/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Card/Backdrop",
+    "key": "40411ca9e61a2c60caee1aa4d0b33b125745be4b",
+    "description": "Background blur for surface/card; radius bound to surface/card/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "surface/card/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Nav/Backdrop",
+    "key": "8c08f6ef7bd61fb7454e65af06fa881262eecd1c",
+    "description": "Background blur for surface/nav; radius bound to surface/nav/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "surface/nav/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Sheet/Backdrop",
+    "key": "9accd3deefe243776c056411128b033baeaa7838",
+    "description": "Background blur for surface/sheet; radius bound to surface/sheet/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "surface/sheet/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Surface/Chip/Backdrop",
+    "key": "2fbc80f037ee765064c66f0dc03ebbb55dd37bcd",
+    "description": "Background blur for surface/chip; radius bound to surface/chip/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "surface/chip/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Premium/Backdrop",
+    "key": "3b085d82497f3cf10468652ac4c2121814bc66e5",
+    "description": "Background blur for badge/premium; radius bound to badge/premium/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "badge/premium/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Live/Backdrop",
+    "key": "36c5ddf4fa3f3fe1af2e8b8971d6542c90b3d7f7",
+    "description": "Background blur for badge/live; radius bound to badge/live/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "badge/live/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Treatment/Badge/Upcoming/Backdrop",
+    "key": "cf7b9ee95b86b4904a23e00d480a2774ecc93fa7",
+    "description": "Background blur for badge/upcoming; radius bound to badge/upcoming/blur (0 in Static & Gradient).",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 0,
+        "bound": {
+          "radius": "badge/upcoming/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Elevation/1",
+    "key": "73caaa346e3d68d164354dd23fded22467b69dce",
+    "description": "Cards at rest, tiles, chips on imagery. Key shadow (y/blur from Device elevation/1/*, color/shadow/key) + ambient shadow (color/shadow/ambient). Scales up on TV; brand sets shadow strength.",
+    "effects": [
+      {
+        "type": "DROP_SHADOW",
+        "radius": 3,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "spread": 0,
+        "color": "#0000003d",
+        "bound": {
+          "color": "color/shadow/ambient",
+          "offsetY": "elevation/1/y",
+          "radius": "elevation/1/blur"
+        }
+      },
+      {
+        "type": "DROP_SHADOW",
+        "radius": 3,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "spread": 0,
+        "color": "#0000007a",
+        "bound": {
+          "color": "color/shadow/key",
+          "offsetY": "elevation/1/y",
+          "radius": "elevation/1/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Elevation/2",
+    "key": "c2914543d55af4f187cfe967defedb5515f158cc",
+    "description": "Hovered / raised cards, dropdown triggers, toasts. Key shadow (y/blur from Device elevation/2/*, color/shadow/key) + ambient shadow (color/shadow/ambient). Scales up on TV; brand sets shadow strength.",
+    "effects": [
+      {
+        "type": "DROP_SHADOW",
+        "radius": 12,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "spread": 0,
+        "color": "#0000003d",
+        "bound": {
+          "color": "color/shadow/ambient",
+          "offsetY": "elevation/1/y",
+          "radius": "elevation/2/blur"
+        }
+      },
+      {
+        "type": "DROP_SHADOW",
+        "radius": 12,
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "spread": 0,
+        "color": "#0000007a",
+        "bound": {
+          "color": "color/shadow/key",
+          "offsetY": "elevation/2/y",
+          "radius": "elevation/2/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Elevation/3",
+    "key": "c355cab371ff95773176de771563cdf0abbe1bbb",
+    "description": "Menus, popovers, focused TV tiles. Key shadow (y/blur from Device elevation/3/*, color/shadow/key) + ambient shadow (color/shadow/ambient). Scales up on TV; brand sets shadow strength.",
+    "effects": [
+      {
+        "type": "DROP_SHADOW",
+        "radius": 24,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "spread": 0,
+        "color": "#0000003d",
+        "bound": {
+          "color": "color/shadow/ambient",
+          "offsetY": "elevation/1/y",
+          "radius": "elevation/3/blur"
+        }
+      },
+      {
+        "type": "DROP_SHADOW",
+        "radius": 24,
+        "offset": {
+          "x": 0,
+          "y": 8
+        },
+        "spread": 0,
+        "color": "#0000007a",
+        "bound": {
+          "color": "color/shadow/key",
+          "offsetY": "elevation/3/y",
+          "radius": "elevation/3/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Elevation/4",
+    "key": "554ef6c7cd24986d545dfb42e05d16dac1e247f9",
+    "description": "Modals, sheets, player overlays. Key shadow (y/blur from Device elevation/4/*, color/shadow/key) + ambient shadow (color/shadow/ambient). Scales up on TV; brand sets shadow strength.",
+    "effects": [
+      {
+        "type": "DROP_SHADOW",
+        "radius": 48,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "spread": 0,
+        "color": "#0000003d",
+        "bound": {
+          "color": "color/shadow/ambient",
+          "offsetY": "elevation/1/y",
+          "radius": "elevation/4/blur"
+        }
+      },
+      {
+        "type": "DROP_SHADOW",
+        "radius": 48,
+        "offset": {
+          "x": 0,
+          "y": 16
+        },
+        "spread": 0,
+        "color": "#0000007a",
+        "bound": {
+          "color": "color/shadow/key",
+          "offsetY": "elevation/4/y",
+          "radius": "elevation/4/blur"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Elevation/Focus Glow",
+    "key": "80280d6e27bcea84876465999f72fb56fb8d6169",
+    "description": "TV / keyboard focus glow. Pair with color/focus/ring stroke (border/focus).",
+    "effects": [
+      {
+        "type": "DROP_SHADOW",
+        "radius": 16,
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "spread": 2,
+        "color": "#5b5bf63d",
+        "bound": {
+          "color": "color/focus/glow",
+          "spread": "border/focus",
+          "radius": "blur/md"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Elevation/Inner Highlight",
+    "key": "ad579a73a19273dc01f00b7db611c321fcf6015d",
+    "description": "Top-edge light catch for glass and raised surfaces (Sony LIV uses white 25% inner shadow).",
+    "effects": [
+      {
+        "type": "INNER_SHADOW",
+        "radius": 1,
+        "offset": {
+          "x": 0,
+          "y": 1
+        },
+        "spread": 0,
+        "color": "#ffffff3d",
+        "bound": {
+          "color": "color/shadow/highlight",
+          "radius": "border/default"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Blur/Backdrop/Subtle",
+    "key": "046fbf172973b812640f9be3d106e42d09244e35",
+    "description": "Chips and badges on artwork. Background blur bound to Device blur/xs.",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 6,
+        "bound": {
+          "radius": "blur/xs"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Blur/Backdrop/Regular",
+    "key": "41e9112ad53d6261bfd7c72c855df2e9d5b7e579",
+    "description": "Cards, buttons, controls. Background blur bound to Device blur/md.",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 16,
+        "bound": {
+          "radius": "blur/md"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Blur/Backdrop/Strong",
+    "key": "d4d76f5cfb52ddcca649071c75e7020144baac34",
+    "description": "Navigation bars, player chrome. Background blur bound to Device blur/lg.",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 24,
+        "bound": {
+          "radius": "blur/lg"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Blur/Backdrop/Heavy",
+    "key": "e7fd4e08d6e469167e6468e8b269215732ed1b65",
+    "description": "Sheets, modals, menus over content. Background blur bound to Device blur/xl.",
+    "effects": [
+      {
+        "type": "BACKGROUND_BLUR",
+        "radius": 40,
+        "bound": {
+          "radius": "blur/xl"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Blur/Ambient",
+    "key": "b2c6a20cf061351f72ac386582092e9100347568",
+    "description": "Layer blur for ambient artwork glow behind heroes (blur/ambient).",
+    "effects": [
+      {
+        "type": "LAYER_BLUR",
+        "radius": 160,
+        "bound": {
+          "radius": "blur/ambient"
+        }
+      }
+    ]
+  }
+]
