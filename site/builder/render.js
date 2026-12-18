@@ -226,7 +226,7 @@
     const topIcons = `<span class="tb-icons">${icon("cast")}${icon("search")}<span class="tb-avatar"></span></span>`;
     if (d === "mobile" || (d === "tablet" && ctx.orientation === "portrait")) {
       const top = isRoot ? `<header class="app-top ${ctx.topBar === "Solid" ? "solid" : ""}">${logo(brand)}${topIcons}</header>` : `<header class="app-top solid">${iconBtn("chevronLeft", "plain")}<span class="tb-title">${esc(ctx.page.name)}</span>${icon("share")}</header>`;
-      const items = nav.slice(0, 5);
+      let items = nav.slice(0, 5); if (nav.length > 5 && nav.some((p) => p.id === activeId) && !items.some((p) => p.id === activeId)) items = [...nav.slice(0, 4), nav.find((p) => p.id === activeId)];
       const center = ctx.bottomNav === "Centre action";
       const navItems = items.map((p, i) => `${center && i === Math.floor(items.length / 2) ? `<span class="bn-center">${icon("play")}</span>` : ""}<span class="bn-item${p.id === activeId ? " on" : ""}">${icon(NAV_ICONS[p.kind] || "grid")}<small>${esc(p.name)}</small></span>`).join("");
       const bottom = isRoot ? `<nav class="app-bottom st-${ctx.bottomNav.toLowerCase().replace(/ /g, "-")}">${navItems}</nav>` : "";

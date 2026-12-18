@@ -149,7 +149,7 @@
       const def = BLOCKS[b.kind]; if (!def) return "";
       const html = R.RENDER[b.kind](b, { ...c, firstRail: b.kind === "rail" && p.blocks.findIndex((x) => x.kind === "rail") === i });
       return `<div class="blk${b.id === S.selected ? " is-sel" : ""}" data-id="${b.id}" data-label="${esc(def.label)}">${html}</div>`;
-    }).join("") || `<div class="empty-page"><b>This page is empty</b><span>Add a component from the left panel.</span></div>`;
+    }).join("") || `<div class="empty-page"><b>Start building ${esc(p.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "rail", "chips", "banner", "grid", "detail", "plans"].map((k) => `<button data-add="${k}">${icon(BLOCKS[k].icon)}${esc(BLOCKS[k].label)}</button>`).join("")}</div></div>`;
     const theme = (S.brand.preset === "sony" ? "sony-liv" : "quickplay-base") + "-" + S.appearance;
     const tr = S.treatment;
     const screen = $("#screen");
@@ -235,7 +235,9 @@
       el.innerHTML = `<div class="ph"><h2>Page</h2><span class="muted">${esc(p.name)}</span></div>
         <div class="fld"><span class="fl-l">Page name</span><input type="text" data-page-k="name" value="${esc(p.name)}"></div>
         <div class="fld inline"><span class="fl-l">Show in navigation</span><label class="sw"><input type="checkbox" data-page-k="inNav" ${p.inNav ? "checked" : ""}><i></i></label></div>
-        <div class="fld"><button class="btn ghost" id="resetPage">Reset to template</button></div>
+        <div class="fld inline"><span class="fl-l">Page order</span><div class="row"><button class="btn icon" id="pageUp" title="Move page up" ${S.pages.indexOf(p) === 0 ? "disabled" : ""}>↑</button><button class="btn icon" id="pageDown" title="Move page down" ${S.pages.indexOf(p) === S.pages.length - 1 ? "disabled" : ""}>↓</button></div></div>
+        <div class="row wrap">${TEMPLATES[p.kind] ? '<button class="btn ghost sm" id="resetPage">Reset to template</button>' : ""}<button class="btn ghost sm" id="clearPage" ${p.blocks.length ? "" : "disabled"}>Clear page</button><button class="btn ghost sm" id="dupPage">Duplicate page</button><button class="btn danger sm" id="delPage" ${S.pages.length < 2 ? "disabled" : ""}>Delete page</button></div>
+        ${p.inNav ? (S.pages.filter((x) => x.inNav).indexOf(p) >= 5 && (S.device === "mobile" || S.device === "tablet") ? `<p class="muted small">The bottom bar fits 5 tabs, so this page only shows there while it is open. Move it up to keep it as a main tab.</p>` : "") : `<p class="muted small">${S.device === "mobile" || (S.device === "tablet" && S.orientation === "portrait") ? "Not in navigation, so it opens as a pushed screen with a back button." : "Not in navigation."} Turn on Show in navigation to make it a main tab.</p>`}
         <div class="ph"><h2>Navigation</h2></div>
         ${S.device === "mobile" || (S.device === "tablet" && S.orientation === "portrait") ? `<div class="fld"><span class="fl-l">Bottom navigation</span><div class="seg">${["Solid", "Floating", "Centre action"].map((o) => `<button class="${S.nav.bottomNav === o ? "on" : ""}" data-nav="bottomNav" data-v="${o}">${o}</button>`).join("")}</div></div><div class="fld"><span class="fl-l">Top bar on home</span><div class="seg">${["Transparent", "Solid"].map((o) => `<button class="${S.nav.topBar === o ? "on" : ""}" data-nav="topBar" data-v="${o}">${o}</button>`).join("")}</div></div>` : ""}
         ${S.device === "web" ? `<div class="fld"><span class="fl-l">Web navigation</span><div class="seg col">${["Side nav (collapsed)", "Side nav (expanded)", "Header"].map((o) => `<button class="${S.nav.webNav === o ? "on" : ""}" data-nav="webNav" data-v="${o}">${o}</button>`).join("")}</div></div>` : ""}
@@ -274,6 +276,13 @@
     p.blocks.splice(i, 0, b); S.selected = b.id; commit(); refresh();
     requestAnimationFrame(() => { const el = $(`#screen .blk[data-id="${b.id}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(positionOverlay, 400); });
     toast(`${BLOCKS[kind].label} added`);
+  }
+  function uniqueName(base) { let n = base, k = 2; while (S.pages.some((p) => p.name === n)) n = `${base} ${k++}`; return n; }
+  function addPage() {
+    const p = { id: "p" + uid(), kind: "custom", name: uniqueName("New page"), inNav: false, blocks: [] };
+    S.pages.push(p); S.pageId = p.id; S.selected = null; commit(); renderAll();
+    const inp = $('#props input[data-page-k="name"]'); if (inp) { inp.focus(); inp.select(); }
+    toast("Blank page added — name it, then add components");
   }
   function act(a) {
     const p = page(), i = p.blocks.findIndex((x) => x.id === S.selected); if (i < 0) return;
@@ -327,6 +336,11 @@
       if (t.dataset.nav) { S.nav[t.dataset.nav] = t.dataset.v; commit(); refresh(); return; }
       if (t.dataset.brand) { const k = t.dataset.brand; S.brand = { ...S.brand, preset: k, ...(k === "custom" ? { theme: "quickplay-base", name: S.brand.preset === "custom" ? S.brand.name : BRANDS.custom.name, color: S.brand.preset === "custom" ? S.brand.color : BRANDS.custom.color, mark: "letter" } : clone(BRANDS[k])) }; commit(); renderAll(); return; }
       if (t.dataset.k && t.closest(".seg")) { const b = sel(); const p = b && BLOCKS[b.kind].props.find((x) => x.key === t.dataset.k); const opts = p && (typeof p.options === "function" ? p.options(ctx()) : p.options); const raw = t.dataset.v; const v = opts && typeof opts[0] === "number" ? Number(raw) : raw; setProp(t.dataset.k, v); return; }
+      if (t.id === "newPage") return addPage();
+      if (t.id === "pageUp" || t.id === "pageDown") { const i = S.pages.indexOf(page()), j = i + (t.id === "pageUp" ? -1 : 1); if (j < 0 || j >= S.pages.length) return; [S.pages[i], S.pages[j]] = [S.pages[j], S.pages[i]]; commit(); refresh(); return; }
+      if (t.id === "dupPage") { const p = page(), c2 = { ...clone(p), id: "p" + uid(), name: uniqueName(p.name + " copy") }; c2.blocks.forEach((b) => (b.id = uid())); S.pages.splice(S.pages.indexOf(p) + 1, 0, c2); S.pageId = c2.id; S.selected = null; commit(); renderAll(); toast("Page duplicated"); return; }
+      if (t.id === "delPage") { const p = page(); if (S.pages.length < 2 || !confirm(`Delete the page "${p.name}"? You can undo this.`)) return; const i = S.pages.indexOf(p); S.pages.splice(i, 1); S.pageId = (S.pages[i] || S.pages[i - 1]).id; S.selected = null; commit(); renderAll(); toast("Page deleted · Ctrl+Z to undo"); return; }
+      if (t.id === "clearPage") { page().blocks = []; S.selected = null; commit(); refresh(); toast("Page cleared · Ctrl+Z to undo"); return; }
       if (t.id === "resetPage") { const p = page(); if (TEMPLATES[p.kind]) { const tpl = TEMPLATES[p.kind](); p.blocks = tpl.blocks; S.selected = null; commit(); refresh(); toast("Page reset"); } return; }
       if (t.id === "logoClear") { S.brand.logo = null; commit(); refresh(); return; }
       if (t.id === "undoBtn") return undo();

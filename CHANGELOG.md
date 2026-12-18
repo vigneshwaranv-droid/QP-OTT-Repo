@@ -14,6 +14,7 @@ Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. E
   - **Preview controls:** Mobile, Tablet (portrait and landscape), Web and TV; Quickplay, Sony LIV or a custom brand (name, colour and logo); light or dark; Solid, Gradient or Frost; and navigation style.
   - **Saving and sharing:** work is saved in the browser. Share link puts the whole app in a URL, and Export downloads a JSON configuration.
   - Everything renders from the same `--qp-` tokens as the docs site and Figma.
+  - **New page:** clients can add a blank page and build it from scratch. The empty page offers quick-add buttons. Any page can be renamed, reordered, duplicated, cleared, deleted or added to the navigation.
 
 ## 0.10.0 — 11 Dec 2026
 
