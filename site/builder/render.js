@@ -1,0 +1,245 @@
+/* QP OTT App Builder — live renderers. Every component is plain HTML styled with the
+   QP design-system tokens (css/qp-tokens.css), so device, theme and treatment modes apply. */
+(() => {
+  "use strict";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ------------------------------------------------------------------ icons (24px, 1.75 stroke)
+  const P = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
+    cast: '<path d="M3 17a4 4 0 0 1 4 4M3 13a8 8 0 0 1 8 8M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    download: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
+    live: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/>',
+    film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
+    kids: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+    list: '<path d="M6 4h12v17l-6-4-6 4z"/>',
+    crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
+    chevronDown: '<path d="m5 9 7 7 7-7"/>',
+    mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
+    thumb: '<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2 2 3 1-2 1-5 1-7z" fill="currentColor"/>',
+    shorts: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/>',
+    dots: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+  };
+  const icon = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
+
+  // ------------------------------------------------------------------ original sample catalogue
+  const TITLES = [
+    ["Monsoon Kings", "Drama · 2026"], ["The Last Signal", "Thriller · S2"], ["Neon Bazaar", "Crime · 2025"], ["Paper Tigers", "Comedy · S1"],
+    ["Salt & Saffron", "Food · S3"], ["Orbit Nine", "Sci-fi · 2026"], ["The Glass House", "Mystery · S1"], ["Kaali Raat", "Horror · 2025"],
+    ["Coastline", "Romance · 2026"], ["Wildcard", "Sports · Docu"], ["Echoes of Delhi", "History · S2"], ["Second Innings", "Cricket · 2026"],
+    ["Little Comets", "Kids · S4"], ["Fast Lane", "Action · 2025"], ["Hidden Valley", "Adventure · S1"], ["Moonlit Mumbai", "Romance · S2"],
+    ["Code Red", "Thriller · 2026"], ["Golden Hour", "Drama · S1"], ["Street Legends", "Music · Docu"], ["The Heist Club", "Crime · S3"],
+    ["Brave Hearts", "War · 2024"], ["Mango Summer", "Family · 2026"], ["Night Shift", "Medical · S2"], ["Final Over", "Sports · Live"],
+  ];
+  const PAL = [
+    ["#ff5e3a", "#7a1fa2", "#ffd166"], ["#00b4d8", "#1a237e", "#90e0ef"], ["#f72585", "#3a0ca3", "#4cc9f0"], ["#2ec4b6", "#0b3954", "#ff9f1c"],
+    ["#ffb703", "#9d0208", "#ffd60a"], ["#8338ec", "#0b0f2e", "#3a86ff"], ["#06d6a0", "#073b4c", "#ffd166"], ["#ef476f", "#14051f", "#ff7b00"],
+    ["#f8961e", "#577590", "#f9c74f"], ["#43aa8b", "#1d3557", "#a8dadc"], ["#e63946", "#1d1e2c", "#f1faee"], ["#4361ee", "#7209b7", "#4cc9f0"],
+  ];
+  const artCache = {};
+  function artSvg(i, ratio) {
+    const key = i + ratio; if (artCache[key]) return artCache[key];
+    const [a, b, c] = PAL[i % PAL.length];
+    const [w, h] = ratio === "16:9" ? [320, 180] : ratio === "1:1" ? [240, 240] : ratio === "9:16" ? [180, 320] : ratio === "3:4" ? [240, 320] : [200, 300];
+    const v = i % 5, m = Math.min(w, h);
+    let shapes = "";
+    if (v === 0) shapes = `<circle cx="${w * .68}" cy="${h * .36}" r="${m * .3}" fill="${c}" opacity=".95"/><path d="M0 ${h * .7} Q${w * .3} ${h * .55} ${w * .55} ${h * .68} T${w} ${h * .62} V${h} H0z" fill="${b}" opacity=".9"/>`;
+    else if (v === 1) shapes = `<g opacity=".55">${[0, 1, 2, 3, 4, 5].map((k) => `<rect x="${-w + k * w * .32}" y="0" width="${w * .12}" height="${h * 2}" fill="${c}" transform="rotate(28 ${w / 2} ${h / 2})"/>`).join("")}</g><circle cx="${w * .3}" cy="${h * .4}" r="${m * .22}" fill="${b}"/>`;
+    else if (v === 2) shapes = [0, 1, 2, 3].map((k) => `<circle cx="${w * .5}" cy="${h * .42}" r="${m * (.12 + k * .11)}" fill="none" stroke="${c}" stroke-width="${m * .025}" opacity="${.9 - k * .18}"/>`).join("") + `<circle cx="${w * .5}" cy="${h * .42}" r="${m * .09}" fill="${c}"/>`;
+    else if (v === 3) shapes = `<path d="M${w * .1} ${h} L${w * .45} ${h * .3} L${w * .8} ${h} Z" fill="${b}" opacity=".85"/><path d="M${w * .4} ${h} L${w * .72} ${h * .42} L${w * 1.05} ${h} Z" fill="${c}" opacity=".8"/><circle cx="${w * .78}" cy="${h * .2}" r="${m * .07}" fill="#fff" opacity=".9"/>`;
+    else shapes = `<ellipse cx="${w * .3}" cy="${h * .35}" rx="${m * .45}" ry="${m * .32}" fill="${c}" opacity=".7"/><ellipse cx="${w * .75}" cy="${h * .65}" rx="${m * .4}" ry="${m * .3}" fill="${b}" opacity=".8"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="n"><feTurbulence baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0"/></filter></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${shapes}<rect width="${w}" height="${h}" filter="url(#n)"/></svg>`;
+    return (artCache[key] = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`);
+  }
+  const art = (i, ratio, cls = "", inner = "") => `<div class="art ${cls}" style="background-image:${artSvg(i, ratio)}">${inner}</div>`;
+  const titleOf = (i) => TITLES[i % TITLES.length];
+  const palOf = (i) => PAL[i % PAL.length];
+
+  // ------------------------------------------------------------------ small parts
+  const TAG_TONES = { "New Release": "new", "New Season": "season", "New Episodes": "episodes", "Coming Soon": "soon", "Live": "live", "Recently Added": "season", "Leaving Soon": "soon" };
+  const tag = (text, pos) => `<span class="c-tag t-${TAG_TONES[text] || "season"} pos-${pos}">${text === "Live" ? '<i class="dot"></i>' : ""}${esc(text)}</span>`;
+  const ent = (kind) => kind === "Premium" ? `<span class="c-ent ent-premium">${icon("crown")}</span>` : kind === "Free" ? `<span class="c-ent ent-free">FREE</span>` : kind === "Rent" ? `<span class="c-ent ent-rent">RENT</span>` : "";
+  const btn = (label, kind = "primary", ic = "play", size = "md") => `<span class="q-btn b-${kind} s-${size}">${ic ? icon(ic) : ""}${label ? `<span>${esc(label)}</span>` : ""}</span>`;
+  const iconBtn = (ic, kind = "glass", size = "md") => `<span class="q-ibtn b-${kind} s-${size}">${icon(ic)}</span>`;
+
+  // ------------------------------------------------------------------ cards
+  const RATIO = { Portrait: "2:3", "Big Portrait": "2:3", Landscape: "16:9", "Continue Watching": "16:9", "Top 10": "2:3", Square: "1:1", Circle: "1:1", Live: "16:9", Shorts: "9:16", Feature: "16:9", Branded: "16:9", Matches: "16:9" };
+  function cardSize(type, size) {
+    const s = size.toLowerCase();
+    const r = RATIO[type];
+    if (r === "2:3") return `width:var(--qp-size-card-2x3-${s}-width);height:var(--qp-size-card-2x3-${s}-height)`;
+    if (r === "1:1") return `width:var(--qp-size-card-1x1-${s});height:var(--qp-size-card-1x1-${s})`;
+    if (r === "9:16") return `width:var(--qp-size-card-2x3-${s}-width);height:calc(var(--qp-size-card-2x3-${s}-width) * 16 / 9)`;
+    return `width:var(--qp-size-card-16x9-${s}-width);height:var(--qp-size-card-16x9-${s}-height)`;
+  }
+  function card(b, i, ctx) {
+    const type = b.type, k = b.seed + i, [t, sub] = titleOf(k);
+    const size = type === "Feature" ? (b.size === "S" ? "L" : "XL") : type === "Big Portrait" ? (b.size === "S" ? "L" : "XL") : b.size;
+    const dims = cardSize(type, size);
+    const ratio = RATIO[type];
+    const focus = ctx.device === "tv" && ctx.firstRail && i === 0 ? " is-focus" : "";
+    let over = "";
+    if (b.tags && type !== "Circle" && (b.tagEvery === "All" || i % 2 === 0)) over += tag(type === "Live" || type === "Matches" ? "Live" : b.tagText, b.tagPos);
+    if (b.entitlement !== "None" && type !== "Circle" && (b.entitlement !== "Premium" || i % 3 !== 1)) over += ent(b.entitlement);
+    if (type === "Live" || type === "Matches") over += `<span class="c-livetime">${["2nd ODI · 34.2 ov", "Q3 · 08:12", "LIVE · 2h left", "Half time"][i % 4]}</span>`;
+    if (b.play || type === "Continue Watching") over += `<span class="c-play">${icon("play")}</span>`;
+    if (b.progress || type === "Continue Watching") over += `<span class="c-progress"><i style="width:${[72, 35, 55, 18, 88, 40][i % 6]}%"></i></span>`;
+    if (type === "Shorts") over += `<span class="c-shorts">${icon("shorts")}</span>`;
+    if (type === "Branded") over += `<span class="c-brand">${esc(["Originals", "Studio 9", "Kids+", "Sports HQ", "Docu Club"][i % 5])}</span>`;
+    const onTitle = (b.titlePos === "On card" || type === "Feature") && type !== "Circle" ? `<div class="c-on"><b>${esc(t)}</b>${type === "Feature" ? `<span>${esc(sub)} · New episodes every Friday</span>` : `<span>${esc(sub)}</span>`}</div>` : "";
+    const artTitle = b.titlePos !== "On card" && type !== "Circle" && type !== "Feature" && type !== "Branded" && ratio !== "16:9" ? `<span class="art-title">${esc(t)}</span>` : "";
+    const below = b.titlePos === "Below" ? `<div class="c-below"><b>${esc(t)}</b>${type === "Continue Watching" ? `<span>S1 E${(i % 8) + 1} · ${[12, 24, 40, 8][i % 4]}m left</span>` : `<span>${esc(sub)}</span>`}</div>` : type === "Circle" ? `<div class="c-below center"><b>${esc(["Action", "Comedy", "Drama", "Kids", "Sports", "Thriller", "Romance", "Docu"][i % 8])}</b></div>` : "";
+    let rank = "";
+    if (type === "Top 10") rank = `<span class="rank r-${b.top10Style.toLowerCase()}">${i + 1}</span>`;
+    const shape = type === "Circle" ? " is-circle" : "";
+    const cardHtml = `<div class="c-card${shape}${focus} r-${ratio.replace(":", "x")}" style="${dims}">${art(k, ratio, "", artTitle)}${type === "Top 10" && b.top10Style === "Corner" ? `<span class="c-corner">TOP<br>10</span>` : ""}${over}${onTitle}${type === "Top 10" && (b.top10Style === "Label") ? rank : ""}</div>`;
+    if (type === "Top 10" && b.top10Style !== "Corner" && b.top10Style !== "Label") return `<div class="c-item top10 t10-${b.top10Style.toLowerCase()}" style="--ch:var(--qp-size-card-2x3-${size.toLowerCase()}-height)">${rank}<div>${cardHtml}${below}</div></div>`;
+    return `<div class="c-item">${cardHtml}${below}</div>`;
+  }
+
+  // ------------------------------------------------------------------ blocks
+  function railHeader(b) {
+    const see = b.seeAll ? `<span class="rh-see">See all${icon("chevron")}</span>` : "";
+    if (b.header === "Eyebrow") return `<div class="rh"><div><span class="rh-eyebrow">${esc(b.eyebrow || "Because you watched Monsoon Kings")}</span><h3>${esc(b.title)}</h3></div>${see}</div>`;
+    if (b.header === "Subtitle") return `<div class="rh"><div><h3>${esc(b.title)}</h3><span class="rh-sub">${esc(b.subtitle || "Fresh picks updated every day")}</span></div>${see}</div>`;
+    if (b.header === "Sponsored") return `<div class="rh"><div><h3>${esc(b.title)}</h3><span class="rh-sub">Presented by <b>Brandname</b></span></div>${see}</div>`;
+    if (b.header === "Hidden") return "";
+    return `<div class="rh"><h3>${esc(b.title)}</h3>${see}</div>`;
+  }
+  function rail(b, ctx) {
+    const items = Array.from({ length: b.count }, (_, i) => card(b, i, ctx)).join("");
+    const arrows = ctx.device === "web" ? `<span class="rail-arrow left">${icon("chevronLeft")}</span><span class="rail-arrow right">${icon("chevron")}</span>` : "";
+    return `<section class="b-rail">${railHeader(b)}<div class="rail-track ${b.type === "Top 10" ? "is-top10" : ""}">${items}${arrows}</div></section>`;
+  }
+
+  function heroInfo(b, align, ctx, compact) {
+    const i = b.seed, [t] = titleOf(i);
+    const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
+    const meta = { Default: "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
+    const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
+    const sec = b.content === "Ad" ? "" : b.content === "Upcoming" ? btn("Trailer", "glass", "play") : iconBtn("plus", "glass");
+    const size = ctx.device === "tv" || ctx.device === "web" ? "lg" : "md";
+    const title = b.content === "Ad" ? "Brandname Max" : (b.title || t);
+    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div><div class="h-title">${esc(title)}</div><div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
+  }
+  const progress = (n, cls = "") => `<div class="h-progress ${cls}">${Array.from({ length: n }, (_, k) => `<i class="${k === 0 ? "on" : ""}">${k === 0 ? "<b></b>" : ""}</i>`).join("")}</div>`;
+  const dots = (n) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>`;
+  function glow(b) { if (!b.glow) return ""; const [a, c2] = palOf(b.seed); return `<div class="h-glow"><i style="background:${a}"></i><i style="background:${c2}"></i></div>`; }
+
+  const HERO_LAYOUTS = {
+    mobile: ["Full Bleed", "Card Stack", "Poster"],
+    tablet: ["Full Bleed", "Card Carousel"],
+    web: ["Billboard", "Spotlight", "Card Carousel"],
+    tv: ["Billboard", "Spotlight"],
+  };
+  function hero(b, ctx) {
+    const d = ctx.device, layouts = HERO_LAYOUTS[d];
+    const layout = layouts.includes(b.layout) ? b.layout : (b.layoutByDevice && b.layoutByDevice[d]) || layouts[0];
+    const n = b.slides, car = b.carousel, s = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
+    const mute = b.mute ? `<span class="h-mute">${iconBtn("mute", "glass", d === "tv" ? "lg" : "md")}</span>` : "";
+    if (layout === "Full Bleed") {
+      const align = portrait ? "center" : "left";
+      return `<section class="b-hero hero-full ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? (d === "mobile" ? "2:3" : "3:4") : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}${heroInfo(b, align, ctx)}${car ? progress(n, align === "center" ? "center" : "left") : ""}${mute}</section>`;
+    }
+    if (layout === "Card Stack") {
+      const peeks = car ? `<div class="h-peek p2">${art(s + 2, "2:3")}</div><div class="h-peek p1">${art(s + 1, "2:3")}</div>` : "";
+      return `<section class="b-hero hero-stack">${glow(b)}${peeks}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true)}</div>${car ? progress(n, "center") : ""}</section>`;
+    }
+    if (layout === "Poster") {
+      const [a] = palOf(s);
+      return `<section class="b-hero hero-poster">${b.glow ? `<div class="h-wash" style="background:linear-gradient(${a}, transparent 75%)"></div>` : ""}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true)}</div>${car ? dots(n) : ""}</section>`;
+    }
+    if (layout === "Card Carousel") {
+      const ratio = portrait ? "3:4" : "16:9";
+      const peeks = car ? `<div class="h-side prev">${art(s + n - 1, ratio)}</div><div class="h-side next">${art(s + 1, ratio)}</div>` : "";
+      const arrows = car && d === "web" ? `<span class="h-arrow left">${icon("chevronLeft")}</span><span class="h-arrow right">${icon("chevron")}</span>` : "";
+      return `<section class="b-hero hero-carousel ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}${peeks}<div class="h-card">${art(s, ratio, "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${heroInfo(b, portrait ? "center" : "left", ctx, true)}</div>${arrows}${car ? progress(n, "center") : ""}</section>`;
+    }
+    if (layout === "Billboard") {
+      const rating = `<span class="h-rating">U/A 13+</span>`;
+      return `<section class="b-hero hero-billboard">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx)}${car ? progress(n, "left") : ""}<div class="h-side-ctrl">${b.mute ? iconBtn("mute", "glass", d === "tv" ? "lg" : "md") : ""}${rating}</div></section>`;
+    }
+    // Spotlight
+    const thumbs = car ? `<div class="h-thumbs">${Array.from({ length: Math.min(n, 5) }, (_, k) => `<div class="h-thumb${k === 0 ? " on" : ""}">${art(s + k, "16:9")}</div>`).join("")}</div>` : "";
+    return `<section class="b-hero hero-spotlight">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx)}${thumbs}${mute}</section>`;
+  }
+
+  function chips(b) {
+    const items = String(b.items || "").split(",").map((x) => x.trim()).filter(Boolean);
+    return `<section class="b-chips st-${(b.style || "Outline").toLowerCase()}">${items.map((x, i) => `<span class="q-chip${i === (b.selected || 0) ? " on" : ""}">${esc(x)}</span>`).join("")}</section>`;
+  }
+  function banner(b, ctx) {
+    const k = b.variant || "Subscribe";
+    const ic = k === "Subscribe" ? icon("crown") : k === "Ad" ? "" : icon("bell");
+    const cta = k === "Subscribe" ? btn(b.cta || "See plans", "premium", null) : k === "Ad" ? btn(b.cta || "Learn more", "secondary", null) : btn(b.cta || "Remind me", "glass", "bell");
+    return `<section class="b-banner k-${k.toLowerCase()}">${k === "Ad" ? art(b.seed + 5, "16:9", "bn-art") : ""}<div class="bn-body">${k === "Ad" ? '<span class="h-ad">Sponsored</span>' : `<span class="bn-ic">${ic}</span>`}<div><b>${esc(b.headline)}</b><span>${esc(b.body)}</span></div></div>${b.button === false ? "" : cta}</section>`;
+  }
+  function grid(b, ctx) {
+    const rb = { ...b, type: b.ratio === "16:9" ? "Landscape" : "Portrait", size: b.size || "S", tags: b.tags, tagText: "New Release", tagPos: "top-left", tagEvery: "Some", entitlement: b.entitlement || "None", top10Style: "Outline", play: false, progress: false };
+    return `<section class="b-grid">${b.heading ? `<div class="rh"><h3>${esc(b.heading)}</h3></div>` : ""}<div class="grid-wrap">${Array.from({ length: b.count }, (_, i) => card(rb, i, ctx)).join("")}</div></section>`;
+  }
+  function search(b) {
+    return `<section class="b-search"><div class="q-search">${icon("search")}<span>${esc(b.query || "")}</span>${b.query ? '<i class="x">×</i>' : ""}</div></section>`;
+  }
+  function detail(b, ctx) {
+    const s = b.seed, [t, sub] = titleOf(s), portrait = ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait");
+    const cta = { Movie: btn("Watch now", "primary", "play", "lg"), Series: btn("Resume S1 E3", "primary", "play", "lg"), Upcoming: btn("Remind me", "secondary", "bell", "lg"), Premium: btn("Subscribe to watch", "premium", "crown", "lg") }[b.type];
+    const acts = [["plus", "My List"], ["thumb", "Like"], ["download", "Download"], ["share", "Share"]].map(([ic, l]) => `<span class="d-act">${icon(ic)}<small>${l}</small></span>`).join("");
+    return `<section class="b-detail ${portrait ? "is-portrait" : "is-landscape"}">${art(s, "16:9", "d-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}<div class="d-body"><div class="h-title">${esc(t)}</div><div class="d-ratings"><span>${icon("star")} IMDb 8.4</span><span>${icon("thumb")} 92%</span><span class="pill">U/A 13+</span><span class="pill">4K</span><span class="pill">Dolby Atmos</span></div><div class="h-meta">${esc(sub)} · English, Hindi · ${b.type === "Series" ? "2 Seasons" : "2h 14m"}</div><div class="d-cta">${cta}</div><p class="h-desc">A gripping story of ambition and loyalty across three generations of a family that runs the city's oldest cinema.</p><div class="d-acts">${acts}</div></div></section>`;
+  }
+  function episodes(b) {
+    const tabs = b.seasonTabs ? `<div class="ep-tabs"><span class="on">Season 1</span><span>Season 2</span><span>Extras</span></div>` : "";
+    return `<section class="b-episodes"><div class="rh"><h3>Episodes</h3></div>${tabs}${Array.from({ length: b.count }, (_, i) => `<div class="ep"><div class="ep-art">${art(b.seed + i, "16:9")}<span class="c-play">${icon("play")}</span>${i === 0 ? '<span class="c-progress"><i style="width:60%"></i></span>' : ""}</div><div class="ep-txt"><b>${i + 1}. ${esc(["The Arrival", "Old Debts", "Crossroads", "Night Market", "The Offer", "Homecoming"][i % 6])}</b><span>${[42, 38, 45, 40, 44, 51][i % 6]}m · ${i === 0 ? "Continue watching" : "Drama"}</span><p>Things change fast when an old friend returns with a proposal nobody can refuse.</p></div>${icon("download")}</div>`).join("")}</section>`;
+  }
+  function plans(b, ctx) {
+    const P2 = [["Mobile", "₹149", "/3 months", ["1 mobile screen", "HD (720p)", "With ads"]], ["Premium", "₹399", "/month", ["4 screens · TV & web", "4K + Dolby Atmos", "Ad-free", "Downloads"]], ["Super", "₹899", "/year", ["2 screens", "Full HD", "With ads", "Live sports"]]];
+    const list = P2.slice(0, b.count);
+    if (b.style === "List") return `<section class="b-plans st-list">${list.map(([n, p, per, f], i) => `<div class="pl-row${i === b.highlight ? " on" : ""}"><span class="pl-radio"></span><div><b>${n}</b><span>${f.slice(0, 2).join(" · ")}</span></div><div class="pl-price"><b>${p}</b><span>${per}</span></div></div>`).join("")}<div class="pl-pay">${btn("Continue", "primary", null, "lg")}</div></section>`;
+    return `<section class="b-plans st-tier">${list.map(([n, p, per, f], i) => `<div class="pl-tier${i === b.highlight ? " on" : ""}">${i === b.highlight ? '<span class="pl-ribbon">MOST POPULAR</span>' : ""}<b class="pl-name">${n}</b><div class="pl-price"><b>${p}</b><span>${per}</span></div><ul>${f.map((x) => `<li>${icon("check")}${esc(x)}</li>`).join("")}</ul>${btn(i === b.highlight ? "Subscribe" : "Choose", i === b.highlight ? "primary" : "secondary", null)}</div>`).join("")}</section>`;
+  }
+
+  const RENDER = { hero, rail, chips, banner, grid, search, detail, episodes, plans };
+
+  // ------------------------------------------------------------------ app chrome
+  const NAV_ICONS = { home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", mylist: "list", search: "search", detail: "film", plans: "crown", live: "live", custom: "grid" };
+  function logo(brand, small) {
+    return `<span class="app-logo">${brand.logo ? `<img src="${esc(brand.logo)}" alt="">` : `<span class="lg-mark">${brand.mark === "flame" ? icon("flame") : esc((brand.name || "Q")[0])}</span>`}${small ? "" : `<span class="lg-word">${esc(brand.name)}</span>`}</span>`;
+  }
+  function chrome(ctx, pages, activeId, html) {
+    const d = ctx.device, nav = pages.filter((p) => p.inNav), brand = ctx.brand;
+    const isRoot = ctx.page.inNav;
+    const topIcons = `<span class="tb-icons">${icon("cast")}${icon("search")}<span class="tb-avatar"></span></span>`;
+    if (d === "mobile" || (d === "tablet" && ctx.orientation === "portrait")) {
+      const top = isRoot ? `<header class="app-top ${ctx.topBar === "Solid" ? "solid" : ""}">${logo(brand)}${topIcons}</header>` : `<header class="app-top solid">${iconBtn("chevronLeft", "plain")}<span class="tb-title">${esc(ctx.page.name)}</span>${icon("share")}</header>`;
+      const items = nav.slice(0, 5);
+      const center = ctx.bottomNav === "Centre action";
+      const navItems = items.map((p, i) => `${center && i === Math.floor(items.length / 2) ? `<span class="bn-center">${icon("play")}</span>` : ""}<span class="bn-item${p.id === activeId ? " on" : ""}">${icon(NAV_ICONS[p.kind] || "grid")}<small>${esc(p.name)}</small></span>`).join("");
+      const bottom = isRoot ? `<nav class="app-bottom st-${ctx.bottomNav.toLowerCase().replace(/ /g, "-")}">${navItems}</nav>` : "";
+      return `<div class="app ${isRoot ? "" : "is-pushed"}">${top}<main class="app-main">${html}<div class="app-endpad"></div></main>${bottom}</div>`;
+    }
+    // side nav: tablet landscape (collapsed), web (expanded or collapsed), tv (collapsed rail)
+    if (d === "web" && ctx.webNav === "Header") {
+      return `<div class="app has-header"><header class="app-header">${logo(brand)}<nav>${nav.map((p) => `<span class="${p.id === activeId ? "on" : ""}">${esc(p.name)}</span>`).join("")}</nav>${topIcons}</header><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+    }
+    const expanded = d === "web" && ctx.webNav === "Side nav (expanded)";
+    const items = nav.map((p) => `<span class="sn-item${p.id === activeId ? " on" : ""}">${icon(NAV_ICONS[p.kind] || "grid")}${expanded ? `<small>${esc(p.name)}</small>` : ""}</span>`).join("");
+    return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side">${logo(brand, !expanded)}<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span><span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}<span class="sn-flex"></span><span class="tb-avatar"></span></nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+  }
+
+  window.QPRender = { RENDER, HERO_LAYOUTS, chrome, icon, esc, TITLES, PAL, artSvg };
+})();

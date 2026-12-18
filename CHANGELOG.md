@@ -2,6 +2,19 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 0.11.0 — 18 Dec 2026
+
+- **App Builder** at `/builder/` on the docs site: a client-facing tool for composing an OTT app from the design system.
+  - **Pages:** pick Home, Movies, Shows, Sports, Kids, Search, My List, Title details or Plans. Each starts from a ready-made layout and can be renamed, reset or shown in the navigation.
+  - **Components:** add Hero, Rail, Category chips, Promo banner, Grid, Search bar, Title details, Episode list and Plans. Reorder them by dragging, and duplicate or delete them.
+  - **Styles for each component:**
+    - Rails have 12 types: Portrait, Big Portrait, Landscape, Continue Watching, Top 10, Square, Circle, Live, Matches, Shorts, Feature and Branded. There are also six one-click card styles.
+    - Each card can set size S–XL, title placement, tag text and position, entitlement badge, play icon, progress, header style and See all.
+    - Hero layouts follow the new per-device sets: Mobile Full Bleed, Card Stack or Poster; Tablet Full Bleed or Card Carousel; Web Billboard, Spotlight or Card Carousel; TV Billboard or Spotlight. Each hero can show one title or a carousel, with ambient glow.
+  - **Preview controls:** Mobile, Tablet (portrait and landscape), Web and TV; Quickplay, Sony LIV or a custom brand (name, colour and logo); light or dark; Solid, Gradient or Frost; and navigation style.
+  - **Saving and sharing:** work is saved in the browser. Share link puts the whole app in a URL, and Export downloads a JSON configuration.
+  - Everything renders from the same `--qp-` tokens as the docs site and Figma.
+
 ## 0.10.0 — 11 Dec 2026
 
 - **Logo**

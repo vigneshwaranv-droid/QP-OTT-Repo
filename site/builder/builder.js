@@ -1,0 +1,406 @@
+/* QP OTT App Builder — client-facing page composer built on the QP design-system tokens. */
+(() => {
+  "use strict";
+  const R = window.QPRender, { icon, esc } = R;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const store = { get(k) { try { return localStorage.getItem("qp-builder:" + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("qp-builder:" + k, v); } catch { /* unavailable */ } } };
+
+  // ------------------------------------------------------------------ devices
+  const DEVICES = {
+    mobile: { label: "Mobile", icon: "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2", mode: "mobile", size: { portrait: [412, 917] } },
+    tablet: { label: "Tablet", icon: "M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2", mode: "tablet", size: { portrait: [834, 1194], landscape: [1194, 834] } },
+    web: { label: "Web", icon: "M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 21h8M12 17v4", mode: "web-1440", size: { landscape: [1440, 900] } },
+    tv: { label: "TV", icon: "M3 5h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 21h8", mode: "tv", size: { landscape: [1920, 1080] } },
+  };
+
+  // ------------------------------------------------------------------ component library
+  const RAIL_TYPES = ["Portrait", "Big Portrait", "Landscape", "Continue Watching", "Top 10", "Square", "Circle", "Live", "Matches", "Shorts", "Feature", "Branded"];
+  const RAIL_PRESETS = {
+    "Style 1 · Landscape": { type: "Landscape", size: "R", titlePos: "Below", tags: false, entitlement: "None", play: false },
+    "Style 2 · Poster + tags": { type: "Portrait", size: "S", titlePos: "None", tags: true, tagText: "New Release", tagPos: "top-right", tagEvery: "All", entitlement: "None" },
+    "Style 3 · Top 10 numbers": { type: "Top 10", size: "S", titlePos: "None", tags: false, top10Style: "Outline" },
+    "Style 4 · Big poster": { type: "Big Portrait", size: "S", titlePos: "None", tags: true, tagText: "New Season", tagPos: "bottom-center", tagEvery: "Some", entitlement: "Premium" },
+    "Style 5 · Continue watching": { type: "Continue Watching", size: "R", titlePos: "Below", tags: false, progress: true, play: true },
+    "Style 6 · Titles on card": { type: "Landscape", size: "L", titlePos: "On card", tags: true, tagText: "New Episodes", tagPos: "top-left", tagEvery: "Some" },
+  };
+  const BLOCKS = {
+    hero: { label: "Hero", hint: "Featured titles · one or a carousel", icon: "play", figma: "Hero/Mobile · Hero/Tablet · Hero/Web · Hero/TV",
+      defaults: { content: "Default", carousel: true, slides: 5, glow: true, description: true, mute: true, title: "", cta: "", layoutByDevice: {} },
+      props: [
+        { key: "layout", label: "Layout", type: "seg", options: (ctx) => R.HERO_LAYOUTS[ctx.device], get: (b, ctx) => (b.layoutByDevice || {})[ctx.device] || R.HERO_LAYOUTS[ctx.device][0], set: (b, v, ctx) => { b.layoutByDevice = { ...(b.layoutByDevice || {}), [ctx.device]: v }; }, help: "Each device has its own hero layouts. Your choice is kept per device." },
+        { key: "content", label: "Content", type: "select", options: ["Default", "Upcoming", "Live", "Premium", "Ad"] },
+        { key: "carousel", label: "Carousel (more than one title)", type: "toggle" },
+        { key: "slides", label: "Number of titles", type: "seg", options: [3, 5, 7], when: (b) => b.carousel },
+        { key: "glow", label: "Ambient colour glow", type: "toggle" },
+        { key: "description", label: "Description", type: "toggle" },
+        { key: "mute", label: "Trailer mute button", type: "toggle" },
+        { key: "title", label: "Title", type: "text", placeholder: "Uses the title of the first slide" },
+        { key: "cta", label: "Button label", type: "text", placeholder: "Watch now" },
+        { key: "seed", label: "Artwork", type: "shuffle" },
+      ] },
+    rail: { label: "Rail", hint: "A row of cards — 12 types", icon: "grid", figma: "Rail · Poster/Landscape/Top 10/Square/Circle/Live/Match/Shorts/Feature cards",
+      defaults: { title: "Trending now", type: "Portrait", size: "S", header: "Default", seeAll: true, titlePos: "None", tags: true, tagText: "New Release", tagPos: "top-right", tagEvery: "Some", entitlement: "None", top10Style: "Outline", count: 8, play: false, progress: false, subtitle: "", eyebrow: "" },
+      props: [
+        { key: "preset", label: "Card style", type: "select", options: ["Custom", ...Object.keys(RAIL_PRESETS)], get: (b) => b.preset || "Custom", set: (b, v) => { b.preset = v; if (RAIL_PRESETS[v]) Object.assign(b, RAIL_PRESETS[v]); } },
+        { key: "title", label: "Rail title", type: "text" },
+        { key: "type", label: "Rail type", type: "select", options: RAIL_TYPES, custom: true },
+        { key: "size", label: "Card size", type: "seg", options: ["S", "R", "L", "XL"], custom: true },
+        { key: "top10Style", label: "Top 10 style", type: "seg", options: ["Outline", "Solid", "Shadow", "Corner", "Label"], when: (b) => b.type === "Top 10", custom: true },
+        { key: "titlePos", label: "Title", type: "seg", options: ["None", "Below", "On card"], custom: true },
+        { key: "tags", label: "Tags", type: "toggle", custom: true },
+        { key: "tagText", label: "Tag text", type: "select", options: ["New Release", "New Season", "New Episodes", "Coming Soon", "Recently Added", "Leaving Soon"], when: (b) => b.tags, custom: true },
+        { key: "tagPos", label: "Tag position", type: "select", options: ["top-left", "top-right", "top-center", "bottom-left", "bottom-center", "bottom-right"], labels: ["Top left", "Top right", "Top centre", "Bottom left", "Bottom centre", "Bottom right"], when: (b) => b.tags, custom: true },
+        { key: "tagEvery", label: "Tag on", type: "seg", options: ["All", "Some"], labels: ["Every card", "Some cards"], when: (b) => b.tags, custom: true },
+        { key: "entitlement", label: "Entitlement badge", type: "seg", options: ["None", "Premium", "Free", "Rent"], custom: true },
+        { key: "play", label: "Play icon", type: "toggle", custom: true },
+        { key: "progress", label: "Watch progress", type: "toggle", custom: true },
+        { key: "header", label: "Header style", type: "select", options: ["Default", "Subtitle", "Eyebrow", "Sponsored", "Hidden"] },
+        { key: "subtitle", label: "Subtitle", type: "text", when: (b) => b.header === "Subtitle" },
+        { key: "eyebrow", label: "Eyebrow", type: "text", when: (b) => b.header === "Eyebrow" },
+        { key: "seeAll", label: "See all link", type: "toggle" },
+        { key: "count", label: "Number of cards", type: "range", min: 3, max: 14 },
+        { key: "seed", label: "Artwork", type: "shuffle" },
+      ] },
+    chips: { label: "Category chips", hint: "Filters or genres", icon: "settings", figma: "Chip",
+      defaults: { items: "All, Movies, Shows, Sports, Kids, Live", style: "Outline", selected: 0 },
+      props: [{ key: "items", label: "Chips (comma separated)", type: "text" }, { key: "style", label: "Style", type: "seg", options: ["Outline", "Filled", "Glass"] }, { key: "selected", label: "Selected chip", type: "range", min: 0, max: 8 }] },
+    banner: { label: "Promo banner", hint: "Upsell, ad or announcement", icon: "crown", figma: "Banner · Order In · Subscribe Nudge",
+      defaults: { variant: "Subscribe", headline: "Unlock everything with Premium", body: "Ad-free, 4K and live sports on 4 screens.", cta: "", button: true },
+      props: [{ key: "variant", label: "Type", type: "seg", options: ["Subscribe", "Ad", "Reminder"] }, { key: "headline", label: "Headline", type: "text" }, { key: "body", label: "Body", type: "text" }, { key: "button", label: "Button", type: "toggle" }, { key: "cta", label: "Button label", type: "text", placeholder: "Default for the type", when: (b) => b.button !== false }, { key: "seed", label: "Artwork", type: "shuffle", when: (b) => b.variant === "Ad" }] },
+    grid: { label: "Grid", hint: "Catalogue, search results, My List", icon: "grid", figma: "Poster Card / Landscape Card grid",
+      defaults: { heading: "Top results", ratio: "2:3", size: "S", count: 9, titlePos: "None", tags: false, entitlement: "None" },
+      props: [{ key: "heading", label: "Heading", type: "text" }, { key: "ratio", label: "Card shape", type: "seg", options: ["2:3", "16:9"] }, { key: "size", label: "Card size", type: "seg", options: ["S", "R", "L"] }, { key: "titlePos", label: "Title", type: "seg", options: ["None", "Below", "On card"] }, { key: "tags", label: "Tags", type: "toggle" }, { key: "entitlement", label: "Entitlement badge", type: "seg", options: ["None", "Premium", "Free"] }, { key: "count", label: "Number of cards", type: "range", min: 3, max: 18 }, { key: "seed", label: "Artwork", type: "shuffle" }] },
+    search: { label: "Search bar", hint: "Search field", icon: "search", figma: "Search Field", defaults: { query: "Cricket" }, props: [{ key: "query", label: "Query", type: "text" }] },
+    detail: { label: "Title details", hint: "Artwork, metadata and actions", icon: "film", figma: "Detail Info · Title Block · Watch Button · Detail Action",
+      defaults: { type: "Series" }, props: [{ key: "type", label: "Title type", type: "seg", options: ["Movie", "Series", "Upcoming", "Premium"] }, { key: "seed", label: "Artwork", type: "shuffle" }] },
+    episodes: { label: "Episode list", hint: "Seasons and episodes", icon: "list", figma: "Episode Card · Tab Bar", defaults: { count: 4, seasonTabs: true }, props: [{ key: "seasonTabs", label: "Season tabs", type: "toggle" }, { key: "count", label: "Episodes", type: "range", min: 1, max: 8 }, { key: "seed", label: "Artwork", type: "shuffle" }] },
+    plans: { label: "Plans", hint: "Subscription plan picker", icon: "crown", figma: "Plan Card · List / Tier · Pay Bar",
+      defaults: { style: "Tier", count: 3, highlight: 1 }, props: [{ key: "style", label: "Style", type: "seg", options: ["Tier", "List"] }, { key: "count", label: "Plans", type: "seg", options: [2, 3] }, { key: "highlight", label: "Recommended plan", type: "seg", options: [0, 1, 2], labels: ["1st", "2nd", "3rd"] }] },
+  };
+  const block = (type, over = {}) => ({ id: uid(), kind: type, seed: Math.floor(Math.random() * 24), ...clone(BLOCKS[type].defaults), ...over });
+  const rail = (title, type, over = {}) => block("rail", { title, type, ...over });
+
+  // ------------------------------------------------------------------ page templates
+  const TEMPLATES = {
+    home: () => ({ name: "Home", inNav: true, blocks: [block("hero"), rail("Continue watching for you", "Continue Watching", { size: "R", titlePos: "Below", tags: false, seeAll: false, preset: "Style 5 · Continue watching" }), rail("Top 10 in India today", "Top 10", { tags: false, preset: "Style 3 · Top 10 numbers" }), rail("New on Quickplay", "Portrait", { tagEvery: "All", preset: "Style 2 · Poster + tags" }), block("banner"), rail("Live now", "Live", { size: "R", tags: true, header: "Subtitle", subtitle: "Matches and news, as it happens" }), rail("Shorts", "Shorts", { tags: false }), rail("Editor's pick", "Feature", { tags: false, count: 4 }), rail("Browse by genre", "Circle", { tags: false, seeAll: false })] }),
+    movies: () => ({ name: "Movies", inNav: true, blocks: [block("hero", { content: "Premium" }), block("chips", { items: "All, Action, Comedy, Drama, Thriller, Romance, Horror" }), rail("Blockbusters", "Portrait", { tagText: "New Release" }), rail("Top 10 movies", "Top 10", { top10Style: "Solid", tags: false }), rail("Award winners", "Big Portrait", { tagText: "New Season", entitlement: "Premium", tagPos: "bottom-center" }), rail("Watch the trailers", "Landscape", { size: "R", titlePos: "Below", play: true, tags: false })] }),
+    shows: () => ({ name: "Shows", inNav: true, blocks: [block("hero", { content: "Upcoming" }), rail("New episodes", "Landscape", { size: "R", tagText: "New Episodes", titlePos: "Below" }), rail("Binge-worthy series", "Portrait", { tagText: "New Season" }), rail("Channels & studios", "Branded", { size: "R", tags: false }), rail("Top 10 shows", "Top 10", { top10Style: "Shadow", tags: false })] }),
+    sports: () => ({ name: "Sports", inNav: true, blocks: [block("hero", { content: "Live" }), rail("Live now", "Live", { size: "R", header: "Eyebrow", eyebrow: "India tour of Australia" }), rail("Upcoming matches", "Matches", { size: "R", tags: false, titlePos: "Below" }), rail("Highlights", "Shorts", { tags: false }), rail("Sports", "Circle", { tags: false, seeAll: false })] }),
+    kids: () => ({ name: "Kids", inNav: false, blocks: [block("hero", { layoutByDevice: { mobile: "Poster", tablet: "Card Carousel" } }), rail("Favourite characters", "Circle", { tags: false }), rail("Shows for kids", "Square", { tags: false, titlePos: "Below" }), rail("Movie night", "Portrait", { tagText: "New Release" })] }),
+    search: () => ({ name: "Search", inNav: false, blocks: [block("search"), block("chips", { items: "All, Movies, Shows, Sports, Live, Clips" }), block("grid")] }),
+    mylist: () => ({ name: "My List", inNav: true, blocks: [block("chips", { items: "My List, Downloads, History", style: "Filled" }), block("grid", { heading: "", count: 6, titlePos: "Below" }), rail("Because you added Monsoon Kings", "Portrait", { tags: false })] }),
+    detail: () => ({ name: "Title details", inNav: false, blocks: [block("detail"), block("episodes"), rail("More like this", "Portrait", { tags: false, seeAll: false })] }),
+    plans: () => ({ name: "Plans", inNav: false, blocks: [block("banner", { headline: "Choose your plan", body: "Cancel anytime. Prices include taxes.", button: false }), block("plans")] }),
+  };
+  const PAGE_KIND = { home: "home", movies: "movies", shows: "shows", sports: "sports", kids: "kids", search: "search", mylist: "mylist", detail: "detail", plans: "plans" };
+  const BRANDS = {
+    quickplay: { name: "Quickplay", theme: "quickplay-base", color: "#5b5bf6", mark: "flame" },
+    sony: { name: "Sony LIV", theme: "sony-liv", color: "#ffc433", mark: "letter" },
+    custom: { name: "Your brand", theme: "quickplay-base", color: "#e50914", mark: "letter" },
+  };
+
+  // ------------------------------------------------------------------ state
+  const fresh = () => {
+    const pages = Object.keys(TEMPLATES).map((k) => ({ id: k, kind: PAGE_KIND[k], ...TEMPLATES[k]() }));
+    return { v: 1, brand: { preset: "quickplay", ...clone(BRANDS.quickplay), logo: null }, appearance: "dark", treatment: "static", device: "mobile", orientation: "portrait", zoom: "fit", nav: { bottomNav: "Solid", topBar: "Transparent", webNav: "Side nav (collapsed)" }, pages, pageId: "home", selected: null, preview: false };
+  };
+  let S = null;
+  const page = () => S.pages.find((p) => p.id === S.pageId) || S.pages[0];
+  const sel = () => page().blocks.find((b) => b.id === S.selected);
+  const ctx = () => ({ device: S.device, orientation: S.device === "tablet" ? S.orientation : DEVICES[S.device].size.portrait ? "portrait" : "landscape", brand: S.brand, page: page(), bottomNav: S.nav.bottomNav, topBar: S.nav.topBar, webNav: S.nav.webNav });
+
+  // history
+  const hist = { past: [], future: [] };
+  const snapshot = () => JSON.stringify({ ...S, selected: null });
+  function commit() { hist.past.push(lastSnap); if (hist.past.length > 80) hist.past.shift(); hist.future = []; lastSnap = snapshot(); save(); }
+  let lastSnap = "";
+  function undo() { if (!hist.past.length) return; hist.future.push(snapshot()); const prev = JSON.parse(hist.past.pop()); const keepSel = S.selected; S = { ...prev, selected: keepSel }; lastSnap = snapshot(); save(); renderAll(); }
+  function redo() { if (!hist.future.length) return; hist.past.push(snapshot()); S = { ...JSON.parse(hist.future.pop()), selected: S.selected }; lastSnap = snapshot(); save(); renderAll(); }
+  function save() { store.set("state", JSON.stringify({ ...S, preview: false })); }
+
+  // ------------------------------------------------------------------ brand overrides
+  function hexToRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return [91, 91, 246]; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  const toHex = (r, g, b) => "#" + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join("");
+  const mix = (h, t, a) => { const [r, g, b] = hexToRgb(h), [r2, g2, b2] = hexToRgb(t); return toHex(r + (r2 - r) * a, g + (g2 - g) * a, b + (b2 - b) * a); };
+  const lum = (h) => { const c = hexToRgb(h).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  function brandStyle() {
+    if (S.brand.preset !== "custom") return "";
+    const c = S.brand.color, on = lum(c) > .45 ? "#0a0a0a" : "#ffffff", dark = S.appearance === "dark";
+    const hover = mix(c, dark ? "#ffffff" : "#000000", .12), pressed = mix(c, "#000000", .18), text = dark ? mix(c, "#ffffff", .35) : mix(c, "#000000", .3);
+    const [r, g, b] = hexToRgb(c);
+    const v = {
+      "--qp-color-brand-primary-default": c, "--qp-color-brand-primary-hover": hover, "--qp-color-brand-primary-pressed": pressed, "--qp-color-brand-primary-subtle": `rgba(${r},${g},${b},.18)`,
+      "--qp-color-text-brand": text, "--qp-color-icon-brand": text, "--qp-color-border-brand": dark ? c : mix(c, "#000000", .35), "--qp-color-text-on-brand": on, "--qp-color-icon-on-brand": on,
+      "--qp-color-gradient-brand-start": mix(c, "#000000", .25), "--qp-color-gradient-brand-mid": c, "--qp-color-gradient-brand-end": mix(c, "#ffffff", .3),
+      "--qp-color-focus-ring": c, "--qp-color-ott-progress-fill": c,
+      "--qp-paint-action-primary-solid": c, "--qp-paint-action-primary-gradient-start": mix(c, "#ffffff", .15), "--qp-paint-action-primary-gradient-end": mix(c, "#000000", .25),
+      "--qp-paint-action-primary-on-solid": on, "--qp-paint-action-primary-on-gradient": on, "--qp-paint-action-primary-frost-start": `rgba(${r},${g},${b},.45)`, "--qp-paint-action-primary-frost-end": `rgba(${r},${g},${b},.25)`,
+    };
+    return Object.entries(v).map(([k, x]) => `${k}:${x}`).join(";");
+  }
+
+  // ------------------------------------------------------------------ rendering: canvas
+  function screenSize() { const d = DEVICES[S.device]; return S.device === "tablet" ? d.size[S.orientation] : (d.size.portrait || d.size.landscape); }
+  function renderCanvas() {
+    const c = ctx(), p = page(), [W, H] = screenSize();
+    const blocks = p.blocks.map((b, i) => {
+      const def = BLOCKS[b.kind]; if (!def) return "";
+      const html = R.RENDER[b.kind](b, { ...c, firstRail: b.kind === "rail" && p.blocks.findIndex((x) => x.kind === "rail") === i });
+      return `<div class="blk${b.id === S.selected ? " is-sel" : ""}" data-id="${b.id}" data-label="${esc(def.label)}">${html}</div>`;
+    }).join("") || `<div class="empty-page"><b>This page is empty</b><span>Add a component from the left panel.</span></div>`;
+    const theme = (S.brand.preset === "sony" ? "sony-liv" : "quickplay-base") + "-" + S.appearance;
+    const tr = S.treatment;
+    const screen = $("#screen");
+    screen.setAttribute("data-qp-theme", theme); screen.setAttribute("data-qp-device", DEVICES[S.device].mode);
+    for (const a of ["actions", "surfaces", "badges"]) screen.setAttribute("data-qp-" + a, tr);
+    screen.setAttribute("style", `width:${W}px;height:${H}px;${brandStyle()}`);
+    screen.className = `screen dev-${S.device} ori-${c.orientation}`;
+    const key = p.id + S.device + c.orientation, prev = $("#screen .app-main"), st = prev && renderCanvas.key === key ? prev.scrollTop : 0;
+    const tracks = renderCanvas.key === key ? $$("#screen .blk").map((el) => [el.dataset.id, $(".rail-track", el)?.scrollLeft || 0]) : [];
+    screen.innerHTML = R.chrome(c, S.pages, p.id, blocks);
+    renderCanvas.key = key;
+    const main = $("#screen .app-main");
+    if (main) { main.scrollTop = st; main.addEventListener("scroll", onAppScroll, { passive: true }); onAppScroll.call(main); }
+    for (const [id, x] of tracks) { const t = $(`#screen .blk[data-id="${id}"] .rail-track`); if (t) t.scrollLeft = x; }
+    fit();
+    positionOverlay();
+  }
+  function onAppScroll() { const app = this.closest(".app"); if (app) app.classList.toggle("is-scrolled", this.scrollTop > 40); positionOverlay(); }
+  function fit() {
+    const pane = $("#stage"), [W, H] = screenSize();
+    const avW = pane.clientWidth - 64, avH = pane.clientHeight - 64;
+    let s = S.zoom === "fit" ? Math.min(1, avW / W, avH / H) : Number(S.zoom);
+    s = Math.max(0.15, s);
+    const frame = $("#frame");
+    frame.style.width = W * s + "px"; frame.style.height = H * s + "px";
+    $("#screen").style.transform = `scale(${s})`;
+    $("#frame").dataset.scale = s;
+    $("#zoomLabel").textContent = Math.round(s * 100) + "%";
+  }
+  function positionOverlay() {
+    const ov = $("#selbox"), b = sel();
+    if (!b || S.preview) { ov.hidden = true; return; }
+    const el = $(`#screen .blk[data-id="${b.id}"]`); if (!el) { ov.hidden = true; return; }
+    const st = $("#stage").getBoundingClientRect(), r = el.getBoundingClientRect();
+    const main = el.closest(".app-main").getBoundingClientRect();
+    const top = Math.max(r.top, main.top), bottom = Math.min(r.bottom, main.bottom);
+    if (bottom <= top) { ov.hidden = true; return; }
+    ov.hidden = false;
+    Object.assign(ov.style, { left: r.left - st.left + $("#stage").scrollLeft + "px", top: top - st.top + $("#stage").scrollTop + "px", width: r.width + "px", height: bottom - top + "px" });
+    $("#selname").textContent = BLOCKS[b.kind].label + (b.kind === "rail" ? " · " + b.type : "");
+  }
+
+  // ------------------------------------------------------------------ rendering: panels
+  function renderTop() {
+    $("#deviceSeg").innerHTML = Object.entries(DEVICES).map(([k, d]) => `<button class="${S.device === k ? "on" : ""}" data-device="${k}" title="${d.label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d.icon}"/></svg><span>${d.label}</span></button>`).join("");
+    $("#oriBtn").hidden = S.device !== "tablet";
+    $("#oriBtn").textContent = S.orientation === "portrait" ? "Portrait" : "Landscape";
+    $("#brandSel").value = S.brand.preset;
+    $$("#appearSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.appearance));
+    $("#treatSel").value = S.treatment;
+    $("#undoBtn").disabled = !hist.past.length; $("#redoBtn").disabled = !hist.future.length;
+    document.body.classList.toggle("is-preview", S.preview);
+    $("#previewBtn").textContent = S.preview ? "Exit preview" : "Preview";
+  }
+  function renderPages() {
+    $("#pageList").innerHTML = S.pages.map((p) => `<button class="pg${p.id === S.pageId ? " on" : ""}" data-page="${p.id}">${icon({ home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", search: "search", mylist: "list", detail: "film", plans: "crown" }[p.kind] || "grid")}<span>${esc(p.name)}</span>${p.inNav ? '<i class="nav-dot" title="In navigation"></i>' : ""}<small>${p.blocks.length}</small></button>`).join("");
+  }
+  function renderLibrary() {
+    $("#library").innerHTML = Object.entries(BLOCKS).map(([k, d]) => `<button class="lib" data-add="${k}" draggable="true" title="Add ${esc(d.label)}">${icon(d.icon)}<span><b>${esc(d.label)}</b><small>${esc(d.hint)}</small></span>${icon("plus", "add")}</button>`).join("");
+  }
+  function renderLayers() {
+    const p = page();
+    $("#layers").innerHTML = p.blocks.map((b, i) => `<div class="ly${b.id === S.selected ? " on" : ""}" data-sel="${b.id}" draggable="true" data-idx="${i}"><span class="grip">⋮⋮</span>${icon(BLOCKS[b.kind].icon)}<span class="ly-name">${esc(b.kind === "rail" ? b.title : BLOCKS[b.kind].label)}</span><small>${esc(b.kind === "rail" ? b.type : b.kind === "hero" ? b.content : "")}</small></div>`).join("") || `<p class="muted">No components yet.</p>`;
+  }
+  function field(p, b, c) {
+    const val = p.get ? p.get(b, c) : b[p.key];
+    const opts = typeof p.options === "function" ? p.options(c) : p.options;
+    const lab = (o, i) => (p.labels ? p.labels[i] : o);
+    let input = "";
+    if (p.type === "toggle") input = `<label class="sw"><input type="checkbox" data-k="${p.key}" ${val ? "checked" : ""}><i></i></label>`;
+    else if (p.type === "seg") input = `<div class="seg">${opts.map((o, i) => `<button class="${String(o) === String(val) ? "on" : ""}" data-k="${p.key}" data-v="${esc(o)}">${esc(lab(o, i))}</button>`).join("")}</div>`;
+    else if (p.type === "select") input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
+    else if (p.type === "text") input = `<input type="text" data-k="${p.key}" value="${esc(val ?? "")}" placeholder="${esc(p.placeholder || "")}">`;
+    else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" value="${val}"><output>${val}</output></div>`;
+    else if (p.type === "shuffle") input = `<button class="btn ghost" data-shuffle="1">${icon("settings")} Shuffle artwork</button>`;
+    const inline = p.type === "toggle";
+    return `<div class="fld${inline ? " inline" : ""}"><span class="fl-l">${esc(p.label)}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
+  }
+  function renderProps() {
+    const b = sel(), c = ctx(), el = $("#props");
+    if (!b) {
+      const p = page();
+      el.innerHTML = `<div class="ph"><h2>Page</h2><span class="muted">${esc(p.name)}</span></div>
+        <div class="fld"><span class="fl-l">Page name</span><input type="text" data-page-k="name" value="${esc(p.name)}"></div>
+        <div class="fld inline"><span class="fl-l">Show in navigation</span><label class="sw"><input type="checkbox" data-page-k="inNav" ${p.inNav ? "checked" : ""}><i></i></label></div>
+        <div class="fld"><button class="btn ghost" id="resetPage">Reset to template</button></div>
+        <div class="ph"><h2>Navigation</h2></div>
+        ${S.device === "mobile" || (S.device === "tablet" && S.orientation === "portrait") ? `<div class="fld"><span class="fl-l">Bottom navigation</span><div class="seg">${["Solid", "Floating", "Centre action"].map((o) => `<button class="${S.nav.bottomNav === o ? "on" : ""}" data-nav="bottomNav" data-v="${o}">${o}</button>`).join("")}</div></div><div class="fld"><span class="fl-l">Top bar on home</span><div class="seg">${["Transparent", "Solid"].map((o) => `<button class="${S.nav.topBar === o ? "on" : ""}" data-nav="topBar" data-v="${o}">${o}</button>`).join("")}</div></div>` : ""}
+        ${S.device === "web" ? `<div class="fld"><span class="fl-l">Web navigation</span><div class="seg col">${["Side nav (collapsed)", "Side nav (expanded)", "Header"].map((o) => `<button class="${S.nav.webNav === o ? "on" : ""}" data-nav="webNav" data-v="${o}">${o}</button>`).join("")}</div></div>` : ""}
+        ${S.device === "tv" || (S.device === "tablet" && S.orientation === "landscape") ? `<p class="muted small">${S.device === "tv" ? "TV uses the Side Nav rail; it expands when focus moves left." : "Tablet landscape swaps the bottom bar for the collapsed Side Nav rail."}</p>` : ""}
+        <div class="ph"><h2>Brand</h2></div>
+        <div class="fld"><span class="fl-l">Brand</span><div class="seg">${[["quickplay", "Quickplay"], ["sony", "Sony LIV"], ["custom", "Custom"]].map(([k, l]) => `<button class="${S.brand.preset === k ? "on" : ""}" data-brand="${k}">${l}</button>`).join("")}</div></div>
+        ${S.brand.preset === "custom" ? `<div class="fld"><span class="fl-l">Brand name</span><input type="text" data-brand-k="name" value="${esc(S.brand.name)}"></div>
+        <div class="fld"><span class="fl-l">Brand colour</span><div class="color"><input type="color" data-brand-k="color" value="${esc(S.brand.color)}"><input type="text" data-brand-k="color" value="${esc(S.brand.color)}" maxlength="7"></div></div>
+        <div class="fld"><span class="fl-l">Logo</span><div class="row"><label class="btn ghost">Upload logo<input type="file" accept="image/*" id="logoIn" hidden></label>${S.brand.logo ? '<button class="btn ghost" id="logoClear">Remove</button>' : ""}</div><small class="fl-h">PNG or SVG with a transparent background. Kept in this browser only.</small></div>` : `<p class="muted small">Pick Custom to try your own name, colour and logo on every component.</p>`}
+        <div class="tip">${icon("grid")}<span>Click any part of the screen to change its style, or add components from the left.</span></div>`;
+      return;
+    }
+    const def = BLOCKS[b.kind], idx = page().blocks.indexOf(b);
+    const custom = b.kind === "rail" && b.preset && b.preset !== "Custom";
+    el.innerHTML = `<div class="ph"><h2>${esc(def.label)}</h2><span class="muted">${esc(def.hint)}</span></div>
+      <div class="acts"><button class="btn icon" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move up (Alt+↑)">↑</button><button class="btn icon" data-act="down" ${idx === page().blocks.length - 1 ? "disabled" : ""} title="Move down (Alt+↓)">↓</button><button class="btn icon" data-act="dup" title="Duplicate (Ctrl+D)">⧉</button><button class="btn danger" data-act="del" title="Delete (Del)">Delete</button></div>
+      ${def.props.filter((p) => !p.when || p.when(b, c)).map((p) => field(p, b, c)).join("")}
+      ${custom ? `<p class="muted small">Changing any option below Card style switches it to Custom.</p>` : ""}
+      <div class="figma-ref">${icon("grid")}<span>Built from <b>${esc(def.figma)}</b> in QP OTT Components.</span></div>`;
+  }
+  function renderAll() { renderTop(); renderPages(); renderLibrary(); renderLayers(); renderProps(); renderCanvas(); }
+  const refresh = () => { renderLayers(); renderProps(); renderCanvas(); renderPages(); renderTop(); };
+
+  // ------------------------------------------------------------------ mutations
+  function setProp(key, value) {
+    const b = sel(); if (!b) return;
+    const p = BLOCKS[b.kind].props.find((x) => x.key === key);
+    if (p && p.set) p.set(b, value, ctx()); else b[key] = value;
+    if (p && p.custom && b.preset && b.preset !== "Custom") b.preset = "Custom";
+    commit(); refresh();
+  }
+  function addBlock(kind, at) {
+    const p = page(), b = block(kind);
+    if (kind === "rail") b.title = ["Trending now", "Recommended for you", "New this week", "Because you watched Orbit Nine"][p.blocks.length % 4];
+    const i = at != null ? at : (S.selected ? p.blocks.findIndex((x) => x.id === S.selected) + 1 : p.blocks.length);
+    p.blocks.splice(i, 0, b); S.selected = b.id; commit(); refresh();
+    requestAnimationFrame(() => { const el = $(`#screen .blk[data-id="${b.id}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(positionOverlay, 400); });
+    toast(`${BLOCKS[kind].label} added`);
+  }
+  function act(a) {
+    const p = page(), i = p.blocks.findIndex((x) => x.id === S.selected); if (i < 0) return;
+    if (a === "up" && i > 0) [p.blocks[i - 1], p.blocks[i]] = [p.blocks[i], p.blocks[i - 1]];
+    if (a === "down" && i < p.blocks.length - 1) [p.blocks[i + 1], p.blocks[i]] = [p.blocks[i], p.blocks[i + 1]];
+    if (a === "dup") { const c2 = { ...clone(p.blocks[i]), id: uid() }; p.blocks.splice(i + 1, 0, c2); S.selected = c2.id; }
+    if (a === "del") { p.blocks.splice(i, 1); S.selected = (p.blocks[i] || p.blocks[i - 1] || {}).id || null; }
+    commit(); refresh();
+  }
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1600); }
+
+  // ------------------------------------------------------------------ share / export
+  const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  async function pack(obj) {
+    const data = new TextEncoder().encode(JSON.stringify(obj));
+    if (window.CompressionStream) { const cs = new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw")); return "z" + b64u(new Uint8Array(await new Response(cs).arrayBuffer())); }
+    return "j" + b64u(data);
+  }
+  async function unpack(s) {
+    const raw = unb64u(s.slice(1));
+    if (s[0] === "z") { const ds = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return JSON.parse(await new Response(ds).text()); }
+    return JSON.parse(new TextDecoder().decode(raw));
+  }
+  async function share() {
+    const o = { ...S, selected: null, preview: false, brand: { ...S.brand, logo: S.brand.logo && S.brand.logo.length < 3000 ? S.brand.logo : null } };
+    const url = location.origin + location.pathname + "#s=" + (await pack(o));
+    try { await navigator.clipboard.writeText(url); toast("Share link copied"); } catch { prompt("Copy this link", url); }
+    if (S.brand.logo && !o.brand.logo) toast("Link copied — uploaded logo isn't included in links");
+  }
+  function exportJson() {
+    const out = { app: S.brand.name, generatedBy: "QP OTT App Builder", designSystem: "QP OTT Components (Figma) · https://qp-ott-repo.vercel.app", brand: { preset: S.brand.preset, name: S.brand.name, color: S.brand.color }, appearance: S.appearance, treatment: S.treatment, navigation: S.nav,
+      pages: S.pages.map((p) => ({ name: p.name, inNavigation: p.inNav, components: p.blocks.map(({ id, seed, ...rest }) => ({ component: BLOCKS[rest.kind].label, figma: BLOCKS[rest.kind].figma, ...rest })) })) };
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (S.brand.name || "app").replace(/[^\w-]+/g, "-").toLowerCase() + "-app-config.json"; a.click();
+    toast("Configuration downloaded");
+  }
+
+  // ------------------------------------------------------------------ events
+  function bind() {
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("button, [data-sel], .blk, .pg, label.sw") || e.target;
+      if (t.dataset.device) { S.device = t.dataset.device; S.zoom = "fit"; commit(); renderAll(); return; }
+      if (t.id === "oriBtn") { S.orientation = S.orientation === "portrait" ? "landscape" : "portrait"; commit(); renderAll(); return; }
+      if (t.closest && t.closest("#appearSeg") && t.dataset.v) { S.appearance = t.dataset.v; commit(); renderAll(); return; }
+      if (t.dataset.page) { S.pageId = t.dataset.page; S.selected = null; commit(); renderAll(); $("#screen .app-main") && ($("#screen .app-main").scrollTop = 0); return; }
+      if (t.dataset.add) { addBlock(t.dataset.add); return; }
+      if (t.dataset.sel) { S.selected = t.dataset.sel; refresh(); const el = $(`#screen .blk[data-id="${S.selected}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(positionOverlay, 350); return; }
+      if (t.dataset.act) { act(t.dataset.act); return; }
+      if (t.dataset.shuffle) { const b = sel(); if (b) { b.seed = (b.seed + 3 + Math.floor(Math.random() * 7)) % 24; commit(); refresh(); } return; }
+      if (t.dataset.nav) { S.nav[t.dataset.nav] = t.dataset.v; commit(); refresh(); return; }
+      if (t.dataset.brand) { const k = t.dataset.brand; S.brand = { ...S.brand, preset: k, ...(k === "custom" ? { theme: "quickplay-base", name: S.brand.preset === "custom" ? S.brand.name : BRANDS.custom.name, color: S.brand.preset === "custom" ? S.brand.color : BRANDS.custom.color, mark: "letter" } : clone(BRANDS[k])) }; commit(); renderAll(); return; }
+      if (t.dataset.k && t.closest(".seg")) { const b = sel(); const p = b && BLOCKS[b.kind].props.find((x) => x.key === t.dataset.k); const opts = p && (typeof p.options === "function" ? p.options(ctx()) : p.options); const raw = t.dataset.v; const v = opts && typeof opts[0] === "number" ? Number(raw) : raw; setProp(t.dataset.k, v); return; }
+      if (t.id === "resetPage") { const p = page(); if (TEMPLATES[p.kind]) { const tpl = TEMPLATES[p.kind](); p.blocks = tpl.blocks; S.selected = null; commit(); refresh(); toast("Page reset"); } return; }
+      if (t.id === "logoClear") { S.brand.logo = null; commit(); refresh(); return; }
+      if (t.id === "undoBtn") return undo();
+      if (t.id === "redoBtn") return redo();
+      if (t.id === "previewBtn") { S.preview = !S.preview; S.selected = S.preview ? null : S.selected; renderAll(); return; }
+      if (t.id === "shareBtn") return share();
+      if (t.id === "exportBtn") return exportJson();
+      if (t.id === "zoomBtn") { const z = ["fit", "0.5", "0.75", "1"]; S.zoom = z[(z.indexOf(S.zoom) + 1) % z.length]; fit(); positionOverlay(); return; }
+      if (t.id === "resetAll") { if (confirm("Start over? This clears every page you changed.")) { S = fresh(); hist.past = []; hist.future = []; lastSnap = snapshot(); save(); renderAll(); } return; }
+      if (t.id === "helpBtn" || t.id === "helpClose") { $("#help").hidden = !$("#help").hidden; return; }
+      // canvas selection
+      const blk = e.target.closest("#screen .blk");
+      if (blk && !S.preview) { S.selected = blk.dataset.id; refresh(); return; }
+      if (e.target.closest("#stage") && !e.target.closest("#screen .blk") && !e.target.closest("#selbox")) { if (S.selected) { S.selected = null; refresh(); } }
+    });
+    document.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset.k && t.type === "range") { t.nextElementSibling.textContent = t.value; const b = sel(); if (b) { b[t.dataset.k] = Number(t.value); renderCanvas(); renderLayers(); } return; }
+      if (t.dataset.k && t.type === "text") { const b = sel(); if (b) { b[t.dataset.k] = t.value; renderCanvas(); renderLayers(); } return; }
+      if (t.dataset.pageK === "name") { page().name = t.value; renderPages(); renderCanvas(); return; }
+      if (t.dataset.brandK) { let v = t.value; if (t.dataset.brandK === "color" && !/^#[0-9a-f]{6}$/i.test(v)) return; S.brand[t.dataset.brandK] = v; if (t.type === "color") { const tx = t.parentNode.querySelector('input[type="text"]'); if (tx) tx.value = v; } renderCanvas(); return; }
+    });
+    document.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.dataset.k && t.type === "checkbox") return setProp(t.dataset.k, t.checked);
+      if (t.dataset.k && t.tagName === "SELECT") return setProp(t.dataset.k, t.value);
+      if (t.dataset.k && (t.type === "range" || t.type === "text")) { commit(); refresh(); return; }
+      if (t.dataset.pageK === "inNav") { page().inNav = t.checked; commit(); refresh(); return; }
+      if (t.dataset.pageK === "name" || t.dataset.brandK) { commit(); refresh(); return; }
+      if (t.id === "brandSel") { $(`[data-brand="${t.value}"]`) ? $(`[data-brand="${t.value}"]`).click() : (() => { S.brand = { ...S.brand, preset: t.value, ...clone(BRANDS[t.value]) }; commit(); renderAll(); })(); return; }
+      if (t.id === "treatSel") { S.treatment = t.value; commit(); renderAll(); return; }
+      if (t.id === "logoIn" && t.files[0]) { const f = t.files[0]; if (f.size > 400000) { toast("Logo too large (max 400 KB)"); return; } const r = new FileReader(); r.onload = () => { S.brand.logo = r.result; commit(); refresh(); }; r.readAsDataURL(f); }
+    });
+    // drag & drop: library -> canvas/layers, layers reorder
+    let drag = null;
+    document.addEventListener("dragstart", (e) => { const lib = e.target.closest("[data-add]"), ly = e.target.closest(".ly"); if (lib) drag = { add: lib.dataset.add }; else if (ly) drag = { move: Number(ly.dataset.idx) }; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "x"); });
+    document.addEventListener("dragover", (e) => { if (!drag) return; const ly = e.target.closest(".ly"), blk = e.target.closest("#screen .blk"); if (ly || blk || e.target.closest("#layers") || e.target.closest("#stage")) { e.preventDefault(); $$(".drop-before").forEach((x) => x.classList.remove("drop-before")); (ly || blk) && (ly || blk).classList.add("drop-before"); } });
+    document.addEventListener("drop", (e) => {
+      if (!drag) return; e.preventDefault(); $$(".drop-before").forEach((x) => x.classList.remove("drop-before"));
+      const p = page(), ly = e.target.closest(".ly"), blk = e.target.closest("#screen .blk");
+      let at = ly ? Number(ly.dataset.idx) : blk ? p.blocks.findIndex((b) => b.id === blk.dataset.id) : p.blocks.length;
+      if (drag.add) addBlock(drag.add, at);
+      else if (drag.move != null) { const [m] = p.blocks.splice(drag.move, 1); if (drag.move < at) at -= 1; p.blocks.splice(at, 0, m); S.selected = m.id; commit(); refresh(); }
+      drag = null;
+    });
+    document.addEventListener("dragend", () => { drag = null; $$(".drop-before").forEach((x) => x.classList.remove("drop-before")); });
+    document.addEventListener("keydown", (e) => {
+      const typing = /input|textarea|select/i.test(document.activeElement.tagName);
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+      if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+      if (typing) return;
+      if (e.key === "Escape") { if (S.preview) { S.preview = false; renderAll(); } else if (S.selected) { S.selected = null; refresh(); } }
+      if (!S.selected) return;
+      if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); act("del"); }
+      if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); act("dup"); }
+      if (e.altKey && e.key === "ArrowUp") { e.preventDefault(); act("up"); }
+      if (e.altKey && e.key === "ArrowDown") { e.preventDefault(); act("down"); }
+    });
+    window.addEventListener("resize", () => { fit(); positionOverlay(); });
+    $("#stage").addEventListener("scroll", positionOverlay);
+  }
+
+  // ------------------------------------------------------------------ boot
+  async function boot() {
+    let loaded = null;
+    const m = /#s=([\w-]+)/.exec(location.hash);
+    if (m) { try { loaded = await unpack(m[1]); history.replaceState(null, "", location.pathname); } catch { /* bad link */ } }
+    if (!loaded) { try { loaded = JSON.parse(store.get("state") || "null"); } catch { loaded = null; } }
+    S = loaded && loaded.v === 1 && loaded.pages ? { ...fresh(), ...loaded, selected: null, preview: false } : fresh();
+    lastSnap = snapshot();
+    bind(); renderAll();
+    if (!store.get("seenHelp")) { $("#help").hidden = false; store.set("seenHelp", "1"); }
+    if (document.fonts) document.fonts.ready.then(() => { fit(); positionOverlay(); });
+  }
+  boot();
+})();

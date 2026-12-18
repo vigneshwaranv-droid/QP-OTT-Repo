@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Builder · QP OTT Design System</title>
+<meta name="description" content="Build and preview your OTT app with Quickplay's design system: pick a page, add rails and components, and choose the style of each.">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/qp-tokens.css?v=0.11.0">
+<link rel="stylesheet" href="builder.css?v=0.11.0">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../" title="Back to the design system docs"><img src="../logo.png" alt=""><span><b>App Builder</b><small>QP OTT Design System</small></span></a>
+  <div class="bar-mid">
+    <div class="seg dev" id="deviceSeg" role="group" aria-label="Device"></div>
+    <button class="btn ghost sm" id="oriBtn" hidden>Portrait</button>
+    <span class="sep"></span>
+    <label class="mini"><span>Brand</span><select id="brandSel"><option value="quickplay">Quickplay</option><option value="sony">Sony LIV</option><option value="custom">Custom</option></select></label>
+    <div class="seg sm" id="appearSeg" role="group" aria-label="Appearance"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+    <label class="mini"><span>Style</span><select id="treatSel" title="Treatment for buttons, surfaces and badges"><option value="static">Solid</option><option value="gradient">Gradient</option><option value="frost">Frost</option></select></label>
+  </div>
+  <div class="bar-end">
+    <button class="btn icon" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+    <button class="btn icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)">↷</button>
+    <button class="btn ghost" id="helpBtn">How it works</button>
+    <button class="btn ghost" id="previewBtn" title="Hide the panels and look at the app">Preview</button>
+    <button class="btn ghost" id="exportBtn" title="Download the app configuration as JSON">Export</button>
+    <button class="btn primary" id="shareBtn">Share link</button>
+  </div>
+</header>
+
+<div class="work">
+  <aside class="pane left">
+    <section>
+      <h2>Pages</h2>
+      <div id="pageList" class="pages"></div>
+    </section>
+    <section>
+      <h2>Add components</h2>
+      <p class="muted small">Click to add below the selection, or drag onto the screen.</p>
+      <div id="library" class="library"></div>
+    </section>
+    <section>
+      <h2>On this page</h2>
+      <div id="layers" class="layers"></div>
+    </section>
+    <section class="foot"><button class="btn ghost sm" id="resetAll">Start over</button><a class="muted small" href="../#/components">Browse all components ↗</a></section>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="frame" id="frame"><div id="screen" class="screen"></div></div>
+    <div id="selbox" class="selbox" hidden><span id="selname"></span></div>
+    <div class="zoom"><button class="btn ghost sm" id="zoomBtn" title="Change zoom">Zoom <b id="zoomLabel">100%</b></button></div>
+  </main>
+
+  <aside class="pane right" id="props"></aside>
+</div>
+
+<div class="help" id="help" hidden>
+  <div class="help-card">
+    <h2>Build your app in three steps</h2>
+    <ol>
+      <li><b>Pick a page</b> on the left: Home, Movies, Shows, Sports, Detail, Plans and more. Each starts from a ready-made layout.</li>
+      <li><b>Add components</b>: heroes, rails, banners, grids, plans. Drag to reorder them in <i>On this page</i>.</li>
+      <li><b>Click anything on the screen</b> to choose its style: card type, size, tags, titles, Top 10 numbers, hero layout and more.</li>
+    </ol>
+    <p class="muted">Switch device, brand, light or dark, and Solid, Gradient or Frost at the top. Every component comes from the QP OTT Figma library and uses the same design tokens, so what you see here matches the design. Your work is saved in this browser. Use <b>Share link</b> to send it to someone, or <b>Export</b> for a JSON configuration.</p>
+    <button class="btn primary" id="helpClose">Start building</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="narrow-note">The App Builder works best on a screen at least 1100px wide.</div>
+
+<script src="render.js?v=0.11.0"></script>
+<script src="builder.js?v=0.11.0"></script>
+</body>
+</html>

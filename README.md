@@ -11,6 +11,8 @@ Figma is the source of truth. Everything in this repo is exported from it and re
 
 **Documentation site:** https://qp-ott-repo.vercel.app — `site/` is a static docs site (foundations, components with previews, token reference, changelog) that re-themes live by brand, appearance, device and treatment. It deploys to Vercel with no build step (`vercel.json` serves `site/`), and every push to `main` redeploys it automatically. Preview locally with `python3 -m http.server -d site`.
 
+**App Builder:** https://qp-ott-repo.vercel.app/builder/ — a client-facing tool in `site/builder/` for composing an app page by page. Clients pick a page, add heroes, rails, banners, grids and plans, and choose each component's style. They can preview on mobile, tablet, web and TV with any brand, appearance and treatment, then share the result as a link or export it as JSON.
+
 ## How theming works
 
 One component renders for any client by combining four independent switches. Each switch is a variable collection in Figma and a `data-` attribute in CSS:
