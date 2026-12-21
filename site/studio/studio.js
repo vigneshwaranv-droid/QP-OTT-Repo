@@ -444,7 +444,9 @@
     $$("[data-lpanel]").forEach((x) => (x.hidden = x.dataset.lpanel !== UI.ltab));
   }
   function renderTop() {
-    $("#clientChip").innerHTML = `<span class="cc-dot" style="background:linear-gradient(135deg,${esc(D.brand.colors.primary)},${esc(D.brand.colors.secondary)})"></span><b>${esc(D.name)}</b>`;
+    const lg = D.brand.logoDark || D.brand.logoLight; // the studio is dark, so prefer the logo made for dark backgrounds
+    $("#clientChip").title = D.name;
+    $("#clientChip").innerHTML = lg ? `<img class="cc-logo" src="${esc(lg)}" alt="${esc(D.name)}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))">` : `<img class="cc-qp" src="/logo.png" alt=""><b>${esc(D.name)}</b>`;
     $("#deviceSeg").innerHTML = Object.keys(DEV).map((k) => `<button class="${UI.device === k ? "on" : ""}" data-device="${k}">${devIcon(k)}<span>${DEV[k].label}</span></button>`).join("");
     $("#oriBtn").hidden = UI.device !== "tablet"; $("#oriBtn").textContent = UI.orientation === "portrait" ? "Portrait" : "Landscape";
     const modes = modesAllowed(); $$("#appearSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.v === UI.mode); b.hidden = !modes.includes(b.dataset.v); });

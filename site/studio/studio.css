@@ -397,3 +397,8 @@ body.resizing .screen { pointer-events: none; }
 .v-build .ltabs button:hover { color: var(--b-text); background: transparent; }
 .v-build .ltabs button.on { background: var(--b-panel-2); color: var(--b-text); box-shadow: 0 0 0 1px var(--b-line-2); }
 .v-build .ltabs, .rtabs { min-height: 47px; box-sizing: border-box; }
+
+/* client logo, top left of the builder */
+.client-chip { max-width: 200px; }
+.cc-logo { display: block; height: 28px; width: auto; max-width: 160px; object-fit: contain; object-position: left center; }
+.cc-qp { display: block; height: 22px; width: auto; flex: none; }

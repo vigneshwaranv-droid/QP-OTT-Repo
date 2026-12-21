@@ -2,6 +2,10 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.7.3 — 21 Dec 2026
+
+- **Client Studio:** the client's logo now sits at the top left of the builder, in place of the colour square. The builder uses the logo for dark backgrounds, or the light one if that's the only one uploaded. Until a logo is added, it shows the Quickplay flame with the client's name.
+
 ## 1.7.2 — 21 Dec 2026
 
 - **Client Studio:** the left pane's Pages · Components · Layers · Images tabs now look like the right pane's Design · Notes tabs. They show text only, with no icons or counts; the counts appear on hover.
