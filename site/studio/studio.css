@@ -329,8 +329,9 @@ body.v-present .screen .blk.has-notes::before, .v-present .blk.has-notes::before
   -webkit-mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%), linear-gradient(90deg, rgba(0,0,0,.25) 0%, #000 45%);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%), linear-gradient(90deg, rgba(0,0,0,.25) 0%, #000 45%); mask-composite: intersect; }
 .is-blend.hero-billboard.is-centre > .h-art { -webkit-mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%); }
-.is-blend .h-scrim-b { background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--qp-color-background-canvas) 40%, transparent) 100%); }
-.is-blend .h-scrim-l { background: linear-gradient(90deg, color-mix(in srgb, var(--qp-color-background-canvas) 55%, transparent) 0%, transparent 55%); }
+/* lighter scrims only where the artwork fills the hero; cards keep their own full scrim so text stays readable */
+.is-blend.hero-full > .h-scrim-b, .is-blend.hero-billboard > .h-scrim-b, .is-blend.hero-spotlight > .h-scrim-b { background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--qp-color-background-canvas) 40%, transparent) 100%); }
+.is-blend.hero-full > .h-scrim-l, .is-blend.hero-billboard > .h-scrim-l, .is-blend.hero-spotlight > .h-scrim-l { background: linear-gradient(90deg, color-mix(in srgb, var(--qp-color-background-canvas) 55%, transparent) 0%, transparent 55%); }
 .is-blend.hero-split { background: transparent; }
 .is-blend.hero-split .hs-fade { display: none; }
 .is-blend.hero-split.is-landscape .hs-art { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(0deg, transparent 0%, #000 30%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(0deg, transparent 0%, #000 30%); mask-composite: intersect; }

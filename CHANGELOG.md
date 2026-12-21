@@ -2,6 +2,12 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.6.1 — 21 Dec 2026
+
+- Fixed the blended hero on phones:
+  - The generic purple and blue glow no longer appears, so the only colour behind the hero now comes from its own artwork.
+  - Card layouts (card stack, poster and peeking cards) keep their full scrim again, so titles, details and the Watch now button stay crisp on light posters.
+
 ## 1.6.0 — 21 Dec 2026
 
 - **Hero carousel blends into the background** in every hero style on every device. It's on by default; switch it off with *Blend into the background* on the hero.

@@ -197,8 +197,8 @@
   const HERO_LAYOUTS = { mobile: ALL_HERO, tablet: ALL_HERO, web: ALL_HERO, tv: ALL_HERO };
   // blend: the slide's own artwork, blurred, glows behind the hero and down into the page so the hero melts into the background
   function heroSlide(b, ctx, k) {
-    const html = heroSlideInner(b, ctx, k);
-    if (b.blend === false) return html;
+    if (b.blend === false) return heroSlideInner(b, ctx, k);
+    const html = heroSlideInner({ ...b, glow: false }, ctx, k); // the artwork's own glow replaces the generic colour glow
     return `<div class="h-amb" aria-hidden="true">${art(b.seed + k, "16:9")}</div>` + html.replace('class="b-hero ', 'class="b-hero is-blend ');
   }
   function heroSlideInner(b, ctx, k) {
