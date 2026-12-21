@@ -9,12 +9,13 @@
   // content props are edited per placed component; `fixed` props define what the component is
   const C = {
     hero: { label: "Hero carousel", hint: "Featured titles, one or many", icon: "play", group: "Browse", base: "hero", figma: "Hero/Mobile · Hero/Tablet · Hero/Web · Hero/TV",
-      defaults: { content: "Default", carousel: true, slides: 5, autoplay: true, title: "", cta: "", titleMode: "Text" },
+      defaults: { content: "Default", carousel: true, slides: 5, autoplay: true, blend: true, title: "", cta: "", titleMode: "Text" },
       content: [
         { key: "content", label: "Content", type: "select", options: ["Default", "Upcoming", "Live", "Premium", "Ad"] },
         { key: "carousel", label: "More than one title (carousel)", type: "toggle" },
         { key: "slides", label: "Number of titles", type: "seg", options: [3, 5, 7], when: (b) => b.carousel },
         { key: "autoplay", label: "Play the carousel in preview", type: "toggle", when: (b) => b.carousel },
+        { key: "blend", label: "Blend into the background", type: "toggle", help: "The artwork fades into the page, with its colours glowing behind the rails below." },
         { key: "titleMode", label: "Show the title as", type: "seg", options: ["Text", "Title art", "None"], labels: ["Text", "Title art", "Hidden"], help: "Choose Hidden when the artwork already shows the title." },
         { key: "titleArt", label: "Title art", type: "images", alpha: true, when: (b) => b.titleMode === "Title art", help: "Transparent PNG or SVG title logos, one per slide in order. Text is shown until you add one." },
         { key: "title", label: "Title", type: "text", placeholder: "Uses the first slide's title" },

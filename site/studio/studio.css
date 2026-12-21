@@ -315,3 +315,24 @@ body.v-present .screen .blk.has-notes::before, .v-present .blk.has-notes::before
 .note-index { display: grid; gap: 4px; margin-bottom: 10px; }
 .note-index button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--b-line); border-left: 3px solid #f5b942; background: var(--b-bg); color: inherit; cursor: pointer; }
 .note-index b { font-size: 12px; } .note-index span { font-size: 11.5px; color: var(--b-muted); }
+
+/* ---------- hero blended into the background */
+.blk:has(.h-amb) { isolation: auto; }
+.hero-slide:first-child { position: relative; }
+.h-amb { position: absolute; left: -12%; right: -12%; top: -8%; height: 165%; z-index: -1; pointer-events: none; opacity: .7; filter: blur(64px) saturate(1.5); }
+.h-amb .art { position: absolute; inset: 0; background-size: cover; background-position: center; background-color: transparent; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%); mask-image: linear-gradient(180deg, #000 30%, transparent 100%); }
+.screen[data-qp-theme$="-light"] .h-amb { opacity: .38; filter: blur(64px) saturate(1.3); }
+.screen.dev-tv .h-amb, .screen.dev-web .h-amb { height: 140%; filter: blur(90px) saturate(1.5); }
+/* artwork itself fades out instead of being covered by a solid colour */
+.is-blend.hero-full > .h-art { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 48%, rgba(0,0,0,.6) 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 48%, rgba(0,0,0,.6) 74%, transparent 100%); }
+.is-blend.hero-billboard > .h-art, .is-blend.hero-spotlight > .h-art, .is-blend.hero-full.is-landscape > .h-art {
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%), linear-gradient(90deg, rgba(0,0,0,.25) 0%, #000 45%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%), linear-gradient(90deg, rgba(0,0,0,.25) 0%, #000 45%); mask-composite: intersect; }
+.is-blend.hero-billboard.is-centre > .h-art { -webkit-mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 40%, rgba(0,0,0,.55) 75%, transparent 100%); }
+.is-blend .h-scrim-b { background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--qp-color-background-canvas) 40%, transparent) 100%); }
+.is-blend .h-scrim-l { background: linear-gradient(90deg, color-mix(in srgb, var(--qp-color-background-canvas) 55%, transparent) 0%, transparent 55%); }
+.is-blend.hero-split { background: transparent; }
+.is-blend.hero-split .hs-fade { display: none; }
+.is-blend.hero-split.is-landscape .hs-art { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(0deg, transparent 0%, #000 30%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(0deg, transparent 0%, #000 30%); mask-composite: intersect; }
+.is-blend.hero-split.is-portrait .hs-art { -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%); mask-image: linear-gradient(180deg, #000 45%, transparent 100%); }
+.is-blend .h-info .h-title { text-shadow: 0 2px 30px rgba(0,0,0,.35); }

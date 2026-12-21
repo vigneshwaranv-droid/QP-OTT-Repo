@@ -2,6 +2,13 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.6.0 — 21 Dec 2026
+
+- **Hero carousel blends into the background** in every hero style on every device. It's on by default; switch it off with *Blend into the background* on the hero.
+  - The artwork fades into the page instead of ending on a solid colour band. On web and TV it also fades from the left behind the text.
+  - A blurred, colour-boosted copy of each slide's artwork glows behind the hero and down behind the rails below. It cross-fades with the slide.
+  - Text stays readable with a light tint of the page colour. The glow is toned down in light mode.
+
 ## 1.5.0 — 21 Dec 2026
 
 - **Client Studio: content can differ by device.** Every component, including the top bar and navigation, keeps shared content plus per-device changes.

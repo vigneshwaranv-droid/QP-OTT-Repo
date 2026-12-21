@@ -195,7 +195,13 @@
   // every hero layout works on every device; each device's styles pick the ones that suit it
   const ALL_HERO = ["Full Bleed", "Card Stack", "Poster", "Card Carousel", "Billboard", "Spotlight", "Split"];
   const HERO_LAYOUTS = { mobile: ALL_HERO, tablet: ALL_HERO, web: ALL_HERO, tv: ALL_HERO };
+  // blend: the slide's own artwork, blurred, glows behind the hero and down into the page so the hero melts into the background
   function heroSlide(b, ctx, k) {
+    const html = heroSlideInner(b, ctx, k);
+    if (b.blend === false) return html;
+    return `<div class="h-amb" aria-hidden="true">${art(b.seed + k, "16:9")}</div>` + html.replace('class="b-hero ', 'class="b-hero is-blend ');
+  }
+  function heroSlideInner(b, ctx, k) {
     const d = ctx.device, layouts = HERO_LAYOUTS[d];
     const layout = layouts.includes(b.layout) ? b.layout : (b.layoutByDevice && b.layoutByDevice[d]) || layouts[0];
     const n = b.slides, car = b.carousel, s = b.seed + k, s0 = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
