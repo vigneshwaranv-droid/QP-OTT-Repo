@@ -15,7 +15,7 @@
         { key: "carousel", label: "More than one title (carousel)", type: "toggle" },
         { key: "slides", label: "Number of titles", type: "seg", options: [3, 5, 7], when: (b) => b.carousel },
         { key: "autoplay", label: "Play the carousel in preview", type: "toggle", when: (b) => b.carousel },
-        { key: "titleMode", label: "Show the title as", type: "seg", options: ["Text", "Title art"] },
+        { key: "titleMode", label: "Show the title as", type: "seg", options: ["Text", "Title art", "None"], labels: ["Text", "Title art", "Hidden"], help: "Choose Hidden when the artwork already shows the title." },
         { key: "titleArt", label: "Title art", type: "images", alpha: true, when: (b) => b.titleMode === "Title art", help: "Transparent PNG or SVG title logos, one per slide in order. Text is shown until you add one." },
         { key: "title", label: "Title", type: "text", placeholder: "Uses the first slide's title" },
         { key: "cta", label: "Button label", type: "text", placeholder: "Watch now" },

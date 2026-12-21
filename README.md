@@ -13,6 +13,8 @@ Figma is the source of truth. Everything in this repo is exported from it and re
 
 **Client Studio:** https://qp-ott-repo.vercel.app/studio/ is for Quickplay managers, PMs and sales, and needs the team password. For each new client, set up their brand: logo, colours, fonts and shape. Then build their app from templates and components, choosing each component's style separately for mobile, tablet, web and TV. Everything autosaves to a shared cloud database (Upstash Redis via `api/studio.js`). Each client can have a view-only link. To set up, add Upstash Redis to the Vercel project and set `TEAM_PASSWORD` in Environment Variables.
 
+**Demo artwork:** `site/studio/defaults/catalog.json` lists the Quickplay demo catalogue (title, description, rating, genres, plus `port` 2:3 and `land` 16:9 WebP files in the same folder). To add a title, put `<slug>-2x3.webp` (600×900) and `<slug>-16x9.webp` (1600×900) there and add an entry to the list.
+
 **App Builder:** https://qp-ott-repo.vercel.app/builder/ — a client-facing tool in `site/builder/` for composing an app page by page. Clients pick a page, add heroes, rails, banners, grids and plans, and choose each component's style. They can preview on mobile, tablet, web and TV with any brand, appearance and treatment, then share the result as a link or export it as JSON.
 
 ## How theming works

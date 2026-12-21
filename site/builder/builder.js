@@ -681,6 +681,11 @@
     if (!loaded) { try { loaded = JSON.parse(store.get("state") || "null"); } catch { loaded = null; } }
     S = loaded && loaded.v === 1 && loaded.pages ? { ...fresh(), ...loaded, selected: null, preview: false } : fresh();
     try { for (const rec of await idb.all()) registerImg(rec); } catch { /* no stored images */ }
+    try { // Quickplay demo catalogue: real artwork instead of abstract samples until you add your own
+      const c = await (await fetch("/studio/defaults/catalog.json")).json();
+      for (const t of c.titles) R.IMG.byId["demo:" + t.id] = { url: t.port, port: t.port, land: t.land, title: t.title, sub: [t.genres && t.genres[0], t.rating].filter(Boolean).join(" · "), description: t.description, genres: t.genres, rating: t.rating, w: 2, h: 3 };
+      R.IMG.defaults = c.titles.map((t) => "demo:" + t.id);
+    } catch { /* offline: abstract samples */ }
     if (S.linked) { for (const [id, r] of Object.entries(S.linked)) if (!R.IMG.byId[id]) { const rec = { id, title: r.t || "", sub: r.s || "", port: r.p || "", land: r.l || "" }; registerImg(rec); idb.put(rec); } delete S.linked; }
     lastSnap = snapshot();
     bind(); renderAll();

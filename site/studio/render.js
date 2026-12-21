@@ -85,7 +85,7 @@
     return (artCache[key] = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`);
   }
   // ---- uploaded images: a component's own images first (image n -> card n), then the shared library
-  const IMG = { byId: {}, library: [], bad: new Set() };
+  const IMG = { byId: {}, library: [], bad: new Set(), defaults: [], useDefaults: true };
   let CUR = null; // block being rendered
   const orient = (im) => (im.port && im.land ? "both" : im.w > im.h * 1.1 ? "land" : im.h > im.w * 1.1 ? "port" : "square");
   const isLand = (ratio) => ratio === "16:9" || ratio === "21:9" || ratio === "4:3";
@@ -95,7 +95,8 @@
     const own = (b.images || []).filter((id) => IMG.byId[id]);
     if (own.length) return IMG.byId[own[((off % own.length) + own.length) % own.length]];
     if (b.useLibrary === false) return null;
-    const lib = IMG.library.filter((id) => IMG.byId[id]);
+    let lib = IMG.library.filter((id) => IMG.byId[id]);
+    if (!lib.length && IMG.useDefaults !== false) lib = (IMG.defaults || []).filter((id) => IMG.byId[id]); // Quickplay demo catalogue
     if (!lib.length) return null;
     const want = !ratio ? null : ratio === "16:9" || ratio === "21:9" || ratio === "4:3" ? "land" : ratio === "1:1" ? null : "port";
     let sub = want ? lib.filter((id) => { const o = orient(IMG.byId[id]); return o === want || o === "both"; }) : lib;
@@ -175,15 +176,17 @@
 
   function heroInfo(b, align, ctx, compact, k = 0) {
     const i = b.seed + k, [t] = titleOf(i, ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
+    const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
+    const imMeta = im && (im.genres || im.rating) ? [im.rating, (im.genres || []).slice(0, 3).join(", ")].filter(Boolean).join(" · ") : "";
     const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
-    const meta = { Default: "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
+    const meta = { Default: imMeta || "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
     const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
     const sec = b.content === "Ad" ? "" : b.content === "Upcoming" ? btn("Trailer", "glass", "play") : iconBtn("plus", "glass");
     const size = ctx.device === "tv" || ctx.device === "web" ? "lg" : "md";
     const title = b.content === "Ad" ? "Brandname Max" : ((k === 0 && b.title) || t);
     const artIds = b.titleMode === "Title art" ? (b.titleArt || []).filter((id) => IMG.byId[id]) : [];
-    const titleHtml = artIds.length ? `<div class="h-title h-title-art"><img src="${esc(IMG.byId[artIds[k % artIds.length]].url)}" alt="${esc(title)}"></div>` : `<div class="h-title">${esc(title)}</div>`;
-    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div>${titleHtml}<div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
+    const titleHtml = b.titleMode === "None" ? "" : artIds.length ? `<div class="h-title h-title-art"><img src="${esc(IMG.byId[artIds[k % artIds.length]].url)}" alt="${esc(title)}"></div>` : `<div class="h-title">${esc(title)}</div>`;
+    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div>${titleHtml}<div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">${esc((im && im.description) || "When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.")}</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
   }
   const progress = (n, cls = "", at = 0) => `<div class="h-progress ${cls}">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : k < at ? "done" : ""}">${k === at ? "<b></b>" : ""}</i>`).join("")}</div>`;
   const dots = (n, at = 0) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : ""}"></i>`).join("")}</div>`;

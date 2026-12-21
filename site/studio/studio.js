@@ -130,7 +130,16 @@
     if (def.base === "rail") { m.tags = !!m.tagText && m.tagText !== "None"; m.tagText = m.tagText === "None" ? "New Release" : m.tagText; }
     return R.RENDER[def.base](m, ctx);
   }
-  function syncImages() { R.IMG.byId = {}; for (const [k, im] of Object.entries(D.images || {})) { R.IMG.byId[k] = { ...im, url: im.url || im.port || im.land }; if (!im.url) { probe(im.port); probe(im.land); } } R.IMG.library = D.library || []; }
+  // Quickplay demo catalogue: real artwork shown until the client adds their own
+  const DEMO = {};
+  async function loadDemo() {
+    try {
+      const c = await (await fetch("/studio/defaults/catalog.json")).json();
+      for (const t of c.titles) DEMO["demo:" + t.id] = { url: t.port, port: t.port, land: t.land, title: t.title, sub: [t.genres && t.genres[0], t.rating].filter(Boolean).join(" · "), description: t.description, genres: t.genres, rating: t.rating, w: 2, h: 3 };
+      R.IMG.defaults = Object.keys(DEMO);
+    } catch { R.IMG.defaults = []; }
+  }
+  function syncImages() { R.IMG.byId = { ...DEMO }; R.IMG.useDefaults = !D || D.brand.defaultArt !== "sample"; for (const [k, im] of Object.entries(D.images || {})) { R.IMG.byId[k] = { ...im, url: im.url || im.port || im.land }; if (!im.url) { probe(im.port); probe(im.land); } } R.IMG.library = D.library || []; }
   const probed = new Set(); let badT = 0;
   function probe(u) { if (!u || probed.has(u)) return; probed.add(u); const im = new Image(); im.referrerPolicy = "no-referrer"; im.onerror = () => { R.IMG.bad.add(u); clearTimeout(badT); badT = setTimeout(rerenderScreens, 400); }; im.src = u; }
   function paint(el, { pg, device, orientation, mode, selectable }) {
@@ -491,7 +500,7 @@
       const K2 = p.key, ids = (b[K2] || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length, a = (x) => `data-img-key="${K2}" ${x}`;
       input = (ids.length ? `<div class="im-grid${p.alpha ? " alpha" : ""}">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span ${a(`data-img-act="title" data-i="${i}"`)} class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><small>${i + 1}</small><button ${a(`data-img-act="del" data-i="${i}"`)} title="Remove">×</button>${i ? `<button class="mv l" ${a(`data-img-act="left" data-i="${i}"`)}>‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" ${a(`data-img-act="right" data-i="${i}"`)}>›</button>` : ""}</div>`; }).join("")}</div>` : "")
         + `<div class="row"><label class="btn ghost sm">${p.alpha ? "Upload title art" : "Upload images"}<input type="file" accept="${p.alpha ? "image/png,image/svg+xml,image/webp" : "image/*"}" multiple data-upload="block" data-img-key="${K2}" ${p.alpha ? "data-alpha=\"1\"" : ""} hidden></label>${ids.length ? `<button class="btn ghost sm" ${a('data-img-act="clear"')}>Remove all</button>` : p.alpha ? "" : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
-        + (p.help ? "" : `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`);
+        + (p.help ? "" : `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : R.IMG.useDefaults && R.IMG.defaults.length ? "Showing the Quickplay demo catalogue. Upload the client's artwork here, or drop files onto the component." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`);
     }
     return `<div class="fld${p.type === "toggle" ? " inline" : ""}"><span class="fl-l">${esc(p.label)}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
   }
@@ -522,6 +531,7 @@
   function renderImgLib() {
     const ids = (D.library || []).filter((id) => R.IMG.byId[id]), b = sel(), canAdd = b && K.COMPONENTS[b.kind].content.some((c) => c.type === "images");
     $("#imgLib").innerHTML = (ids.length ? `<div class="im-grid">${ids.map((id) => { const im = R.IMG.byId[id]; return `<div class="im-th sm" title="${esc(im.title || "Untitled")}"><span data-lib-add="${id}" class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><button data-lib-del="${id}" title="Remove from library">×</button></div>`; }).join("")}</div>` : `<p class="muted small">No artwork yet. Sample artwork is shown until you add the client's.</p>`)
+      + `<div class="fld"><span class="fl-l">Without client artwork, show</span><div class="seg">${[["demo", `Demo catalogue (${R.IMG.defaults.length})`], ["sample", "Abstract samples"]].map(([k, l]) => `<button class="${(D.brand.defaultArt || "demo") === k ? "on" : ""}" data-default-art="${k}">${l}</button>`).join("")}</div><small class="fl-h">Used wherever a component has no images of its own and the client library is empty.</small></div>`
       + `<div class="row wrap"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="library" hidden></label><button class="btn ghost sm" id="sheetOpen">Import from sheet</button>${ids.length ? '<button class="btn ghost sm" id="libClear">Clear</button>' : ""}</div>`
       + (ids.length ? `<p class="muted small">${ids.length} images replace sample artwork across the app.${canAdd ? " Click one to add it to the selected component." : ""}</p>` : "");
   }
@@ -752,6 +762,7 @@
       if (a === "del") ids.splice(i, 1); if (a === "left" && i > 0) [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; if (a === "right" && i < ids.length - 1) [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; if (a === "clear") ids.length = 0;
       b[key] = ids; commit(); refresh(); return;
     }
+    if (t.dataset.defaultArt) { D.brand.defaultArt = t.dataset.defaultArt; syncImages(); commit(); refresh(); return; }
     if (t.dataset.libAdd) { const b = sel(); if (!b || !K.COMPONENTS[b.kind].content.some((c) => c.type === "images")) return toast("Select a component with images first."); b.images = [...(b.images || []), t.dataset.libAdd]; commit(); refresh(); return; }
     if (t.dataset.libDel) { D.library = D.library.filter((x) => x !== t.dataset.libDel); syncImages(); commit(); refresh(); return; }
     if (t.id === "libClear") { D.library = []; syncImages(); commit(); refresh(); return; }
@@ -839,11 +850,12 @@
   (async function boot() {
     const v = /^\/studio\/v\/([\w-]+)/.exec(location.pathname);
     if (v) {
-      VIEW_ONLY = true;
+      VIEW_ONLY = true; await loadDemo();
       try { const r = await api("view", { query: { t: v[1] } }); D = r.doc; normalise(); syncImages(); loadFonts(D.brand); document.title = `${D.name} · App preview`; UI.pMode = D.brand.defaultMode || "dark"; UI.pDevice = innerWidth < 700 ? "mobile" : "mobile"; showPresent(); }
       catch (e) { document.body.innerHTML = `<div class="dead-link"><img src="/logo.png" alt=""><h1>This link isn't active</h1><p>Ask your Quickplay contact for a new one.</p></div>`; }
       return;
     }
+    await loadDemo();
     try { $("#loginName").value = localStorage.getItem("qp-studio-name") || ""; } catch { /* */ }
     try {
       const r = await api("me"); ME = r.me;

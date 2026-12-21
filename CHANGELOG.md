@@ -2,6 +2,15 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.3.0 — 21 Dec 2026
+
+- **Real default artwork.** The Quickplay demo catalogue (19 titles) replaces the abstract gradient samples in the Client Studio and the App Builder.
+  - Each title has a 2:3 poster and a 16:9 image, resized and compressed to WebP (4 MB in total) and served from `site/studio/defaults/`.
+  - Posters go on poster cards, and wide images on wide cards and the hero.
+  - Titles, descriptions, ratings and genres come from `catalog.json`.
+- The catalogue is used until a client has artwork of its own. In the Studio, **Images → Without client artwork, show** switches each client between the demo catalogue and abstract samples.
+- Hero **Show the title as** now has **Hidden**, for artwork that already shows the title.
+
 ## 1.2.0 — 21 Dec 2026
 
 - **Client Studio: Quickplay logo by default.** Until a client logo is uploaded, the app, the client cards, Present mode and brand setup show the Quickplay logo.

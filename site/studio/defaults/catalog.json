@@ -1,0 +1,246 @@
+{
+ "name": "Quickplay demo catalogue",
+ "titles": [
+  {
+   "id": "loki-the-time-traveler",
+   "title": "Loki: The Time Traveler",
+   "description": "A thrilling sci-fi adventure through space and time.",
+   "rating": "PG",
+   "genres": [
+    "SciFi",
+    "Adventure",
+    "Action"
+   ],
+   "port": "/studio/defaults/loki-the-time-traveler-2x3.webp",
+   "land": "/studio/defaults/loki-the-time-traveler-16x9.webp"
+  },
+  {
+   "id": "28-year-later",
+   "title": "28 Year Later",
+   "description": "A thrilling sci-fi adventure through space and time.",
+   "rating": "PG",
+   "genres": [
+    "SciFi",
+    "Adventure",
+    "Action"
+   ],
+   "port": "/studio/defaults/28-year-later-2x3.webp",
+   "land": "/studio/defaults/28-year-later-16x9.webp"
+  },
+  {
+   "id": "mystic-quest",
+   "title": "Mystic Quest",
+   "description": "An epic fantasy journey.",
+   "rating": "PG-13",
+   "genres": [
+    "Fantasy",
+    "Adventure"
+   ],
+   "port": "/studio/defaults/mystic-quest-2x3.webp",
+   "land": "/studio/defaults/mystic-quest-16x9.webp"
+  },
+  {
+   "id": "the-accountant-2",
+   "title": "The Accountant 2",
+   "description": "Action loving detective story of a boy.",
+   "rating": "PG-13",
+   "genres": [
+    "Fantasy",
+    "Adventure"
+   ],
+   "port": "/studio/defaults/the-accountant-2-2x3.webp",
+   "land": "/studio/defaults/the-accountant-2-16x9.webp"
+  },
+  {
+   "id": "dune-part-two",
+   "title": "Dune: Part Two",
+   "description": "Paul Atreides unites with Chani and the Fremen while seeking revenge against his family’s killers.",
+   "rating": "PG-13",
+   "genres": [
+    "Sci-Fi",
+    "Adventure",
+    "Drama"
+   ],
+   "port": "/studio/defaults/dune-part-two-2x3.webp",
+   "land": "/studio/defaults/dune-part-two-16x9.webp"
+  },
+  {
+   "id": "spider-man-no-way-home",
+   "title": "Spider-Man: No Way Home",
+   "description": "Peter Parker faces the Multiverse when Doctor Strange's spell goes wrong.",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Sci-Fi",
+    "Adventure"
+   ],
+   "port": "/studio/defaults/spider-man-no-way-home-2x3.webp",
+   "land": "/studio/defaults/spider-man-no-way-home-16x9.webp"
+  },
+  {
+   "id": "the-batman",
+   "title": "The Batman",
+   "description": "Batman uncovers corruption in Gotham and fits clues along the way to finding the Riddler.",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Crime",
+    "Drama"
+   ],
+   "port": "/studio/defaults/the-batman-2x3.webp",
+   "land": "/studio/defaults/the-batman-16x9.webp"
+  },
+  {
+   "id": "oppenheimer",
+   "title": "Oppenheimer",
+   "description": "The story of J. Robert Oppenheimer and the invention of the atomic bomb.",
+   "rating": "R",
+   "genres": [
+    "Biography",
+    "Drama",
+    "History"
+   ],
+   "port": "/studio/defaults/oppenheimer-2x3.webp",
+   "land": "/studio/defaults/oppenheimer-16x9.webp"
+  },
+  {
+   "id": "everything-everywhere-all-at-once",
+   "title": "Everything Everywhere All at Once",
+   "description": "An unlikely hero must channel her newfound powers to fight bizarre dangers from the multiverse.",
+   "rating": "R",
+   "genres": [
+    "Action",
+    "Sci-Fi",
+    "Comedy"
+   ],
+   "port": "/studio/defaults/everything-everywhere-all-at-once-2x3.webp",
+   "land": "/studio/defaults/everything-everywhere-all-at-once-16x9.webp"
+  },
+  {
+   "id": "top-gun-maverick",
+   "title": "Top Gun: Maverick",
+   "description": "After more than 30 years, Maverick is where he belongs, pushing the envelope as a top naval aviator.",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Drama",
+    "Romance"
+   ],
+   "port": "/studio/defaults/top-gun-maverick-2x3.webp",
+   "land": "/studio/defaults/top-gun-maverick-16x9.webp"
+  },
+  {
+   "id": "black-panther-wakanda-forever",
+   "title": "Black Panther: Wakanda Forever",
+   "description": "Queen Ramonda, Shuri, and Nakia fight to protect their nation from intervening world powers.",
+   "rating": "PG-13",
+   "genres": [
+    "Action",
+    "Drama",
+    "Fantasy"
+   ],
+   "port": "/studio/defaults/black-panther-wakanda-forever-2x3.webp",
+   "land": "/studio/defaults/black-panther-wakanda-forever-16x9.webp"
+  },
+  {
+   "id": "gladiator-2",
+   "title": "Gladiator 2",
+   "description": "Lucius, the son of Lucilla and nephew of Emperor Commodus, comes of age as he seeks the truth of his heritage and follows in the footsteps of the fallen gladiator, Maximus.",
+   "rating": "R",
+   "genres": [
+    "Action",
+    "Adventure",
+    "Drama"
+   ],
+   "port": "/studio/defaults/gladiator-2-2x3.webp",
+   "land": "/studio/defaults/gladiator-2-16x9.webp"
+  },
+  {
+   "id": "joker-folie-deux",
+   "title": "Joker: Folie à Deux",
+   "description": "Arthur Fleck finds a companion in Harleen Quinzel, a fellow patient at Arkham Asylum, as they embark on a twisted and musical journey.",
+   "rating": "R",
+   "genres": [
+    "Crime",
+    "Drama",
+    "Musical"
+   ],
+   "port": "/studio/defaults/joker-folie-deux-2x3.webp",
+   "land": "/studio/defaults/joker-folie-deux-16x9.webp"
+  },
+  {
+   "id": "inside-out-2",
+   "title": "Inside Out 2",
+   "description": "Joy, Sadness, Anger, Fear and Disgust have been running a successful operation, but things change when a new emotion, Anxiety, shows up.",
+   "rating": "PG",
+   "genres": [
+    "Animation",
+    "Family",
+    "Adventure"
+   ],
+   "port": "/studio/defaults/inside-out-2-2x3.webp",
+   "land": "/studio/defaults/inside-out-2-16x9.webp"
+  },
+  {
+   "id": "deadpool-wolverine",
+   "title": "Deadpool & Wolverine",
+   "description": "Wolverine is recovering from his injuries when he crosses paths with the loudmouth, Deadpool. They team up to defeat a common enemy.",
+   "rating": "R",
+   "genres": [
+    "Action",
+    "Comedy",
+    "Sci-Fi"
+   ],
+   "port": "/studio/defaults/deadpool-wolverine-2x3.webp",
+   "land": "/studio/defaults/deadpool-wolverine-16x9.webp"
+  },
+  {
+   "id": "wicked",
+   "title": "Wicked",
+   "description": "The story of how a green-skinned woman framed by the Wizard of Oz becomes the Wicked Witch of the West.",
+   "rating": "PG",
+   "genres": [
+    "Fantasy",
+    "Musical",
+    "Romance"
+   ],
+   "port": "/studio/defaults/wicked-2x3.webp",
+   "land": "/studio/defaults/wicked-16x9.webp"
+  },
+  {
+   "id": "moana-2",
+   "title": "Moana 2",
+   "description": "Moana receives an unexpected call from her wayfinding ancestors and must journey to the far seas of Oceania for an adventure unlike anything she's ever faced.",
+   "rating": "PG",
+   "genres": [
+    "Animation",
+    "Adventure",
+    "Family"
+   ],
+   "port": "/studio/defaults/moana-2-2x3.webp",
+   "land": "/studio/defaults/moana-2-16x9.webp"
+  },
+  {
+   "id": "the-lord-of-the-rings-the-war-of-the-rohirrim",
+   "title": "The Lord of the Rings: The War of the Rohirrim",
+   "description": "The untold story behind Helm's Deep, delving into the life and blood-soaked times of one of Middle-earth's most legendary figures; the mighty King of Rohan - Helm Hammerhand.",
+   "rating": "PG-13",
+   "genres": [
+    "Animation",
+    "Action",
+    "Adventure"
+   ],
+   "port": "/studio/defaults/the-lord-of-the-rings-the-war-of-the-rohirrim-2x3.webp",
+   "land": "/studio/defaults/the-lord-of-the-rings-the-war-of-the-rohirrim-16x9.webp"
+  },
+  {
+   "id": "pushpa-2-the-rule",
+   "title": "Pushpa 2: The Rule",
+   "description": "Pushpa's rise in the world of red sandalwood smuggling is challenged by new adversaries and old foes, forcing him to assert his dominance.",
+   "rating": "",
+   "genres": [],
+   "port": "/studio/defaults/pushpa-2-the-rule-2x3.webp",
+   "land": "/studio/defaults/pushpa-2-the-rule-16x9.webp"
+  }
+ ]
+}
