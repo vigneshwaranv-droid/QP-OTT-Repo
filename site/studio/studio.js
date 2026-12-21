@@ -497,10 +497,14 @@
         return `<div class="sb-row${d === UI.device ? " on" : ""}"><button class="sb-dev" data-device="${d}" title="Preview on ${DEV[d].label}">${devIcon(d)}<span>${DEV[d].label}</span></button><select data-style-dev="${d}" ${list.length < 2 ? "" : ""} aria-label="${DEV[d].label} style">${list.map((x) => `<option value="${x.id}" ${x.id === cur.id ? "selected" : ""}>${esc(x.name)}${x.note ? " · " + esc(x.note) : ""}</option>`).join("")}</select></div>`; }).join("")}
       ${total <= 4 ? `<p class="muted small">One style per device so far. Styles added to the Figma style repo appear in these menus.</p>` : ""}</div>`;
   }
+  // segmented buttons only when every label fits comfortably; otherwise a dropdown
+  const segFits = (labels) => labels.length <= 4 && labels.join("").length <= 22 && Math.max(...labels.map((l) => l.length)) <= 10;
+  const info = (txt) => (txt ? `<span class="info" tabindex="0" title="${esc(txt)}">i</span>` : "");
   function field(p, b) {
     const val = getVal(b, p.key), opts = p.options, lab = (o, i) => (p.labels ? p.labels[i] : o), ovr = overriddenOn(b, p.key);
     let input = "";
     if (p.type === "toggle") input = `<label class="sw"><input type="checkbox" data-k="${p.key}" ${val ? "checked" : ""}><i></i></label>`;
+    else if (p.type === "seg" && !segFits(opts.map((o, i) => String(lab(o, i))))) input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
     else if (p.type === "seg") input = `<div class="seg">${opts.map((o, i) => `<button class="${String(o) === String(val) ? "on" : ""}" data-k="${p.key}" data-v="${esc(o)}">${esc(lab(o, i))}</button>`).join("")}</div>`;
     else if (p.type === "select") input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
     else if (p.type === "textarea") input = `<textarea data-k="${p.key}" rows="${p.rows || 3}">${esc(val ?? "")}</textarea>`;
@@ -516,25 +520,43 @@
       const K2 = p.key, ids = (getVal(b, K2) || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length, a = (x) => `data-img-key="${K2}" ${x}`;
       input = (ids.length ? `<div class="im-grid${p.alpha ? " alpha" : ""}">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span ${a(`data-img-act="title" data-i="${i}"`)} class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><small>${i + 1}</small><button ${a(`data-img-act="del" data-i="${i}"`)} title="Remove">×</button>${i ? `<button class="mv l" ${a(`data-img-act="left" data-i="${i}"`)}>‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" ${a(`data-img-act="right" data-i="${i}"`)}>›</button>` : ""}</div>`; }).join("")}</div>` : "")
         + `<div class="row"><label class="btn ghost sm">${p.alpha ? "Upload title art" : "Upload images"}<input type="file" accept="${p.alpha ? "image/png,image/svg+xml,image/webp" : "image/*"}" multiple data-upload="block" data-img-key="${K2}" ${p.alpha ? "data-alpha=\"1\"" : ""} hidden></label>${ids.length ? `<button class="btn ghost sm" ${a('data-img-act="clear"')}>Remove all</button>` : p.alpha ? "" : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
-        + (p.help ? "" : `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : R.IMG.useDefaults && R.IMG.defaults.length ? "Showing the Quickplay demo catalogue. Upload the client's artwork here, or drop files onto the component." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`);
+        + (true ? "" : `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : R.IMG.useDefaults && R.IMG.defaults.length ? "Showing the Quickplay demo catalogue. Upload the client's artwork here, or drop files onto the component." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`);
     }
-    const badge = ovr.includes(UI.device) ? `<button class="dv-badge on" data-reset-k="${p.key}" title="Only ${DEV[UI.device].label} uses this value. Click to use the same value as the other devices.">${DEV[UI.device].label} only ↺</button>` : ovr.length ? `<span class="dv-badge" title="These devices have their own value">Own value on ${ovr.map((d) => DEV[d].label).join(", ")}</span>` : "";
-    return `<div class="fld${p.type === "toggle" ? " inline" : ""}${ovr.includes(UI.device) ? " is-ovr" : ""}"><span class="fl-l">${esc(p.label)}${badge}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
+    const help = p.type === "images" ? [p.help, (getVal(b, p.key) || []).length ? "Image 1 goes on card or slide 1, and so on." : (D.library || []).length ? "Using the client's image library until you upload here." : R.IMG.useDefaults && R.IMG.defaults.length ? "Showing the Quickplay demo catalogue until you upload here. You can also drop files onto the component." : "Showing sample artwork until you upload here."].filter(Boolean).join(" ") : p.help;
+    const dot = ovr.includes(UI.device) ? `<button class="ovr-dot" data-reset-k="${p.key}" title="${DEV[UI.device].label} has its own value. Click to use the shared value."></button>` : ovr.length ? `<span class="ovr-dot other" title="Own value on ${ovr.map((d) => DEV[d].label).join(", ")}"></span>` : "";
+    const head = `<span class="fl-l"><span class="fl-t">${esc(p.label)}</span>${info(help)}${dot}</span>`;
+    return p.type === "toggle" ? `<div class="fld tg">${head}${input}</div>` : `<div class="fld">${head}${input}</div>`;
+  }
+  function renderRtabs() {
+    const p = page(), open = p ? [...p.blocks, D.chrome.topbar, D.chrome.nav].reduce((n, x) => n + (x.notes || []).filter((q) => !q.done).length, 0) : 0;
+    UI.rtab = UI.rtab || "design";
+    $("#rtabs").innerHTML = `<button class="${UI.rtab === "design" ? "on" : ""}" data-rtab="design">Design</button><button class="${UI.rtab === "notes" ? "on" : ""}" data-rtab="notes">Notes${open ? `<i>${open}</i>` : ""}</button>`;
+    $("#props").hidden = UI.rtab !== "design"; $("#notesPane").hidden = UI.rtab !== "notes";
+    if (UI.rtab === "notes") renderNotes();
+  }
+  function renderNotes() {
+    const el = $("#notesPane"), p = page(); if (!p) { el.innerHTML = `<p class="muted small">Add a page first.</p>`; return; }
+    const b = sel(), list = [...p.blocks, D.chrome.topbar, D.chrome.nav].filter((x) => (x.notes || []).length);
+    const label = (x) => (K.COMPONENTS[x.kind].base === "rail" && x.title ? x.title : K.COMPONENTS[x.kind].label);
+    const thread = (x) => (x.notes || []).map((n) => `<div class="note t-${n.type}${n.done ? " done" : ""}"><div class="n-h"><span class="n-av">${esc((n.by || "?").charAt(0))}</span><b>${esc(n.by || "Someone")}</b><span class="n-by">${ago(n.at)}</span></div><p>${esc(n.text)}</p><div class="n-tags"><span class="n-type">${esc((NOTE_TYPES.find(([k]) => k === n.type) || [0, "Note"])[1])}</span>${n.device && n.device !== "all" ? `<span class="n-dev">${esc(DEV[n.device].label)}</span>` : ""}<span class="n-acts"><button data-note-done="${n.id}" data-note-of="${x.id}">${n.done ? "Reopen" : "Resolve"}</button><button data-note-del="${n.id}" data-note-of="${x.id}">Delete</button></span></div></div>`).join("");
+    const composer = b ? `<div class="note-add"><textarea id="noteText" rows="3" placeholder="Comment on ${esc(label(b))}…"></textarea><div class="row"><select id="noteType">${NOTE_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select><select id="noteDev"><option value="all">All devices</option>${Object.keys(DEV).map((d) => `<option value="${d}">${DEV[d].label}</option>`).join("")}</select></div><button class="btn primary sm" id="noteAdd">Post</button></div>` : `<p class="muted small">Select a component on the screen to comment on it.</p>`;
+    el.innerHTML = (b ? `<div class="ph"><h2>${esc(label(b))}</h2></div>${thread(b) || `<p class="muted small">No notes yet.</p>`}${composer}` : composer)
+      + (list.filter((x) => x !== b).length ? `<div class="grp">Other notes on ${esc(p.name)}</div>${list.filter((x) => x !== b).map((x) => { const open = (x.notes || []).filter((n) => !n.done); const last = (x.notes || [])[(x.notes || []).length - 1]; return `<button class="nt-item" data-sel="${x.id}"><b>${esc(label(x))}</b><span>${esc((last && last.text) || "").slice(0, 80)}</span><small>${open.length} open · ${(x.notes || []).length - open.length} resolved</small></button>`; }).join("")}` : "");
   }
   function renderProps() {
+    renderRtabs();
     const el = $("#props"), b = sel(), p = page();
     if (!p) { el.innerHTML = `<div class="ph"><h2>Start the app</h2><span class="muted">No pages yet</span></div><p class="muted small">Use <b>+ New page</b>, or a starting point on the screen.</p>`; return; }
     if (!b) {
       el.innerHTML = `<div class="ph"><h2>Page</h2><span class="muted">${esc(p.name)}</span></div>
         <div class="fld"><span class="fl-l">Page name</span><input type="text" data-page-k="name" value="${esc(p.name)}"></div>
         <div class="fld inline"><span class="fl-l">Show in navigation</span><label class="sw"><input type="checkbox" data-page-k="inNav" ${p.inNav ? "checked" : ""}><i></i></label></div>
-        <div class="fld"><span class="fl-l">Screen</span><div class="seg">${[["auto", "With app bars"], ["back", "Back bar"], ["none", "Full screen"]].map(([k, l]) => `<button class="${(p.chrome || "auto") === k ? "on" : ""}" data-page-chrome="${k}">${l}</button>`).join("")}</div></div>
+        <div class="fld"><span class="fl-l"><span class="fl-t">Screen</span>${info("Full screen hides the top bar and navigation, for onboarding, sign-in and profile pickers.")}</span><select data-page-chrome-sel>${[["auto", "With app bars"], ["back", "Back bar"], ["none", "Full screen"]].map(([k, l]) => `<option value="${k}" ${(p.chrome || "auto") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="fld inline"><span class="fl-l">Page order</span><div class="row"><button class="btn icon" id="pageUp" ${D.pages.indexOf(p) === 0 ? "disabled" : ""}>↑</button><button class="btn icon" id="pageDown" ${D.pages.indexOf(p) === D.pages.length - 1 ? "disabled" : ""}>↓</button></div></div>
         <div class="row wrap"><button class="btn ghost sm" id="dupPage">Duplicate page</button><button class="btn ghost sm" id="clearPage" ${p.blocks.length ? "" : "disabled"}>Clear page</button><button class="btn danger sm" id="delPage">Delete page</button></div>
         <div class="ph"><h2>App bars</h2><span class="muted">Shared by every page</span></div>
         <div class="row wrap"><button class="btn ghost sm" data-sel="chrome:topbar">${icon("tv")} Top bar · ${esc(styleFor("topbar", D.chrome.topbar.styles, UI.device).name)}</button><button class="btn ghost sm" data-sel="chrome:nav">${icon("home")} Navigation · ${esc(styleFor("nav", D.chrome.nav.styles, UI.device).name)}</button></div>
         <p class="muted small">You can also click the top bar or navigation on the screen.</p>
-        ${pageNotes(p)}
         <div class="tip">${icon("grid")}<span>Click a component on the screen to choose its style for each device and edit its content.</span></div>`;
       return;
     }
@@ -542,12 +564,10 @@
     el.innerHTML = `<div class="ph"><h2>${esc(def.label)}</h2><span class="muted">${esc(def.hint)}</span></div>
       ${isApp(b) ? `<p class="app-note">${icon("grid")}<span>Shared by every page that shows app bars. ${esc(def.note || "")}</span></p>` : `<div class="acts"><button class="btn icon" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move up">↑</button><button class="btn icon" data-act="down" ${idx === p.blocks.length - 1 ? "disabled" : ""} title="Move down">↓</button><button class="btn icon" data-act="dup" title="Duplicate">⧉</button><button class="btn danger" data-act="del">Delete</button></div>`}
       ${styleSection(b.kind, b.styles)}
-      <div class="ph"><h2>Content</h2><span class="muted">Shared, with changes per device</span></div>
-      <div class="scope"><span>Changes apply to</span><div class="seg sm">${[["device", `${DEV[UI.device].label} only`], ["all", "All devices"]].map(([k, l]) => `<button class="${(UI.scope || "device") === k ? "on" : ""}" data-scope="${k}">${l}</button>`).join("")}</div></div>
-      ${isApp(b) ? "" : `<div class="fld inline${overriddenOn(b, "hidden").includes(UI.device) ? " is-ovr" : ""}"><span class="fl-l">Show on ${DEV[UI.device].label}</span><label class="sw"><input type="checkbox" data-show-dev ${eff(b, UI.device).hidden ? "" : "checked"}><i></i></label></div>`}
-      ${def.content.filter((c) => !c.when || c.when(eff(b, UI.device))).map((c) => field(c, b)).join("")}
-      ${Object.keys((b.over || {})[UI.device] || {}).filter((k) => k !== "hidden").length ? `<div class="row wrap"><button class="btn ghost sm" data-ovr-apply>Use ${DEV[UI.device].label} values everywhere</button><button class="btn ghost sm" data-ovr-clear>Reset ${DEV[UI.device].label} to shared</button></div>` : ""}
-      ${notesSection(b)}
+      <div class="ph ph-row"><h2>Content</h2><select class="mini-sel" data-scope-sel title="Where your edits apply"><option value="device" ${(UI.scope || "device") === "device" ? "selected" : ""}>Edit ${DEV[UI.device].label} only</option><option value="all" ${UI.scope === "all" ? "selected" : ""}>Edit all devices</option></select></div>
+      ${isApp(b) ? "" : `<div class="fld tg"><span class="fl-l"><span class="fl-t">Show on ${DEV[UI.device].label}</span></span><label class="sw"><input type="checkbox" data-show-dev ${eff(b, UI.device).hidden ? "" : "checked"}><i></i></label></div>`}
+      ${(() => { let g = null; return def.content.filter((c) => !c.when || c.when(eff(b, UI.device))).map((c) => { const h = c.group && c.group !== g ? `<div class="grp">${esc(c.group)}</div>` : ""; g = c.group || g; return h + field(c, b); }).join(""); })()}
+      ${Object.keys((b.over || {})[UI.device] || {}).filter((k) => k !== "hidden").length ? `<div class="ovr-links"><button data-ovr-apply>Copy ${DEV[UI.device].label} to all devices</button><button data-ovr-clear>Reset ${DEV[UI.device].label}</button></div>` : ""}
       <div class="figma-ref">${icon("grid")}<span>Built from <b>${esc(def.figma)}</b>.</span></div>`;
   }
   // notes for developers, designers and stakeholders, kept on each component (never shown on client links)
@@ -567,7 +587,7 @@
   function renderImgLib() {
     const ids = (D.library || []).filter((id) => R.IMG.byId[id]), b = sel(), canAdd = b && K.COMPONENTS[b.kind].content.some((c) => c.type === "images");
     $("#imgLib").innerHTML = (ids.length ? `<div class="im-grid">${ids.map((id) => { const im = R.IMG.byId[id]; return `<div class="im-th sm" title="${esc(im.title || "Untitled")}"><span data-lib-add="${id}" class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><button data-lib-del="${id}" title="Remove from library">×</button></div>`; }).join("")}</div>` : `<p class="muted small">No artwork yet. Sample artwork is shown until you add the client's.</p>`)
-      + `<div class="fld"><span class="fl-l">Without client artwork, show</span><div class="seg">${[["demo", `Demo catalogue (${R.IMG.defaults.length})`], ["sample", "Abstract samples"]].map(([k, l]) => `<button class="${(D.brand.defaultArt || "demo") === k ? "on" : ""}" data-default-art="${k}">${l}</button>`).join("")}</div><small class="fl-h">Used wherever a component has no images of its own and the client library is empty.</small></div>`
+      + `<div class="fld"><span class="fl-l"><span class="fl-t">Without client artwork, show</span>${info("Used wherever a component has no images of its own and the client library is empty.")}</span><select data-default-art-sel>${[["demo", `Demo catalogue (${R.IMG.defaults.length} titles)`], ["sample", "Abstract samples"]].map(([k, l]) => `<option value="${k}" ${(D.brand.defaultArt || "demo") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`
       + `<div class="row wrap"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="library" hidden></label><button class="btn ghost sm" id="sheetOpen">Import from sheet</button>${ids.length ? '<button class="btn ghost sm" id="libClear">Clear</button>' : ""}</div>`
       + (ids.length ? `<p class="muted small">${ids.length} images replace sample artwork across the app.${canAdd ? " Click one to add it to the selected component." : ""}</p>` : "");
   }
@@ -798,13 +818,13 @@
       if (a === "del") ids.splice(i, 1); if (a === "left" && i > 0) [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; if (a === "right" && i < ids.length - 1) [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; if (a === "clear") ids.length = 0;
       setVal(b, key, ids); commit(); refresh(); return;
     }
-    if (t.dataset.scope) { UI.scope = t.dataset.scope; renderProps(); return; }
+    if (t.dataset.rtab) { UI.rtab = t.dataset.rtab; renderProps(); return; }
     if (t.dataset.resetK) { const b = sel(); if (b && b.over && b.over[UI.device]) { delete b.over[UI.device][t.dataset.resetK]; if (!Object.keys(b.over[UI.device]).length) delete b.over[UI.device]; commit(); refresh(); } return; }
     if (t.hasAttribute && t.hasAttribute("data-ovr-apply")) { const b = sel(); if (b && b.over && b.over[UI.device]) { const o = { ...b.over[UI.device] }; delete o.hidden; Object.assign(b, o); for (const d of Object.keys(b.over)) { for (const k of Object.keys(o)) delete b.over[d][k]; if (!Object.keys(b.over[d]).length) delete b.over[d]; } commit(); refresh(); toast(`${DEV[UI.device].label} values now used on every device`); } return; }
     if (t.hasAttribute && t.hasAttribute("data-ovr-clear")) { const b = sel(); if (b && b.over) { delete b.over[UI.device]; commit(); refresh(); toast(`${DEV[UI.device].label} reset to the shared values`); } return; }
     if (t.id === "noteAdd") { const b = sel(), text = $("#noteText").value.trim(); if (!b || !text) return; b.notes = [...(b.notes || []), { id: uid(), text: text.slice(0, 2000), type: $("#noteType").value, device: $("#noteDev").value, by: ME ? ME.name : "", at: new Date().toISOString(), done: false }]; commit(); refresh(); toast("Note added"); return; }
-    if (t.dataset.noteDone) { const b = sel(), n = b && (b.notes || []).find((x) => x.id === t.dataset.noteDone); if (n) { n.done = !n.done; n.doneBy = ME ? ME.name : ""; commit(); refresh(); } return; }
-    if (t.dataset.noteDel) { const b = sel(); if (b) { b.notes = (b.notes || []).filter((x) => x.id !== t.dataset.noteDel); commit(); refresh(); } return; }
+    if (t.dataset.noteDone) { const b = (t.dataset.noteOf && (/^chrome:/.test(t.dataset.noteOf) ? D.chrome[t.dataset.noteOf.slice(7)] : page().blocks.find((x) => x.id === t.dataset.noteOf))) || sel(), n = b && (b.notes || []).find((x) => x.id === t.dataset.noteDone); if (n) { n.done = !n.done; n.doneBy = ME ? ME.name : ""; commit(); refresh(); } return; }
+    if (t.dataset.noteDel) { const b = (t.dataset.noteOf && (/^chrome:/.test(t.dataset.noteOf) ? D.chrome[t.dataset.noteOf.slice(7)] : page().blocks.find((x) => x.id === t.dataset.noteOf))) || sel(); if (b) { b.notes = (b.notes || []).filter((x) => x.id !== t.dataset.noteDel); commit(); refresh(); } return; }
     if (t.dataset.navMv) { const ids = navPages().filter((x) => x.inNav).map((x) => x.id), i = ids.indexOf(t.dataset.pid), j = i + Number(t.dataset.navMv); if (j >= 0 && j < ids.length) { [ids[i], ids[j]] = [ids[j], ids[i]]; D.chrome.nav.order = ids; commit(); refresh(); } return; }
     if (t.dataset.navRm) { const pg = D.pages.find((x) => x.id === t.dataset.navRm); if (pg) { pg.inNav = false; commit(); refresh(); toast(`${pg.name} removed from the menu`); } return; }
     if (t.dataset.defaultArt) { D.brand.defaultArt = t.dataset.defaultArt; syncImages(); commit(); refresh(); return; }
@@ -838,6 +858,9 @@
     if (t.dataset.ciRole != null) { ciFound[Number(t.dataset.ciRole)].role = t.value; return; }
     if (t.id === "ciFile" && t.files[0]) { t.files[0].text().then((x) => { $("#ciText").value = x.slice(0, 200000); findColours(x); }); return; }
     if (t.hasAttribute("data-show-dev")) { const b = sel(); if (b) { b.over = b.over || {}; const o = { ...(b.over[UI.device] || {}) }; if (t.checked) delete o.hidden; else o.hidden = true; if (Object.keys(o).length) b.over[UI.device] = o; else delete b.over[UI.device]; commit(); refresh(); } return; } // visibility is always per device
+    if (t.hasAttribute("data-scope-sel")) { UI.scope = t.value; renderProps(); return; }
+    if (t.hasAttribute("data-page-chrome-sel")) { page().chrome = t.value === "auto" ? undefined : t.value; commit(); refresh(); return; }
+    if (t.hasAttribute("data-default-art-sel")) { D.brand.defaultArt = t.value; syncImages(); commit(); refresh(); return; }
     if (t.dataset.navIcon) { const pg = D.pages.find((x) => x.id === t.dataset.navIcon); if (pg) { pg.navIcon = t.value; commit(); refresh(); } return; }
     if (t.dataset.navName) { commit(); refresh(); return; }
     if (t.dataset.navAdd != null && t.value) {
@@ -855,7 +878,7 @@
     if (t.dataset.ffile) return onFontFile(t);
     if (t.dataset.gfont) { D.brand.fonts[t.dataset.gfont] = { source: "google", family: t.value }; commit(); loadFonts(D.brand); renderSetup(); return; }
     if (t.dataset.k && b && t.type === "checkbox") { setVal(b, t.dataset.k, t.checked); commit(); refresh(); return; }
-    if (t.dataset.k && b && t.tagName === "SELECT") { setVal(b, t.dataset.k, t.value); commit(); refresh(); return; }
+    if (t.dataset.k && b && t.tagName === "SELECT") { const def = (K.COMPONENTS[b.kind].content || []).find((c) => c.key === t.dataset.k); setVal(b, t.dataset.k, def && def.options && typeof def.options[0] === "number" ? Number(t.value) : t.value); commit(); refresh(); return; }
     if (t.dataset.k && b) { commit(); refresh(); return; }
     if (t.dataset.pageK === "inNav") { page().inNav = t.checked; commit(); refresh(); return; }
     if (t.dataset.pageK === "name") { commit(); refresh(); return; }
@@ -899,6 +922,17 @@
     drag = null;
   });
   document.addEventListener("dragend", () => { drag = null; });
+  // resizable side panes (widths remembered on this computer)
+  (function panes() {
+    const work = $("#vBuild .work"), get = (k, d) => { try { return Number(localStorage.getItem("qp-studio-" + k)) || d; } catch { return d; } };
+    const apply = () => { work.style.setProperty("--left-w", get("left", 288) + "px"); work.style.setProperty("--right-w", get("right", 340) + "px"); };
+    apply();
+    let drag = null;
+    document.addEventListener("pointerdown", (e) => { const r = e.target.closest(".resizer"); if (!r) return; e.preventDefault(); drag = { side: r.dataset.resize, x: e.clientX, w: get(r.dataset.resize, r.dataset.resize === "left" ? 288 : 340) }; document.body.classList.add("resizing"); });
+    document.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, w = Math.round(Math.min(drag.side === "left" ? 460 : 560, Math.max(drag.side === "left" ? 240 : 300, drag.w + (drag.side === "left" ? dx : -dx)))); work.style.setProperty(drag.side === "left" ? "--left-w" : "--right-w", w + "px"); drag.now = w; });
+    document.addEventListener("pointerup", () => { if (!drag) return; try { if (drag.now) localStorage.setItem("qp-studio-" + drag.side, drag.now); } catch { /* */ } drag = null; document.body.classList.remove("resizing"); rerenderScreens(); });
+    document.addEventListener("dblclick", (e) => { const r = e.target.closest(".resizer"); if (!r) return; try { localStorage.removeItem("qp-studio-" + r.dataset.resize); } catch { /* */ } apply(); rerenderScreens(); });
+  })();
   window.addEventListener("resize", () => rerenderScreens());
   $("#stage").addEventListener("scroll", positionOverlay);
 

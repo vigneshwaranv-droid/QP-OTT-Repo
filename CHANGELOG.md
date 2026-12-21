@@ -2,6 +2,21 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.7.0 — 21 Dec 2026
+
+- **Client Studio: cleaner, minimal panels.**
+  - **Resizable side panes.** Drag the edge of the left or right pane. Widths are remembered on that computer, and double-clicking an edge resets it. Labels no longer get squeezed.
+  - **Calmer fields:**
+    - Help text moved into small (i) tooltips.
+    - The "Mobile only" badges became a small blue dot; click the dot to go back to the shared value. A hollow dot means another device has its own value.
+    - Toggles sit on one line with their label.
+    - Segmented buttons switch to a dropdown whenever their labels wouldn't fit. Page *Screen* and *Without client artwork* are now dropdowns.
+  - **Hero content is grouped** into Basics, Carousel, Look and Artwork, with shorter labels.
+  - *Edit Mobile only / Edit all devices* is a small dropdown beside the Content heading. The per-component actions became two links: *Copy Mobile to all devices* and *Reset Mobile*.
+- **Notes moved to their own tab**, beside **Design** in the right pane and working like comments.
+  - The Notes tab shows the selected component's thread with a composer (type and device), plus the other notes on the page. Click one to jump to its component.
+  - The tab shows a count of open notes, and the yellow counts on the canvas stay.
+
 ## 1.6.1 — 21 Dec 2026
 
 - Fixed the blended hero on phones:
