@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>App Builder · QP OTT Design System</title>
 <meta name="description" content="Build and preview your OTT app with Quickplay's design system: pick a page, add rails and components, and choose the style of each.">
@@ -10,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/qp-tokens.css?v=0.12.0">
-<link rel="stylesheet" href="builder.css?v=0.12.0">
+<link rel="stylesheet" href="../css/qp-tokens.css?v=0.12.1">
+<link rel="stylesheet" href="builder.css?v=0.12.1">
 </head>
 <body>
 <header class="bar">
@@ -78,10 +79,22 @@
     <button class="btn primary" id="helpClose">Start building</button>
   </div>
 </div>
+<div class="help" id="sheetDlg" hidden>
+  <div class="help-card">
+    <h2>Import trays from a spreadsheet</h2>
+    <p class="muted">Each tab becomes a rail (tray) named after the tab. The builder reads a title column and image link columns, such as <b>Image 2x3</b> for posters and <b>Image 16x9</b> for wide cards. A rating column, if there is one, appears under the title.</p>
+    <div class="fld"><span class="fl-l">Google Sheets link</span><input type="text" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…"><small class="fl-h">The sheet must be shared as “Anyone with the link can view”.</small></div>
+    <div class="row wrap"><button class="btn primary" id="sheetGo">Import from link</button><span class="muted">or</span><label class="btn ghost">Choose an .xlsx or .csv file<input type="file" id="sheetFile" accept=".xlsx,.xls,.csv" hidden></label></div>
+    <div class="fld inline"><span class="fl-l">Make a new page with a rail for each tab</span><label class="sw"><input type="checkbox" id="sheetPage" checked><i></i></label></div>
+    <div class="fld inline"><span class="fl-l">Use the images across the app, in place of sample artwork</span><label class="sw"><input type="checkbox" id="sheetLib" checked><i></i></label></div>
+    <p id="sheetMsg" class="small"></p>
+    <button class="btn ghost" id="sheetClose">Close</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <div class="narrow-note">The App Builder works best on a screen at least 1100px wide.</div>
 
-<script src="render.js?v=0.12.0"></script>
-<script src="builder.js?v=0.12.0"></script>
+<script src="render.js?v=0.12.1"></script>
+<script src="builder.js?v=0.12.1"></script>
 </body>
 </html>

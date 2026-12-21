@@ -67,9 +67,11 @@
     return (artCache[key] = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`);
   }
   // ---- uploaded images: a component's own images first (image n -> card n), then the shared library
-  const IMG = { byId: {}, library: [] };
+  const IMG = { byId: {}, library: [], bad: new Set() };
   let CUR = null; // block being rendered
-  const orient = (im) => (im.w > im.h * 1.1 ? "land" : im.h > im.w * 1.1 ? "port" : "square");
+  const orient = (im) => (im.port && im.land ? "both" : im.w > im.h * 1.1 ? "land" : im.h > im.w * 1.1 ? "port" : "square");
+  const isLand = (ratio) => ratio === "16:9" || ratio === "21:9" || ratio === "4:3";
+  const urlFor = (im, ratio) => (isLand(ratio) ? im.land || im.url : ratio && ratio !== "1:1" ? im.port || im.url : im.port || im.url);
   function pickImg(b, off, ratio) {
     if (!b) return null;
     const own = (b.images || []).filter((id) => IMG.byId[id]);
@@ -78,13 +80,14 @@
     const lib = IMG.library.filter((id) => IMG.byId[id]);
     if (!lib.length) return null;
     const want = !ratio ? null : ratio === "16:9" || ratio === "21:9" || ratio === "4:3" ? "land" : ratio === "1:1" ? null : "port";
-    let sub = want ? lib.filter((id) => orient(IMG.byId[id]) === want) : lib;
+    let sub = want ? lib.filter((id) => { const o = orient(IMG.byId[id]); return o === want || o === "both"; }) : lib;
     if (!sub.length) sub = lib;
     return IMG.byId[sub[(((b.seed || 0) * 5 + off) % sub.length + sub.length) % sub.length]];
   }
   const art = (i, ratio, cls = "", inner = "") => {
     const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ratio);
-    if (im) return `<div class="art is-photo ${cls}" style="background-image:url('${im.url}')">${inner}</div>`;
+    const u = im && [urlFor(im, ratio), im.port, im.land, im.url].find((x) => x && !IMG.bad.has(x));
+    if (u) return `<div class="art is-photo ${cls}" style="background-image:url('${u.replace(/'/g, "%27")}')">${inner}</div>`;
     return `<div class="art ${cls}" style="background-image:${artSvg(i, ratio)}">${inner}</div>`;
   };
   const titleOf = (i, ratio) => {

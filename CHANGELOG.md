@@ -9,7 +9,12 @@ Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. E
   - **Images on each component:** heroes, rails, grids, title details, episode lists and ad banners can each have their own images. Image 1 goes on card or slide 1, and so on. Images can be reordered, renamed (the name becomes the card title) or removed.
   - **Drag and drop:** drop image files onto any component on the screen, or onto the library.
   - **Storage:** images are downscaled in the browser and kept there.
-  - **Export and Import:** Export now includes the images, and Import opens an exported app again. Share links still carry only the layout.
+  - **Import trays from a spreadsheet:** paste a Google Sheets link, or choose an .xlsx or .csv file.
+    - Each tab becomes a rail named after the tab. The rail type is picked from the tab name: Top 10, Continue Watching, Live, Sports, Collection, Rent and so on.
+    - The builder reads a title column, “Image 2x3” and “Image 16x9” link columns, and an optional rating column.
+    - The titles' images also replace the sample artwork across the app.
+    - A card whose image link doesn't load falls back to sample artwork.
+  - **Export and Import:** Export now includes the images, and Import opens an exported app again. Share links carry linked images from a sheet, but not uploaded files.
 
 ## 0.11.0 — 18 Dec 2026
 

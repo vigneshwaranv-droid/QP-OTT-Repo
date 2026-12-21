@@ -119,7 +119,20 @@
     async put(rec) { MEM[rec.id] = rec; try { const db = await this.db(); await new Promise((res, rej) => { const tx = db.transaction("images", "readwrite"); tx.objectStore("images").put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch { /* memory only */ } },
     async all() { try { const db = await this.db(); return await new Promise((res, rej) => { const r = db.transaction("images").objectStore("images").getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch { return Object.values(MEM); } },
   };
-  function registerImg(rec) { MEM[rec.id] = rec; R.IMG.byId[rec.id] = { url: URL.createObjectURL(rec.blob), title: rec.title || "", sub: rec.sub || "", w: rec.w, h: rec.h }; }
+  function registerImg(rec) {
+    MEM[rec.id] = rec;
+    if (rec.blob) { R.IMG.byId[rec.id] = { url: URL.createObjectURL(rec.blob), title: rec.title || "", sub: rec.sub || "", w: rec.w, h: rec.h }; return; }
+    R.IMG.byId[rec.id] = { url: rec.port || rec.land, port: rec.port || "", land: rec.land || "", title: rec.title || "", sub: rec.sub || "", w: rec.port ? 2 : 16, h: rec.port ? 3 : 9, linked: true };
+    probe(rec.port); probe(rec.land);
+  }
+  // linked images: if a link fails (removed, or the site blocks embedding) the card falls back to sample artwork
+  const probed = new Set(); let badTimer = 0;
+  function probe(u) {
+    if (!u || probed.has(u)) return; probed.add(u);
+    const im = new Image(); im.referrerPolicy = "no-referrer";
+    im.onerror = () => { R.IMG.bad.add(u); clearTimeout(badTimer); badTimer = setTimeout(() => { if (S) { renderCanvas(); renderImgLib(); } }, 400); };
+    im.src = u;
+  }
   const niceTitle = (name) => { const t = name.replace(/\.[^.]+$/, "").replace(/[_]+|-(?=\S)/g, " ").replace(/\s+/g, " ").trim(); return /^(img|dsc|image|screenshot|photo|pxl|whatsapp)\b|^[\d\s]+$|^[0-9a-f\s]{12,}$/i.test(t) ? "" : t.replace(/\b\w/g, (c) => c.toUpperCase()); };
   async function makeImage(file) {
     const bmp = await createImageBitmap(file);
@@ -144,9 +157,97 @@
   function renderImgLib() {
     const ids = (S.library || []).filter((id) => R.IMG.byId[id]);
     const canAdd = sel() && BLOCKS[sel().kind].props.some((p) => p.type === "images");
-    $("#imgLib").innerHTML = (ids.length ? `<div class="im-grid">${ids.map((id) => { const im = R.IMG.byId[id]; return `<div class="im-th sm" title="${esc(im.title || "Untitled")}${canAdd ? " · click to add to the selected component" : ""}"><span data-lib-add="${id}" style="background-image:url('${im.url}')"></span><button data-lib-del="${id}" title="Remove from library">×</button></div>`; }).join("")}</div>` : `<p class="muted small">No images yet. The app shows sample artwork until you add your own.</p>`)
-      + `<div class="row"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="library" hidden></label>${ids.length ? '<button class="btn ghost sm" id="libClear">Clear</button>' : ""}</div>`
+    $("#imgLib").innerHTML = (ids.length ? `<div class="im-grid">${ids.map((id) => { const im = R.IMG.byId[id]; return `<div class="im-th sm" title="${esc(im.title || "Untitled")}${canAdd ? " · click to add to the selected component" : ""}"><span data-lib-add="${id}" class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${im.url}')"></span><button data-lib-del="${id}" title="Remove from library">×</button></div>`; }).join("")}</div>` : `<p class="muted small">No images yet. The app shows sample artwork until you add your own.</p>`)
+      + `<div class="row wrap"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="library" hidden></label><button class="btn ghost sm" id="sheetOpen">Import from sheet</button>${ids.length ? '<button class="btn ghost sm" id="libClear">Clear</button>' : ""}</div>`
       + `<p class="muted small">${ids.length ? `${ids.length} image${ids.length > 1 ? "s" : ""}. They replace the sample artwork everywhere a component has no images of its own: portrait images go on posters, landscape images on wide cards.${canAdd ? " Click one to add it to the selected component." : ""}` : "Your default images. You can also drop image files onto any component on the screen."}</p>`;
+  }
+
+  // ------------------------------------------------------------------ import trays from a spreadsheet (Google Sheets link, .xlsx or .csv)
+  async function loadXLSX() {
+    if (window.XLSX) return;
+    await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "vendor/xlsx.mini.min.js"; sc.onload = res; sc.onerror = () => rej(new Error("Couldn't load the spreadsheet reader.")); document.head.appendChild(sc); });
+  }
+  const isUrl = (v) => /^https?:\/\/\S+$/i.test(v || "");
+  const cellText = (c) => { if (!c) return ""; if (c.f) { const m = /image\(\s*"([^"]+)"/i.exec(c.f); if (m) return m[1]; } if (c.l && c.l.Target && isUrl(c.l.Target)) return c.l.Target; return c.v == null ? "" : String(c.v).trim(); };
+  function parseWorkbook(wb) {
+    const trays = [];
+    for (const name of wb.SheetNames) {
+      const sh = wb.Sheets[name]; if (!sh || !sh["!ref"]) continue;
+      const rg = XLSX.utils.decode_range(sh["!ref"]), rows = [];
+      for (let r = rg.s.r; r <= Math.min(rg.e.r, rg.s.r + 300); r++) { const row = []; for (let c = rg.s.c; c <= Math.min(rg.e.c, rg.s.c + 30); c++) row.push(cellText(sh[XLSX.utils.encode_cell({ r, c })])); rows.push(row); }
+      const firstData = rows.findIndex((r) => r.some(isUrl));
+      if (firstData < 0) continue;
+      const hi = firstData - 1, hdr = hi >= 0 ? rows[hi].map((v) => v.toLowerCase()) : [], data = rows.slice(firstData);
+      const col = (re) => hdr.findIndex((v) => re.test(v));
+      const urlCols = (rows[firstData] || []).map((_, i) => i).filter((i) => data.some((r) => isUrl(r[i])));
+      let cP = col(/2\s*[x×:]\s*3|poster|portrait|vertical/), cL = col(/16\s*[x×:]\s*9|landscape|wide|horizontal|banner|thumb/);
+      if (cP < 0 && cL < 0) { cP = urlCols[0]; cL = urlCols[1] ?? -1; }
+      let cT = col(/name|title|movie|show|series|programme|program/);
+      if (cT < 0) cT = (rows[firstData] || []).findIndex((_, i) => !urlCols.includes(i));
+      const cR = col(/rating|imdb|score|stars/);
+      const items = data.map((r) => ({ title: (r[cT] || "").replace(/[.…\s]+$/, "").trim(), port: isUrl(r[cP]) ? r[cP] : "", land: cL >= 0 && isUrl(r[cL]) ? r[cL] : "", rating: cR >= 0 && /^\d+(\.\d+)?$/.test(r[cR]) ? r[cR] : "" })).filter((x) => x.port || x.land);
+      if (items.length) trays.push({ name: name.trim(), items });
+    }
+    return trays;
+  }
+  function trayRail(name, items) {
+    const k = name.toLowerCase(), hasPort = items.some((x) => x.port), title = name.charAt(0).toUpperCase() + name.slice(1);
+    const o = { title, tags: false, seeAll: true, titlePos: "None", size: "S", count: Math.min(14, Math.max(3, items.length)) };
+    if (/top\s*10|top ten/.test(k)) return { ...o, type: "Top 10" };
+    if (/continue/.test(k)) return { ...o, type: "Continue Watching", size: "R", titlePos: "Below", progress: true };
+    if (/news|live/.test(k)) return { ...o, type: "Live", size: "R", tags: true, titlePos: "Below" };
+    if (/sport|match/.test(k)) return { ...o, type: "Landscape", size: "R", titlePos: "On card" };
+    if (/genre|categor|mood/.test(k)) return { ...o, type: hasPort ? "Portrait" : "Landscape", size: hasPort ? "S" : "R", titlePos: "On card", seeAll: false };
+    if (/collection|editor|feature/.test(k)) return { ...o, type: "Feature", count: Math.min(6, items.length) };
+    if (/rent|buy|store/.test(k)) return { ...o, type: "Portrait", entitlement: "Rent" };
+    if (/kid|family|toon/.test(k)) return { ...o, type: hasPort ? "Portrait" : "Landscape", tags: true, tagText: "New Release", tagEvery: "Some" };
+    if (/series|show|season/.test(k)) return { ...o, type: hasPort ? "Portrait" : "Landscape", tags: true, tagText: "New Season", tagEvery: "Some", tagPos: "bottom-center" };
+    if (/pick|recommend|for you/.test(k)) return { ...o, type: hasPort ? "Big Portrait" : "Landscape" };
+    return { ...o, type: hasPort ? "Portrait" : "Landscape", size: hasPort ? "S" : "R", titlePos: hasPort ? "None" : "Below" };
+  }
+  const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  const sheetMsg = (t, bad) => { const m = $("#sheetMsg"); m.textContent = t; m.classList.toggle("err", !!bad); };
+  async function importSheet(src) {
+    const btn = $("#sheetGo"); btn.disabled = true;
+    try {
+      sheetMsg("Reading the sheet…"); await loadXLSX();
+      let wb, fileName = "";
+      if (typeof src === "string") {
+        const m = /\/spreadsheets\/d\/([\w-]{20,})/.exec(src);
+        if (!m) throw new Error("Paste a Google Sheets link, like https://docs.google.com/spreadsheets/d/…");
+        let buf;
+        try { const r = await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=xlsx`); buf = await r.arrayBuffer(); } catch { buf = null; }
+        const head = buf && new Uint8Array(buf.slice(0, 2));
+        if (!head || head[0] !== 0x50 || head[1] !== 0x4b) throw new Error("Couldn't open that sheet. In Google Sheets, set Share → General access to “Anyone with the link”, or download it as .xlsx (File → Download) and choose the file here.");
+        wb = XLSX.read(buf, { type: "array", cellFormula: true });
+      } else {
+        fileName = src.name.replace(/\.[^.]+$/, "");
+        wb = /\.csv$/i.test(src.name) ? XLSX.read(await src.text(), { type: "string" }) : XLSX.read(await src.arrayBuffer(), { type: "array", cellFormula: true });
+        if (wb.SheetNames.length === 1 && /\.csv$/i.test(src.name)) { wb.Sheets[fileName] = wb.Sheets[wb.SheetNames[0]]; wb.SheetNames = [fileName]; }
+      }
+      const trays = parseWorkbook(wb);
+      if (!trays.length) throw new Error("No image links found. Each tab needs a title column and image link columns, such as “Image 2x3” and “Image 16x9”.");
+      const all = [], blocks = [];
+      for (const tr of trays) {
+        const ids = [];
+        for (const it of tr.items) {
+          const rec = { id: "url_" + hashStr(it.port + "|" + it.land), title: it.title, sub: it.rating ? `★ ${it.rating}` : "", port: it.port, land: it.land };
+          await idb.put(rec); registerImg(rec); ids.push(rec.id); if (!all.includes(rec.id)) all.push(rec.id);
+        }
+        blocks.push(block("rail", { ...trayRail(tr.name, tr.items), images: ids }));
+      }
+      if ($("#sheetLib").checked) S.library = [...new Set([...(S.library || []), ...all])];
+      if ($("#sheetPage").checked) {
+        const heroIds = trays.flatMap((tr) => tr.items.slice(0, 1)).filter((it) => it.port && it.land).map((it) => "url_" + hashStr(it.port + "|" + it.land)).slice(0, 7);
+        const pg = { id: "p" + uid(), kind: "custom", name: uniqueName(fileName && fileName.length < 30 ? fileName.charAt(0).toUpperCase() + fileName.slice(1) : "Trays"), inNav: false, blocks: [block("hero", { images: heroIds, slides: heroIds.length >= 7 ? 7 : heroIds.length >= 5 ? 5 : 3 }), ...blocks] };
+        S.pages.push(pg); S.pageId = pg.id; S.selected = null;
+      }
+      commit(); renderAll();
+      const titles = trays.reduce((n, tr) => n + tr.items.length, 0);
+      sheetMsg(`Imported ${trays.length} tab${trays.length > 1 ? "s" : ""} and ${titles} titles${$("#sheetPage").checked ? " into a new page" : ""}. Cards whose image link doesn't load show sample artwork.`);
+      toast(`Imported ${trays.length} trays`);
+    } catch (e) { sheetMsg(e.message || String(e), true); }
+    finally { btn.disabled = false; }
   }
 
   // history
@@ -266,7 +367,7 @@
     else if (p.type === "images") {
       const ids = (b.images || []).filter((id) => R.IMG.byId[id]), lib = (S.library || []).filter((id) => R.IMG.byId[id]).length;
       const what = b.kind === "hero" ? "slide" : b.kind === "rail" || b.kind === "grid" ? "card" : b.kind === "episodes" ? "episode" : null;
-      input = (ids.length ? `<div class="im-grid">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span data-img-act="title" data-i="${i}" style="background-image:url('${im.url}')"></span><small>${i + 1}</small><button data-img-act="del" data-i="${i}" title="Remove">×</button>${i ? `<button class="mv l" data-img-act="left" data-i="${i}" title="Move earlier">‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" data-img-act="right" data-i="${i}" title="Move later">›</button>` : ""}</div>`; }).join("")}</div>` : "")
+      input = (ids.length ? `<div class="im-grid">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span data-img-act="title" data-i="${i}" class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${im.url}')"></span><small>${i + 1}</small><button data-img-act="del" data-i="${i}" title="Remove">×</button>${i ? `<button class="mv l" data-img-act="left" data-i="${i}" title="Move earlier">‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" data-img-act="right" data-i="${i}" title="Move later">›</button>` : ""}</div>`; }).join("")}</div>` : "")
         + `<div class="row"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="block" hidden></label>${ids.length ? '<button class="btn ghost sm" data-img-act="clear">Remove all</button>' : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
         + `<small class="fl-h">${ids.length ? (what ? `${what[0].toUpperCase() + what.slice(1)} 1 uses image 1, ${what} 2 uses image 2, and so on; they repeat if there are more ${what}s than images.` : "Uses the first image.") : lib ? "Using your image library. Upload here to choose this component's own images." : "Showing sample artwork. Upload images here, or drop image files onto this component on the screen."}</small>`;
     }
@@ -353,10 +454,12 @@
     return JSON.parse(new TextDecoder().decode(raw));
   }
   async function share() {
-    const o = { ...S, selected: null, preview: false, brand: { ...S.brand, logo: S.brand.logo && S.brand.logo.length < 3000 ? S.brand.logo : null } };
+    const used = usedImageIds(), linked = {};
+    for (const id of used) { const r = MEM[id]; if (r && !r.blob) linked[id] = { t: r.title, s: r.sub, p: r.port, l: r.land }; }
+    const o = { ...S, linked, selected: null, preview: false, brand: { ...S.brand, logo: S.brand.logo && S.brand.logo.length < 3000 ? S.brand.logo : null } };
     const url = location.origin + location.pathname + "#s=" + (await pack(o));
     try { await navigator.clipboard.writeText(url); toast("Share link copied"); } catch { prompt("Copy this link", url); }
-    if (usedImageIds().size || (S.brand.logo && !o.brand.logo)) toast("Link copied · uploaded images and logos aren't in links, so use Export to send them");
+    if ([...used].some((id) => MEM[id] && MEM[id].blob) || (S.brand.logo && !o.brand.logo)) toast("Link copied · uploaded images and logos aren't in links, so use Export to send them");
   }
   const toDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function exportJson() {
@@ -364,7 +467,7 @@
       pages: S.pages.map((p) => ({ name: p.name, inNavigation: p.inNav, components: p.blocks.map(({ id, seed, ...rest }) => ({ component: BLOCKS[rest.kind].label, figma: BLOCKS[rest.kind].figma, ...rest })) })) };
     const used = usedImageIds(), recs = (await idb.all()).filter((r) => used.has(r.id));
     out.images = {};
-    for (const r of recs) out.images[r.id] = { title: r.title, w: r.w, h: r.h, data: await toDataUrl(r.blob) };
+    for (const r of recs) out.images[r.id] = r.blob ? { title: r.title, w: r.w, h: r.h, data: await toDataUrl(r.blob) } : { title: r.title, sub: r.sub, port: r.port, land: r.land };
     out.builderState = { ...S, selected: null, preview: false };
     const blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (S.brand.name || "app").replace(/[^\w-]+/g, "-").toLowerCase() + "-app.json"; a.click();
@@ -376,7 +479,7 @@
       if (!o.builderState || !o.builderState.pages) throw new Error("not an app file");
       for (const [id, im] of Object.entries(o.images || {})) {
         if (R.IMG.byId[id]) continue;
-        const blob = await (await fetch(im.data)).blob(), rec = { id, blob, title: im.title || "", w: im.w, h: im.h };
+        const rec = im.data ? { id, blob: await (await fetch(im.data)).blob(), title: im.title || "", w: im.w, h: im.h } : { id, title: im.title || "", sub: im.sub || "", port: im.port || "", land: im.land || "" };
         await idb.put(rec); registerImg(rec);
       }
       S = { ...fresh(), ...o.builderState, selected: null, preview: false }; commit(); renderAll();
@@ -413,6 +516,9 @@
       if (t.dataset.libDel) { S.library = (S.library || []).filter((id) => id !== t.dataset.libDel); commit(); refresh(); return; }
       if (t.id === "libClear") { S.library = []; commit(); refresh(); toast("Library cleared · Ctrl+Z to undo"); return; }
       if (t.id === "importBtn") { $("#importIn").click(); return; }
+      if (t.id === "sheetOpen") { $("#sheetDlg").hidden = false; sheetMsg(""); setTimeout(() => $("#sheetUrl").focus(), 50); return; }
+      if (t.id === "sheetClose" || t.id === "sheetDlg") { $("#sheetDlg").hidden = true; return; }
+      if (t.id === "sheetGo") { importSheet($("#sheetUrl").value.trim()); return; }
       if (t.id === "pageUp" || t.id === "pageDown") { const i = S.pages.indexOf(page()), j = i + (t.id === "pageUp" ? -1 : 1); if (j < 0 || j >= S.pages.length) return; [S.pages[i], S.pages[j]] = [S.pages[j], S.pages[i]]; commit(); refresh(); return; }
       if (t.id === "dupPage") { const p = page(), c2 = { ...clone(p), id: "p" + uid(), name: uniqueName(p.name + " copy") }; c2.blocks.forEach((b) => (b.id = uid())); S.pages.splice(S.pages.indexOf(p) + 1, 0, c2); S.pageId = c2.id; S.selected = null; commit(); renderAll(); toast("Page duplicated"); return; }
       if (t.id === "delPage") { const p = page(); if (S.pages.length < 2 || !confirm(`Delete the page "${p.name}"? You can undo this.`)) return; const i = S.pages.indexOf(p); S.pages.splice(i, 1); S.pageId = (S.pages[i] || S.pages[i - 1]).id; S.selected = null; commit(); renderAll(); toast("Page deleted · Ctrl+Z to undo"); return; }
@@ -449,6 +555,7 @@
       if (t.id === "brandSel") { $(`[data-brand="${t.value}"]`) ? $(`[data-brand="${t.value}"]`).click() : (() => { S.brand = { ...S.brand, preset: t.value, ...clone(BRANDS[t.value]) }; commit(); renderAll(); })(); return; }
       if (t.id === "treatSel") { S.treatment = t.value; commit(); renderAll(); return; }
       if (t.dataset.upload && t.files.length) { uploadImages(t.files, t.dataset.upload === "library" ? "library" : S.selected); t.value = ""; return; }
+      if (t.id === "sheetFile" && t.files[0]) { importSheet(t.files[0]); t.value = ""; return; }
       if (t.id === "importIn" && t.files[0]) { importJson(t.files[0]); t.value = ""; return; }
       if (t.id === "logoIn" && t.files[0]) { const f = t.files[0]; if (f.size > 400000) { toast("Logo too large (max 400 KB)"); return; } const r = new FileReader(); r.onload = () => { S.brand.logo = r.result; commit(); refresh(); }; r.readAsDataURL(f); }
     });
@@ -502,6 +609,7 @@
     if (!loaded) { try { loaded = JSON.parse(store.get("state") || "null"); } catch { loaded = null; } }
     S = loaded && loaded.v === 1 && loaded.pages ? { ...fresh(), ...loaded, selected: null, preview: false } : fresh();
     try { for (const rec of await idb.all()) registerImg(rec); } catch { /* no stored images */ }
+    if (S.linked) { for (const [id, r] of Object.entries(S.linked)) if (!R.IMG.byId[id]) { const rec = { id, title: r.t || "", sub: r.s || "", port: r.p || "", land: r.l || "" }; registerImg(rec); idb.put(rec); } delete S.linked; }
     lastSnap = snapshot();
     bind(); renderAll();
     if (!store.get("seenHelp")) { $("#help").hidden = false; store.set("seenHelp", "1"); }

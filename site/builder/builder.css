@@ -509,3 +509,6 @@ body.is-preview .screen .blk:hover::after { display: none; }
 #imgLib .row { margin-bottom: 6px; }
 .drop-files { outline: 2px dashed var(--b-acc) !important; outline-offset: -2px; }
 .screen .blk.drop-files::after { content: "Drop to use these images"; position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(255,107,53,.2); color: #fff; font: 700 22px/1 Inter, sans-serif; outline: 3px dashed var(--b-acc); outline-offset: -3px; }
+.im-th > span.bad { background: repeating-linear-gradient(45deg, #2a2d38 0 6px, #22252e 6px 12px) !important; }
+#sheetMsg { min-height: 18px; color: var(--b-muted); } #sheetMsg.err { color: #ff9d8a; }
+#sheetDlg .help-card p.muted { font-size: 13px; }
