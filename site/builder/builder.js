@@ -38,7 +38,7 @@
         { key: "mute", label: "Trailer mute button", type: "toggle" },
         { key: "title", label: "Title", type: "text", placeholder: "Uses the title of the first slide" },
         { key: "cta", label: "Button label", type: "text", placeholder: "Watch now" },
-        { key: "seed", label: "Artwork", type: "shuffle" },
+        { key: "images", label: "Images", type: "images" },
       ] },
     rail: { label: "Rail", hint: "A row of cards — 12 types", icon: "grid", figma: "Rail · Poster/Landscape/Top 10/Square/Circle/Live/Match/Shorts/Feature cards",
       defaults: { title: "Trending now", type: "Portrait", size: "S", header: "Default", seeAll: true, titlePos: "None", tags: true, tagText: "New Release", tagPos: "top-right", tagEvery: "Some", entitlement: "None", top10Style: "Outline", count: 8, play: false, progress: false, subtitle: "", eyebrow: "" },
@@ -61,21 +61,21 @@
         { key: "eyebrow", label: "Eyebrow", type: "text", when: (b) => b.header === "Eyebrow" },
         { key: "seeAll", label: "See all link", type: "toggle" },
         { key: "count", label: "Number of cards", type: "range", min: 3, max: 14 },
-        { key: "seed", label: "Artwork", type: "shuffle" },
+        { key: "images", label: "Images", type: "images" },
       ] },
     chips: { label: "Category chips", hint: "Filters or genres", icon: "settings", figma: "Chip",
       defaults: { items: "All, Movies, Shows, Sports, Kids, Live", style: "Outline", selected: 0 },
       props: [{ key: "items", label: "Chips (comma separated)", type: "text" }, { key: "style", label: "Style", type: "seg", options: ["Outline", "Filled", "Glass"] }, { key: "selected", label: "Selected chip", type: "range", min: 0, max: 8 }] },
     banner: { label: "Promo banner", hint: "Upsell, ad or announcement", icon: "crown", figma: "Banner · Order In · Subscribe Nudge",
       defaults: { variant: "Subscribe", headline: "Unlock everything with Premium", body: "Ad-free, 4K and live sports on 4 screens.", cta: "", button: true },
-      props: [{ key: "variant", label: "Type", type: "seg", options: ["Subscribe", "Ad", "Reminder"] }, { key: "headline", label: "Headline", type: "text" }, { key: "body", label: "Body", type: "text" }, { key: "button", label: "Button", type: "toggle" }, { key: "cta", label: "Button label", type: "text", placeholder: "Default for the type", when: (b) => b.button !== false }, { key: "seed", label: "Artwork", type: "shuffle", when: (b) => b.variant === "Ad" }] },
+      props: [{ key: "variant", label: "Type", type: "seg", options: ["Subscribe", "Ad", "Reminder"] }, { key: "headline", label: "Headline", type: "text" }, { key: "body", label: "Body", type: "text" }, { key: "button", label: "Button", type: "toggle" }, { key: "cta", label: "Button label", type: "text", placeholder: "Default for the type", when: (b) => b.button !== false }, { key: "images", label: "Images", type: "images", when: (b) => b.variant === "Ad" }] },
     grid: { label: "Grid", hint: "Catalogue, search results, My List", icon: "grid", figma: "Poster Card / Landscape Card grid",
       defaults: { heading: "Top results", ratio: "2:3", size: "S", count: 9, titlePos: "None", tags: false, entitlement: "None" },
-      props: [{ key: "heading", label: "Heading", type: "text" }, { key: "ratio", label: "Card shape", type: "seg", options: ["2:3", "16:9"] }, { key: "size", label: "Card size", type: "seg", options: ["S", "R", "L"] }, { key: "titlePos", label: "Title", type: "seg", options: ["None", "Below", "On card"] }, { key: "tags", label: "Tags", type: "toggle" }, { key: "entitlement", label: "Entitlement badge", type: "seg", options: ["None", "Premium", "Free"] }, { key: "count", label: "Number of cards", type: "range", min: 3, max: 18 }, { key: "seed", label: "Artwork", type: "shuffle" }] },
+      props: [{ key: "heading", label: "Heading", type: "text" }, { key: "ratio", label: "Card shape", type: "seg", options: ["2:3", "16:9"] }, { key: "size", label: "Card size", type: "seg", options: ["S", "R", "L"] }, { key: "titlePos", label: "Title", type: "seg", options: ["None", "Below", "On card"] }, { key: "tags", label: "Tags", type: "toggle" }, { key: "entitlement", label: "Entitlement badge", type: "seg", options: ["None", "Premium", "Free"] }, { key: "count", label: "Number of cards", type: "range", min: 3, max: 18 }, { key: "images", label: "Images", type: "images" }] },
     search: { label: "Search bar", hint: "Search field", icon: "search", figma: "Search Field", defaults: { query: "Cricket" }, props: [{ key: "query", label: "Query", type: "text" }] },
     detail: { label: "Title details", hint: "Artwork, metadata and actions", icon: "film", figma: "Detail Info · Title Block · Watch Button · Detail Action",
-      defaults: { type: "Series" }, props: [{ key: "type", label: "Title type", type: "seg", options: ["Movie", "Series", "Upcoming", "Premium"] }, { key: "seed", label: "Artwork", type: "shuffle" }] },
-    episodes: { label: "Episode list", hint: "Seasons and episodes", icon: "list", figma: "Episode Card · Tab Bar", defaults: { count: 4, seasonTabs: true }, props: [{ key: "seasonTabs", label: "Season tabs", type: "toggle" }, { key: "count", label: "Episodes", type: "range", min: 1, max: 8 }, { key: "seed", label: "Artwork", type: "shuffle" }] },
+      defaults: { type: "Series" }, props: [{ key: "type", label: "Title type", type: "seg", options: ["Movie", "Series", "Upcoming", "Premium"] }, { key: "images", label: "Images", type: "images" }] },
+    episodes: { label: "Episode list", hint: "Seasons and episodes", icon: "list", figma: "Episode Card · Tab Bar", defaults: { count: 4, seasonTabs: true }, props: [{ key: "seasonTabs", label: "Season tabs", type: "toggle" }, { key: "count", label: "Episodes", type: "range", min: 1, max: 8 }, { key: "images", label: "Images", type: "images" }] },
     plans: { label: "Plans", hint: "Subscription plan picker", icon: "crown", figma: "Plan Card · List / Tier · Pay Bar",
       defaults: { style: "Tier", count: 3, highlight: 1 }, props: [{ key: "style", label: "Style", type: "seg", options: ["Tier", "List"] }, { key: "count", label: "Plans", type: "seg", options: [2, 3] }, { key: "highlight", label: "Recommended plan", type: "seg", options: [0, 1, 2], labels: ["1st", "2nd", "3rd"] }] },
   };
@@ -104,12 +104,50 @@
   // ------------------------------------------------------------------ state
   const fresh = () => {
     const pages = Object.keys(TEMPLATES).map((k) => ({ id: k, kind: PAGE_KIND[k], ...TEMPLATES[k]() }));
-    return { v: 1, brand: { preset: "quickplay", ...clone(BRANDS.quickplay), logo: null }, appearance: "dark", treatment: "static", device: "mobile", orientation: "portrait", zoom: "fit", nav: { bottomNav: "Solid", topBar: "Transparent", webNav: "Side nav (collapsed)" }, pages, pageId: "home", selected: null, preview: false };
+    return { v: 1, library: [], brand: { preset: "quickplay", ...clone(BRANDS.quickplay), logo: null }, appearance: "dark", treatment: "static", device: "mobile", orientation: "portrait", zoom: "fit", nav: { bottomNav: "Solid", topBar: "Transparent", webNav: "Side nav (collapsed)" }, pages, pageId: "home", selected: null, preview: false };
   };
   let S = null;
   const page = () => S.pages.find((p) => p.id === S.pageId) || S.pages[0];
   const sel = () => page().blocks.find((b) => b.id === S.selected);
   const ctx = () => ({ device: S.device, orientation: S.device === "tablet" ? S.orientation : DEVICES[S.device].size.portrait ? "portrait" : "landscape", brand: S.brand, page: page(), bottomNav: S.nav.bottomNav, topBar: S.nav.topBar, webNav: S.nav.webNav });
+
+  // ------------------------------------------------------------------ uploaded images (IndexedDB, downscaled in the browser)
+  const MEM = {};
+  const idb = {
+    p: null,
+    db() { return (this.p ||= new Promise((res, rej) => { const r = indexedDB.open("qp-builder", 1); r.onupgradeneeded = () => r.result.createObjectStore("images", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+    async put(rec) { MEM[rec.id] = rec; try { const db = await this.db(); await new Promise((res, rej) => { const tx = db.transaction("images", "readwrite"); tx.objectStore("images").put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch { /* memory only */ } },
+    async all() { try { const db = await this.db(); return await new Promise((res, rej) => { const r = db.transaction("images").objectStore("images").getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch { return Object.values(MEM); } },
+  };
+  function registerImg(rec) { MEM[rec.id] = rec; R.IMG.byId[rec.id] = { url: URL.createObjectURL(rec.blob), title: rec.title || "", sub: rec.sub || "", w: rec.w, h: rec.h }; }
+  const niceTitle = (name) => { const t = name.replace(/\.[^.]+$/, "").replace(/[_]+|-(?=\S)/g, " ").replace(/\s+/g, " ").trim(); return /^(img|dsc|image|screenshot|photo|pxl|whatsapp)\b|^[\d\s]+$|^[0-9a-f\s]{12,}$/i.test(t) ? "" : t.replace(/\b\w/g, (c) => c.toUpperCase()); };
+  async function makeImage(file) {
+    const bmp = await createImageBitmap(file);
+    const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.86));
+    const rec = { id: "img_" + uid() + uid(), blob, title: niceTitle(file.name || ""), w, h };
+    await idb.put(rec); registerImg(rec); return rec.id;
+  }
+  async function uploadImages(files, target) {
+    files = [...files].filter((f) => /^image\//.test(f.type)).slice(0, 80);
+    if (!files.length) { toast("Choose image files (JPG, PNG or WebP)"); return; }
+    toast(`Adding ${files.length} image${files.length > 1 ? "s" : ""}…`);
+    const ids = [];
+    for (const f of files) { try { ids.push(await makeImage(f)); } catch { /* unreadable file */ } }
+    if (target === "library") S.library = [...(S.library || []), ...ids];
+    else { const b = page().blocks.find((x) => x.id === target); if (b) b.images = [...(b.images || []), ...ids]; }
+    commit(); refresh(); renderImgLib();
+    toast(`${ids.length} image${ids.length === 1 ? "" : "s"} added${ids.length < files.length ? ` · ${files.length - ids.length} couldn't be read` : ""}`);
+  }
+  const usedImageIds = () => new Set([...(S.library || []), ...S.pages.flatMap((p) => p.blocks.flatMap((b) => b.images || []))]);
+  function renderImgLib() {
+    const ids = (S.library || []).filter((id) => R.IMG.byId[id]);
+    const canAdd = sel() && BLOCKS[sel().kind].props.some((p) => p.type === "images");
+    $("#imgLib").innerHTML = (ids.length ? `<div class="im-grid">${ids.map((id) => { const im = R.IMG.byId[id]; return `<div class="im-th sm" title="${esc(im.title || "Untitled")}${canAdd ? " · click to add to the selected component" : ""}"><span data-lib-add="${id}" style="background-image:url('${im.url}')"></span><button data-lib-del="${id}" title="Remove from library">×</button></div>`; }).join("")}</div>` : `<p class="muted small">No images yet. The app shows sample artwork until you add your own.</p>`)
+      + `<div class="row"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="library" hidden></label>${ids.length ? '<button class="btn ghost sm" id="libClear">Clear</button>' : ""}</div>`
+      + `<p class="muted small">${ids.length ? `${ids.length} image${ids.length > 1 ? "s" : ""}. They replace the sample artwork everywhere a component has no images of its own: portrait images go on posters, landscape images on wide cards.${canAdd ? " Click one to add it to the selected component." : ""}` : "Your default images. You can also drop image files onto any component on the screen."}</p>`;
+  }
 
   // history
   const hist = { past: [], future: [] };
@@ -144,6 +182,7 @@
   // ------------------------------------------------------------------ rendering: canvas
   function screenSize() { const d = DEVICES[S.device]; return S.device === "tablet" ? d.size[S.orientation] : (d.size.portrait || d.size.landscape); }
   function renderCanvas() {
+    R.IMG.library = S.library || [];
     const c = ctx(), p = page(), [W, H] = screenSize();
     const blocks = p.blocks.map((b, i) => {
       const def = BLOCKS[b.kind]; if (!def) return "";
@@ -224,7 +263,13 @@
     else if (p.type === "select") input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
     else if (p.type === "text") input = `<input type="text" data-k="${p.key}" value="${esc(val ?? "")}" placeholder="${esc(p.placeholder || "")}">`;
     else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" value="${val}"><output>${val}</output></div>`;
-    else if (p.type === "shuffle") input = `<button class="btn ghost" data-shuffle="1">${icon("settings")} Shuffle artwork</button>`;
+    else if (p.type === "images") {
+      const ids = (b.images || []).filter((id) => R.IMG.byId[id]), lib = (S.library || []).filter((id) => R.IMG.byId[id]).length;
+      const what = b.kind === "hero" ? "slide" : b.kind === "rail" || b.kind === "grid" ? "card" : b.kind === "episodes" ? "episode" : null;
+      input = (ids.length ? `<div class="im-grid">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span data-img-act="title" data-i="${i}" style="background-image:url('${im.url}')"></span><small>${i + 1}</small><button data-img-act="del" data-i="${i}" title="Remove">×</button>${i ? `<button class="mv l" data-img-act="left" data-i="${i}" title="Move earlier">‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" data-img-act="right" data-i="${i}" title="Move later">›</button>` : ""}</div>`; }).join("")}</div>` : "")
+        + `<div class="row"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="block" hidden></label>${ids.length ? '<button class="btn ghost sm" data-img-act="clear">Remove all</button>' : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
+        + `<small class="fl-h">${ids.length ? (what ? `${what[0].toUpperCase() + what.slice(1)} 1 uses image 1, ${what} 2 uses image 2, and so on; they repeat if there are more ${what}s than images.` : "Uses the first image.") : lib ? "Using your image library. Upload here to choose this component's own images." : "Showing sample artwork. Upload images here, or drop image files onto this component on the screen."}</small>`;
+    }
     const inline = p.type === "toggle";
     return `<div class="fld${inline ? " inline" : ""}"><span class="fl-l">${esc(p.label)}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
   }
@@ -258,8 +303,8 @@
       ${custom ? `<p class="muted small">Changing any option below Card style switches it to Custom.</p>` : ""}
       <div class="figma-ref">${icon("grid")}<span>Built from <b>${esc(def.figma)}</b> in QP OTT Components.</span></div>`;
   }
-  function renderAll() { renderTop(); renderPages(); renderLibrary(); renderLayers(); renderProps(); renderCanvas(); }
-  const refresh = () => { renderLayers(); renderProps(); renderCanvas(); renderPages(); renderTop(); };
+  function renderAll() { renderImgLib(); renderTop(); renderPages(); renderLibrary(); renderLayers(); renderProps(); renderCanvas(); }
+  const refresh = () => { renderImgLib(); renderLayers(); renderProps(); renderCanvas(); renderPages(); renderTop(); };
 
   // ------------------------------------------------------------------ mutations
   function setProp(key, value) {
@@ -311,14 +356,32 @@
     const o = { ...S, selected: null, preview: false, brand: { ...S.brand, logo: S.brand.logo && S.brand.logo.length < 3000 ? S.brand.logo : null } };
     const url = location.origin + location.pathname + "#s=" + (await pack(o));
     try { await navigator.clipboard.writeText(url); toast("Share link copied"); } catch { prompt("Copy this link", url); }
-    if (S.brand.logo && !o.brand.logo) toast("Link copied — uploaded logo isn't included in links");
+    if (usedImageIds().size || (S.brand.logo && !o.brand.logo)) toast("Link copied · uploaded images and logos aren't in links, so use Export to send them");
   }
-  function exportJson() {
+  const toDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+  async function exportJson() {
     const out = { app: S.brand.name, generatedBy: "QP OTT App Builder", designSystem: "QP OTT Components (Figma) · https://qp-ott-repo.vercel.app", brand: { preset: S.brand.preset, name: S.brand.name, color: S.brand.color }, appearance: S.appearance, treatment: S.treatment, navigation: S.nav,
       pages: S.pages.map((p) => ({ name: p.name, inNavigation: p.inNav, components: p.blocks.map(({ id, seed, ...rest }) => ({ component: BLOCKS[rest.kind].label, figma: BLOCKS[rest.kind].figma, ...rest })) })) };
-    const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (S.brand.name || "app").replace(/[^\w-]+/g, "-").toLowerCase() + "-app-config.json"; a.click();
-    toast("Configuration downloaded");
+    const used = usedImageIds(), recs = (await idb.all()).filter((r) => used.has(r.id));
+    out.images = {};
+    for (const r of recs) out.images[r.id] = { title: r.title, w: r.w, h: r.h, data: await toDataUrl(r.blob) };
+    out.builderState = { ...S, selected: null, preview: false };
+    const blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (S.brand.name || "app").replace(/[^\w-]+/g, "-").toLowerCase() + "-app.json"; a.click();
+    toast(recs.length ? `App downloaded with ${recs.length} image${recs.length > 1 ? "s" : ""} · open it later with Import` : "App downloaded · open it later with Import");
+  }
+  async function importJson(file) {
+    try {
+      const o = JSON.parse(await file.text());
+      if (!o.builderState || !o.builderState.pages) throw new Error("not an app file");
+      for (const [id, im] of Object.entries(o.images || {})) {
+        if (R.IMG.byId[id]) continue;
+        const blob = await (await fetch(im.data)).blob(), rec = { id, blob, title: im.title || "", w: im.w, h: im.h };
+        await idb.put(rec); registerImg(rec);
+      }
+      S = { ...fresh(), ...o.builderState, selected: null, preview: false }; commit(); renderAll();
+      toast(`Opened ${S.brand.name || "app"}`);
+    } catch { toast("That file isn't an App Builder export"); }
   }
 
   // ------------------------------------------------------------------ events
@@ -337,6 +400,19 @@
       if (t.dataset.brand) { const k = t.dataset.brand; S.brand = { ...S.brand, preset: k, ...(k === "custom" ? { theme: "quickplay-base", name: S.brand.preset === "custom" ? S.brand.name : BRANDS.custom.name, color: S.brand.preset === "custom" ? S.brand.color : BRANDS.custom.color, mark: "letter" } : clone(BRANDS[k])) }; commit(); renderAll(); return; }
       if (t.dataset.k && t.closest(".seg")) { const b = sel(); const p = b && BLOCKS[b.kind].props.find((x) => x.key === t.dataset.k); const opts = p && (typeof p.options === "function" ? p.options(ctx()) : p.options); const raw = t.dataset.v; const v = opts && typeof opts[0] === "number" ? Number(raw) : raw; setProp(t.dataset.k, v); return; }
       if (t.id === "newPage") return addPage();
+      if (t.dataset.imgAct) {
+        const b = sel(); if (!b) return; const ids = (b.images || []).filter((id) => R.IMG.byId[id]), i = Number(t.dataset.i), a = t.dataset.imgAct;
+        if (a === "del") ids.splice(i, 1);
+        if (a === "left" && i > 0) [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]];
+        if (a === "right" && i < ids.length - 1) [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]];
+        if (a === "clear") ids.length = 0;
+        if (a === "title") { const im = R.IMG.byId[ids[i]], v = prompt("Title shown on the card", im.title || ""); if (v == null) return; im.title = v.trim(); const rec = MEM[ids[i]]; if (rec) { rec.title = im.title; idb.put(rec); } renderCanvas(); toast("Title updated"); return; }
+        b.images = ids; commit(); refresh(); return;
+      }
+      if (t.dataset.libAdd) { const b = sel(); if (!b || !BLOCKS[b.kind].props.some((p) => p.type === "images")) { toast("Select a hero, rail, grid or detail on the screen first"); return; } b.images = [...(b.images || []), t.dataset.libAdd]; commit(); refresh(); toast("Image added to " + BLOCKS[b.kind].label); return; }
+      if (t.dataset.libDel) { S.library = (S.library || []).filter((id) => id !== t.dataset.libDel); commit(); refresh(); return; }
+      if (t.id === "libClear") { S.library = []; commit(); refresh(); toast("Library cleared · Ctrl+Z to undo"); return; }
+      if (t.id === "importBtn") { $("#importIn").click(); return; }
       if (t.id === "pageUp" || t.id === "pageDown") { const i = S.pages.indexOf(page()), j = i + (t.id === "pageUp" ? -1 : 1); if (j < 0 || j >= S.pages.length) return; [S.pages[i], S.pages[j]] = [S.pages[j], S.pages[i]]; commit(); refresh(); return; }
       if (t.id === "dupPage") { const p = page(), c2 = { ...clone(p), id: "p" + uid(), name: uniqueName(p.name + " copy") }; c2.blocks.forEach((b) => (b.id = uid())); S.pages.splice(S.pages.indexOf(p) + 1, 0, c2); S.pageId = c2.id; S.selected = null; commit(); renderAll(); toast("Page duplicated"); return; }
       if (t.id === "delPage") { const p = page(); if (S.pages.length < 2 || !confirm(`Delete the page "${p.name}"? You can undo this.`)) return; const i = S.pages.indexOf(p); S.pages.splice(i, 1); S.pageId = (S.pages[i] || S.pages[i - 1]).id; S.selected = null; commit(); renderAll(); toast("Page deleted · Ctrl+Z to undo"); return; }
@@ -372,6 +448,8 @@
       if (t.dataset.pageK === "name" || t.dataset.brandK) { commit(); refresh(); return; }
       if (t.id === "brandSel") { $(`[data-brand="${t.value}"]`) ? $(`[data-brand="${t.value}"]`).click() : (() => { S.brand = { ...S.brand, preset: t.value, ...clone(BRANDS[t.value]) }; commit(); renderAll(); })(); return; }
       if (t.id === "treatSel") { S.treatment = t.value; commit(); renderAll(); return; }
+      if (t.dataset.upload && t.files.length) { uploadImages(t.files, t.dataset.upload === "library" ? "library" : S.selected); t.value = ""; return; }
+      if (t.id === "importIn" && t.files[0]) { importJson(t.files[0]); t.value = ""; return; }
       if (t.id === "logoIn" && t.files[0]) { const f = t.files[0]; if (f.size > 400000) { toast("Logo too large (max 400 KB)"); return; } const r = new FileReader(); r.onload = () => { S.brand.logo = r.result; commit(); refresh(); }; r.readAsDataURL(f); }
     });
     // drag & drop: library -> canvas/layers, layers reorder
@@ -386,6 +464,18 @@
       else if (drag.move != null) { const [m] = p.blocks.splice(drag.move, 1); if (drag.move < at) at -= 1; p.blocks.splice(at, 0, m); S.selected = m.id; commit(); refresh(); }
       drag = null;
     });
+    const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+    document.addEventListener("dragover", (e) => { if (!hasFiles(e)) return; const blk = e.target.closest("#screen .blk"), lib = e.target.closest("#imgLibSec"); $$(".drop-files").forEach((x) => x.classList.remove("drop-files")); const tgt = blk || lib; if (tgt) { e.preventDefault(); tgt.classList.add("drop-files"); } }, true);
+    document.addEventListener("drop", (e) => {
+      if (!hasFiles(e)) return; $$(".drop-files").forEach((x) => x.classList.remove("drop-files"));
+      const blk = e.target.closest("#screen .blk"), lib = e.target.closest("#imgLibSec"); if (!blk && !lib) return;
+      e.preventDefault(); e.stopPropagation();
+      if (lib) return uploadImages(e.dataTransfer.files, "library");
+      const b = page().blocks.find((x) => x.id === blk.dataset.id);
+      if (!BLOCKS[b.kind].props.some((p) => p.type === "images")) { toast(BLOCKS[b.kind].label + " has no images"); return; }
+      S.selected = b.id; uploadImages(e.dataTransfer.files, b.id);
+    }, true);
+    document.addEventListener("dragleave", (e) => { if (hasFiles(e) && !e.relatedTarget) $$(".drop-files").forEach((x) => x.classList.remove("drop-files")); });
     document.addEventListener("dragend", () => { drag = null; $$(".drop-before").forEach((x) => x.classList.remove("drop-before")); });
     document.addEventListener("keydown", (e) => {
       const typing = /input|textarea|select/i.test(document.activeElement.tagName);
@@ -411,6 +501,7 @@
     if (m) { try { loaded = await unpack(m[1]); history.replaceState(null, "", location.pathname); } catch { /* bad link */ } }
     if (!loaded) { try { loaded = JSON.parse(store.get("state") || "null"); } catch { loaded = null; } }
     S = loaded && loaded.v === 1 && loaded.pages ? { ...fresh(), ...loaded, selected: null, preview: false } : fresh();
+    try { for (const rec of await idb.all()) registerImg(rec); } catch { /* no stored images */ }
     lastSnap = snapshot();
     bind(); renderAll();
     if (!store.get("seenHelp")) { $("#help").hidden = false; store.set("seenHelp", "1"); }

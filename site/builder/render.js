@@ -66,8 +66,32 @@
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="n"><feTurbulence baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0"/></filter></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${shapes}<rect width="${w}" height="${h}" filter="url(#n)"/></svg>`;
     return (artCache[key] = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`);
   }
-  const art = (i, ratio, cls = "", inner = "") => `<div class="art ${cls}" style="background-image:${artSvg(i, ratio)}">${inner}</div>`;
-  const titleOf = (i) => TITLES[i % TITLES.length];
+  // ---- uploaded images: a component's own images first (image n -> card n), then the shared library
+  const IMG = { byId: {}, library: [] };
+  let CUR = null; // block being rendered
+  const orient = (im) => (im.w > im.h * 1.1 ? "land" : im.h > im.w * 1.1 ? "port" : "square");
+  function pickImg(b, off, ratio) {
+    if (!b) return null;
+    const own = (b.images || []).filter((id) => IMG.byId[id]);
+    if (own.length) return IMG.byId[own[((off % own.length) + own.length) % own.length]];
+    if (b.useLibrary === false) return null;
+    const lib = IMG.library.filter((id) => IMG.byId[id]);
+    if (!lib.length) return null;
+    const want = !ratio ? null : ratio === "16:9" || ratio === "21:9" || ratio === "4:3" ? "land" : ratio === "1:1" ? null : "port";
+    let sub = want ? lib.filter((id) => orient(IMG.byId[id]) === want) : lib;
+    if (!sub.length) sub = lib;
+    return IMG.byId[sub[(((b.seed || 0) * 5 + off) % sub.length + sub.length) % sub.length]];
+  }
+  const art = (i, ratio, cls = "", inner = "") => {
+    const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ratio);
+    if (im) return `<div class="art is-photo ${cls}" style="background-image:url('${im.url}')">${inner}</div>`;
+    return `<div class="art ${cls}" style="background-image:${artSvg(i, ratio)}">${inner}</div>`;
+  };
+  const titleOf = (i, ratio) => {
+    const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ratio);
+    const base = TITLES[((i % TITLES.length) + TITLES.length) % TITLES.length];
+    return im && im.title ? [im.title, im.sub || base[1]] : base;
+  };
   const palOf = (i) => PAL[i % PAL.length];
 
   // ------------------------------------------------------------------ small parts
@@ -88,7 +112,7 @@
     return `width:var(--qp-size-card-16x9-${s}-width);height:var(--qp-size-card-16x9-${s}-height)`;
   }
   function card(b, i, ctx) {
-    const type = b.type, k = b.seed + i, [t, sub] = titleOf(k);
+    const type = b.type, k = b.seed + i, [t, sub] = titleOf(k, RATIO[type]);
     const size = type === "Feature" ? (b.size === "S" ? "L" : "XL") : type === "Big Portrait" ? (b.size === "S" ? "L" : "XL") : b.size;
     const dims = cardSize(type, size);
     const ratio = RATIO[type];
@@ -128,7 +152,7 @@
   }
 
   function heroInfo(b, align, ctx, compact) {
-    const i = b.seed, [t] = titleOf(i);
+    const i = b.seed, [t] = titleOf(i, ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
     const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
     const meta = { Default: "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
     const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
@@ -197,7 +221,7 @@
     return `<section class="b-search"><div class="q-search">${icon("search")}<span>${esc(b.query || "")}</span>${b.query ? '<i class="x">×</i>' : ""}</div></section>`;
   }
   function detail(b, ctx) {
-    const s = b.seed, [t, sub] = titleOf(s), portrait = ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait");
+    const s = b.seed, [t, sub] = titleOf(s, "16:9"), portrait = ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait");
     const cta = { Movie: btn("Watch now", "primary", "play", "lg"), Series: btn("Resume S1 E3", "primary", "play", "lg"), Upcoming: btn("Remind me", "secondary", "bell", "lg"), Premium: btn("Subscribe to watch", "premium", "crown", "lg") }[b.type];
     const acts = [["plus", "My List"], ["thumb", "Like"], ["download", "Download"], ["share", "Share"]].map(([ic, l]) => `<span class="d-act">${icon(ic)}<small>${l}</small></span>`).join("");
     return `<section class="b-detail ${portrait ? "is-portrait" : "is-landscape"}">${art(s, "16:9", "d-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}<div class="d-body"><div class="h-title">${esc(t)}</div><div class="d-ratings"><span>${icon("star")} IMDb 8.4</span><span>${icon("thumb")} 92%</span><span class="pill">U/A 13+</span><span class="pill">4K</span><span class="pill">Dolby Atmos</span></div><div class="h-meta">${esc(sub)} · English, Hindi · ${b.type === "Series" ? "2 Seasons" : "2h 14m"}</div><div class="d-cta">${cta}</div><p class="h-desc">A gripping story of ambition and loyalty across three generations of a family that runs the city's oldest cinema.</p><div class="d-acts">${acts}</div></div></section>`;
@@ -213,7 +237,8 @@
     return `<section class="b-plans st-tier">${list.map(([n, p, per, f], i) => `<div class="pl-tier${i === b.highlight ? " on" : ""}">${i === b.highlight ? '<span class="pl-ribbon">MOST POPULAR</span>' : ""}<b class="pl-name">${n}</b><div class="pl-price"><b>${p}</b><span>${per}</span></div><ul>${f.map((x) => `<li>${icon("check")}${esc(x)}</li>`).join("")}</ul>${btn(i === b.highlight ? "Subscribe" : "Choose", i === b.highlight ? "primary" : "secondary", null)}</div>`).join("")}</section>`;
   }
 
-  const RENDER = { hero, rail, chips, banner, grid, search, detail, episodes, plans };
+  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, plans };
+  const RENDER = Object.fromEntries(Object.entries(RAW).map(([k, fn]) => [k, (b, ctx) => { CUR = b; try { return fn(b, ctx); } finally { CUR = null; } }]));
 
   // ------------------------------------------------------------------ app chrome
   const NAV_ICONS = { home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", mylist: "list", search: "search", detail: "film", plans: "crown", live: "live", custom: "grid" };
@@ -241,5 +266,5 @@
     return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side">${logo(brand, !expanded)}<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span><span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}<span class="sn-flex"></span><span class="tb-avatar"></span></nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
   }
 
-  window.QPRender = { RENDER, HERO_LAYOUTS, chrome, icon, esc, TITLES, PAL, artSvg };
+  window.QPRender = { IMG, pickImg, RENDER, HERO_LAYOUTS, chrome, icon, esc, TITLES, PAL, artSvg };
 })();

@@ -2,6 +2,15 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 0.12.0 — 21 Dec 2026
+
+- **App Builder: your own images.**
+  - **Images library** in the left panel: upload images once and they replace the sample artwork across the app. Portrait images go on posters and landscape images on wide cards.
+  - **Images on each component:** heroes, rails, grids, title details, episode lists and ad banners can each have their own images. Image 1 goes on card or slide 1, and so on. Images can be reordered, renamed (the name becomes the card title) or removed.
+  - **Drag and drop:** drop image files onto any component on the screen, or onto the library.
+  - **Storage:** images are downscaled in the browser and kept there.
+  - **Export and Import:** Export now includes the images, and Import opens an exported app again. Share links still carry only the layout.
+
 ## 0.11.0 — 18 Dec 2026
 
 - **App Builder** at `/builder/` on the docs site: a client-facing tool for composing an OTT app from the design system.
