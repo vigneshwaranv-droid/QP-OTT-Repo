@@ -2,6 +2,18 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.5.0 — 21 Dec 2026
+
+- **Client Studio: content can differ by device.** Every component, including the top bar and navigation, keeps shared content plus per-device changes.
+  - Edits save to the device you're previewing by default. Example: hide the hero title on Mobile and keep it on Tablet. *Changes apply to → All devices* sets the shared value instead.
+  - A field with its own value on this device is highlighted and shows a "Mobile only ↺" badge. Click the badge to go back to the shared value.
+  - **Use Mobile values everywhere** and **Reset Mobile to shared** handle a whole component at once.
+  - **Show on [device]** hides a component on one device. In the editor it appears as a dashed placeholder; in Present mode and client links it's left out.
+- **Notes on every component** for development, design, requirements and questions.
+  - Each note can be for all devices or one, and shows its author and time. Notes can be resolved, reopened or deleted.
+  - Open notes show as a yellow count on the component in the editor and in Layers. Page settings list all open notes on the page.
+  - Notes never appear in Present mode, and the view-only link API removes them.
+
 ## 1.4.0 — 21 Dec 2026
 
 - **Hero carousel: 5 styles on every device.**

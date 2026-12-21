@@ -92,6 +92,9 @@ module.exports = async (req, res) => {
       const d = JSON.parse(raw);
       if (!d.share || !d.share.enabled) return send(res, 404, { error: "This link isn't active." });
       const { share, ...doc } = d; // share token not exposed
+      const strip = (b) => { if (b && b.notes) delete b.notes; }; // internal notes never go to client links
+      for (const p of doc.pages || []) for (const b of p.blocks || []) strip(b);
+      if (doc.chrome) Object.values(doc.chrome).forEach(strip);
       return send(res, 200, { doc });
     }
 

@@ -124,9 +124,17 @@
     const id = (styles || {})[device] || list[0].id;
     return list.find((s) => s.id === id) || list[0];
   }
+  // content is shared, with per-device overrides in b.over[device]; an edit goes to the current device unless "All devices" is chosen
+  const eff = (b, dev) => ({ ...((K.COMPONENTS[b.kind] || {}).defaults || {}), ...b, ...((b.over && b.over[dev]) || {}) });
+  const getVal = (b, key) => eff(b, UI.device)[key];
+  function setVal(b, key, val) {
+    if (UI.scope === "all") { b[key] = val; if (b.over) for (const d of Object.keys(b.over)) { delete b.over[d][key]; if (!Object.keys(b.over[d]).length) delete b.over[d]; } return; }
+    b.over = b.over || {}; b.over[UI.device] = { ...(b.over[UI.device] || {}), [key]: val };
+  }
+  const overriddenOn = (b, key) => Object.keys(b.over || {}).filter((d) => key in b.over[d]);
   function renderBlock(b, ctx) {
     const def = K.COMPONENTS[b.kind]; if (!def) return "";
-    const m = { ...def.defaults, ...b, ...styleFor(b.kind, b.styles, ctx.device).preset, ...(def.fixed || {}) };
+    const m = { ...eff(b, ctx.device), ...styleFor(b.kind, b.styles, ctx.device).preset, ...(def.fixed || {}) };
     if (def.base === "rail") { m.tags = !!m.tagText && m.tagText !== "None"; m.tagText = m.tagText === "None" ? "New Release" : m.tagText; }
     return R.RENDER[def.base](m, ctx);
   }
@@ -147,12 +155,12 @@
   function paint(el, { pg, device, orientation, mode, selectable }) {
     const ori = orientationOf(device, orientation), [W, H] = device === "tablet" ? DEV.tablet.size[ori] : DEV[device].size.portrait || DEV[device].size.landscape;
     const tb = D.chrome.topbar, nv = D.chrome.nav;
-    const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, top: { ...tb, style: styleFor("topbar", tb.styles, device).preset.top }, nav: { ...nv, style: styleFor("nav", nv.styles, device).preset.nav } };
+    const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, top: { ...eff(tb, device), style: styleFor("topbar", tb.styles, device).preset.top }, nav: { ...eff(nv, device), style: styleFor("nav", nv.styles, device).preset.nav } };
     el.setAttribute("data-qp-theme", "quickplay-base-" + mode); el.setAttribute("data-qp-device", DEV[device].mode);
     for (const a of ["actions", "surfaces", "badges"]) el.setAttribute("data-qp-" + a, finishBase(D.brand));
-    el.setAttribute("style", `width:${W}px;height:${H}px;--qs-logo-scale:${(Number(tb.logoScale) || 100) / 100};${themeVars(D.brand, mode)}`);
+    el.setAttribute("style", `width:${W}px;height:${H}px;--qs-logo-scale:${(Number(eff(tb, device).logoScale) || 100) / 100};${themeVars(D.brand, mode)}`);
     el.className = `screen dev-${device} ori-${ori}`;
-    const blocks = pg.blocks.map((b, i) => `<div class="blk${selectable && b.id === UI.selected ? " is-sel" : ""}" data-id="${b.id}">${renderBlock(b, { ...ctx, firstRail: K.COMPONENTS[b.kind]?.base === "rail" && pg.blocks.findIndex((x) => K.COMPONENTS[x.kind]?.base === "rail") === i })}</div>`).join("");
+    const blocks = pg.blocks.map((b, i) => eff(b, device).hidden ? (selectable ? `<div class="blk is-hidden${b.id === UI.selected ? " is-sel" : ""}" data-id="${b.id}"><div class="hid-ph">${icon(K.COMPONENTS[b.kind].icon)}<span>${esc(K.COMPONENTS[b.kind].label)} is hidden on ${DEV[device].label}</span></div></div>` : "") : `<div class="blk${selectable && b.id === UI.selected ? " is-sel" : ""}${(b.notes || []).some((n) => !n.done) && selectable ? " has-notes" : ""}" data-id="${b.id}"${selectable && (b.notes || []).some((n) => !n.done) ? ` data-notes="${(b.notes || []).filter((n) => !n.done).length}"` : ""}>${renderBlock(b, { ...ctx, firstRail: K.COMPONENTS[b.kind]?.base === "rail" && pg.blocks.findIndex((x) => K.COMPONENTS[x.kind]?.base === "rail") === i })}</div>`).join("");
     el.innerHTML = R.chrome(ctx, D.pages.includes(pg) ? navPages() : [pg, ...navPages()].filter((x, i, a) => a.indexOf(x) === i), pg.id, blocks || (selectable ? `<div class="empty-page"><b>Start building ${esc(pg.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "cw", "portrait", "heading", "form", "list", "buttons", "onboarding"].map((k) => `<button data-add="${k}">${icon(K.COMPONENTS[k].icon)}${esc(K.COMPONENTS[k].label)}</button>`).join("")}</div></div>` : ""));
     restoreSlides(el);
     if (selectable && /^chrome:/.test(UI.selected || "")) { const c = el.querySelector(`[data-chrome="${UI.selected.slice(7)}"]`); if (c) c.classList.add("is-sel"); }
@@ -454,7 +462,7 @@
     const p = page(); if (!p) { $("#layers").innerHTML = `<p class="muted">No page yet.</p>`; return; }
     const appRow = (k) => { const c = D.chrome[k], d = K.COMPONENTS[k]; return `<div class="ly app-wide${UI.selected === "chrome:" + k ? " on" : ""}" data-sel="chrome:${k}">${icon(d.icon)}<span class="ly-name">${esc(d.label)}</span><small title="Shared by all pages">${esc(styleFor(k, c.styles, UI.device).name)}</small></div>`; };
     const showBars = p.chrome !== "none";
-    $("#layers").innerHTML = (showBars ? appRow("topbar") + '<div class="ly-sep"></div>' : "") + p.blocks.map((b, i) => { const d = K.COMPONENTS[b.kind]; const st = styleFor(b.kind, b.styles, UI.device); return `<div class="ly${b.id === UI.selected ? " on" : ""}" data-sel="${b.id}" draggable="true" data-idx="${i}"><span class="grip">⋮⋮</span>${icon(d.icon)}<span class="ly-name">${esc(b.title && d.base === "rail" ? b.title : d.label)}</span><small>${esc(st.name)}</small></div>`; }).join("") + (p.blocks.length ? "" : `<p class="muted small">No components on this page yet.</p>`) + (showBars ? '<div class="ly-sep"></div>' + appRow("nav") : "");
+    $("#layers").innerHTML = (showBars ? appRow("topbar") + '<div class="ly-sep"></div>' : "") + p.blocks.map((b, i) => { const d = K.COMPONENTS[b.kind]; const st = styleFor(b.kind, b.styles, UI.device); return `<div class="ly${b.id === UI.selected ? " on" : ""}" data-sel="${b.id}" draggable="true" data-idx="${i}"><span class="grip">⋮⋮</span>${icon(d.icon)}<span class="ly-name">${esc(b.title && d.base === "rail" ? b.title : d.label)}</span>${eff(b, UI.device).hidden ? `<small class="ly-hid" title="Hidden on ${DEV[UI.device].label}">hidden</small>` : ""}${(b.notes || []).some((n) => !n.done) ? `<small class="ly-note" title="Open notes">● ${(b.notes || []).filter((n) => !n.done).length}</small>` : ""}${Object.keys(b.over || {}).length ? `<small class="ly-ovr" title="Has device-specific content">◐</small>` : ""}<small>${esc(st.name)}</small></div>`; }).join("") + (p.blocks.length ? "" : `<p class="muted small">No components on this page yet.</p>`) + (showBars ? '<div class="ly-sep"></div>' + appRow("nav") : "");
   }
   function renderCanvas() {
     if (UI.view !== "build") return;
@@ -490,7 +498,7 @@
       ${total <= 4 ? `<p class="muted small">One style per device so far. Styles added to the Figma style repo appear in these menus.</p>` : ""}</div>`;
   }
   function field(p, b) {
-    const val = b[p.key], opts = p.options, lab = (o, i) => (p.labels ? p.labels[i] : o);
+    const val = getVal(b, p.key), opts = p.options, lab = (o, i) => (p.labels ? p.labels[i] : o), ovr = overriddenOn(b, p.key);
     let input = "";
     if (p.type === "toggle") input = `<label class="sw"><input type="checkbox" data-k="${p.key}" ${val ? "checked" : ""}><i></i></label>`;
     else if (p.type === "seg") input = `<div class="seg">${opts.map((o, i) => `<button class="${String(o) === String(val) ? "on" : ""}" data-k="${p.key}" data-v="${esc(o)}">${esc(lab(o, i))}</button>`).join("")}</div>`;
@@ -505,12 +513,13 @@
         ${items.length > 5 ? `<small class="fl-h">Phones and tablets show the first 5. The rest appear on web and TV.</small>` : `<small class="fl-h">${items.length} of 5 on phones and tablets. Web and TV show them all.</small>`}`;
     }
     else if (p.type === "images") {
-      const K2 = p.key, ids = (b[K2] || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length, a = (x) => `data-img-key="${K2}" ${x}`;
+      const K2 = p.key, ids = (getVal(b, K2) || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length, a = (x) => `data-img-key="${K2}" ${x}`;
       input = (ids.length ? `<div class="im-grid${p.alpha ? " alpha" : ""}">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span ${a(`data-img-act="title" data-i="${i}"`)} class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><small>${i + 1}</small><button ${a(`data-img-act="del" data-i="${i}"`)} title="Remove">×</button>${i ? `<button class="mv l" ${a(`data-img-act="left" data-i="${i}"`)}>‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" ${a(`data-img-act="right" data-i="${i}"`)}>›</button>` : ""}</div>`; }).join("")}</div>` : "")
         + `<div class="row"><label class="btn ghost sm">${p.alpha ? "Upload title art" : "Upload images"}<input type="file" accept="${p.alpha ? "image/png,image/svg+xml,image/webp" : "image/*"}" multiple data-upload="block" data-img-key="${K2}" ${p.alpha ? "data-alpha=\"1\"" : ""} hidden></label>${ids.length ? `<button class="btn ghost sm" ${a('data-img-act="clear"')}>Remove all</button>` : p.alpha ? "" : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
         + (p.help ? "" : `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : R.IMG.useDefaults && R.IMG.defaults.length ? "Showing the Quickplay demo catalogue. Upload the client's artwork here, or drop files onto the component." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`);
     }
-    return `<div class="fld${p.type === "toggle" ? " inline" : ""}"><span class="fl-l">${esc(p.label)}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
+    const badge = ovr.includes(UI.device) ? `<button class="dv-badge on" data-reset-k="${p.key}" title="Only ${DEV[UI.device].label} uses this value. Click to use the same value as the other devices.">${DEV[UI.device].label} only ↺</button>` : ovr.length ? `<span class="dv-badge" title="These devices have their own value">Own value on ${ovr.map((d) => DEV[d].label).join(", ")}</span>` : "";
+    return `<div class="fld${p.type === "toggle" ? " inline" : ""}${ovr.includes(UI.device) ? " is-ovr" : ""}"><span class="fl-l">${esc(p.label)}${badge}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
   }
   function renderProps() {
     const el = $("#props"), b = sel(), p = page();
@@ -525,6 +534,7 @@
         <div class="ph"><h2>App bars</h2><span class="muted">Shared by every page</span></div>
         <div class="row wrap"><button class="btn ghost sm" data-sel="chrome:topbar">${icon("tv")} Top bar · ${esc(styleFor("topbar", D.chrome.topbar.styles, UI.device).name)}</button><button class="btn ghost sm" data-sel="chrome:nav">${icon("home")} Navigation · ${esc(styleFor("nav", D.chrome.nav.styles, UI.device).name)}</button></div>
         <p class="muted small">You can also click the top bar or navigation on the screen.</p>
+        ${pageNotes(p)}
         <div class="tip">${icon("grid")}<span>Click a component on the screen to choose its style for each device and edit its content.</span></div>`;
       return;
     }
@@ -532,9 +542,27 @@
     el.innerHTML = `<div class="ph"><h2>${esc(def.label)}</h2><span class="muted">${esc(def.hint)}</span></div>
       ${isApp(b) ? `<p class="app-note">${icon("grid")}<span>Shared by every page that shows app bars. ${esc(def.note || "")}</span></p>` : `<div class="acts"><button class="btn icon" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move up">↑</button><button class="btn icon" data-act="down" ${idx === p.blocks.length - 1 ? "disabled" : ""} title="Move down">↓</button><button class="btn icon" data-act="dup" title="Duplicate">⧉</button><button class="btn danger" data-act="del">Delete</button></div>`}
       ${styleSection(b.kind, b.styles)}
-      <div class="ph"><h2>Content</h2><span class="muted">The same on every device</span></div>
-      ${def.content.filter((c) => !c.when || c.when(b)).map((c) => field(c, b)).join("")}
+      <div class="ph"><h2>Content</h2><span class="muted">Shared, with changes per device</span></div>
+      <div class="scope"><span>Changes apply to</span><div class="seg sm">${[["device", `${DEV[UI.device].label} only`], ["all", "All devices"]].map(([k, l]) => `<button class="${(UI.scope || "device") === k ? "on" : ""}" data-scope="${k}">${l}</button>`).join("")}</div></div>
+      ${isApp(b) ? "" : `<div class="fld inline${overriddenOn(b, "hidden").includes(UI.device) ? " is-ovr" : ""}"><span class="fl-l">Show on ${DEV[UI.device].label}</span><label class="sw"><input type="checkbox" data-show-dev ${eff(b, UI.device).hidden ? "" : "checked"}><i></i></label></div>`}
+      ${def.content.filter((c) => !c.when || c.when(eff(b, UI.device))).map((c) => field(c, b)).join("")}
+      ${Object.keys((b.over || {})[UI.device] || {}).filter((k) => k !== "hidden").length ? `<div class="row wrap"><button class="btn ghost sm" data-ovr-apply>Use ${DEV[UI.device].label} values everywhere</button><button class="btn ghost sm" data-ovr-clear>Reset ${DEV[UI.device].label} to shared</button></div>` : ""}
+      ${notesSection(b)}
       <div class="figma-ref">${icon("grid")}<span>Built from <b>${esc(def.figma)}</b>.</span></div>`;
+  }
+  // notes for developers, designers and stakeholders, kept on each component (never shown on client links)
+  const NOTE_TYPES = [["dev", "Development"], ["design", "Design"], ["req", "Requirement"], ["question", "Question"]];
+  function notesSection(b) {
+    const ns = b.notes || [], open = ns.filter((n) => !n.done).length;
+    return `<div class="notes"><div class="ph"><h2>Notes</h2><span class="muted">${ns.length ? `${open} open · ${ns.length - open} resolved` : "For development, design and requirements"}</span></div>
+      ${ns.map((n) => `<div class="note t-${n.type}${n.done ? " done" : ""}"><div class="n-h"><span class="n-type">${esc((NOTE_TYPES.find(([k]) => k === n.type) || [0, "Note"])[1])}</span>${n.device && n.device !== "all" ? `<span class="n-dev">${esc(DEV[n.device].label)}</span>` : ""}<span class="n-by">${esc(n.by || "")} · ${ago(n.at)}</span></div><p>${esc(n.text)}</p><div class="n-acts"><button data-note-done="${n.id}">${n.done ? "Reopen" : "Resolve"}</button><button data-note-del="${n.id}">Delete</button></div></div>`).join("")}
+      <div class="note-add"><textarea id="noteText" rows="3" placeholder="Add a note for developers, designers or the client team…"></textarea>
+        <div class="row"><select id="noteType">${NOTE_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select><select id="noteDev"><option value="all">All devices</option>${Object.keys(DEV).map((d) => `<option value="${d}">${DEV[d].label}</option>`).join("")}</select><button class="btn primary sm" id="noteAdd">Add note</button></div></div></div>`;
+  }
+  function pageNotes(p) {
+    const all = [...(p.blocks || []), D.chrome.topbar, D.chrome.nav].flatMap((b) => (b.notes || []).filter((n) => !n.done).map((n) => ({ b, n })));
+    if (!all.length) return "";
+    return `<div class="ph"><h2>Open notes</h2><span class="muted">${all.length} on this page and the app bars</span></div><div class="note-index">${all.map(({ b, n }) => `<button data-sel="${b.id}"><b>${esc(K.COMPONENTS[b.kind].label)}${b.title && K.COMPONENTS[b.kind].base === "rail" ? " · " + esc(b.title) : ""}</b><span>${esc(n.text.slice(0, 90))}</span></button>`).join("")}</div>`;
   }
   function renderImgLib() {
     const ids = (D.library || []).filter((id) => R.IMG.byId[id]), b = sel(), canAdd = b && K.COMPONENTS[b.kind].content.some((c) => c.type === "images");
@@ -577,7 +605,7 @@
       try { const d = alpha ? await downscale(f, 1000, "image/png") : await downscale(f, 1600); const a = await uploadAsset(d.blob, d.type); const t = f.name.replace(/\.[^.]+$/, "").replace(/[_]+|-(?=\S)/g, " ").trim(); D.images[a.id] = { url: a.url, title: /^(img|dsc|image|screenshot|photo|whatsapp)\b|^[\d\s]+$/i.test(t) ? "" : t, w: d.w, h: d.h }; ids.push(a.id); }
       catch (e) { toast(e.message); }
     }
-    if (target === "library") D.library = [...D.library, ...ids]; else { const b = page().blocks.find((x) => x.id === target); if (b) b[key] = [...(b[key] || []), ...ids]; }
+    if (target === "library") D.library = [...D.library, ...ids]; else { const b = page().blocks.find((x) => x.id === target); if (b) setVal(b, key, [...(getVal(b, key) || []), ...ids]); }
     syncImages(); commit(); refresh(); toast(`${ids.length} image${ids.length === 1 ? "" : "s"} added`);
   }
 
@@ -765,15 +793,22 @@
     if (t.id === "delPage") { const i = D.pages.indexOf(page()); D.pages.splice(i, 1); UI.pageId = (D.pages[i] || D.pages[i - 1] || {}).id || null; UI.selected = null; commit(); refresh(); toast("Page deleted · Ctrl+Z to undo"); return; }
     if (t.dataset.shuffle) { const b = sel(); if (b) { b.seed = (b.seed + 3 + Math.floor(Math.random() * 7)) % 24; commit(); refresh(); } return; }
     if (t.dataset.imgAct) {
-      const b = sel(); if (!b) return; const key = t.dataset.imgKey || "images", ids = (b[key] || []).filter((id) => R.IMG.byId[id]), i = Number(t.dataset.i), a = t.dataset.imgAct;
+      const b = sel(); if (!b) return; const key = t.dataset.imgKey || "images", ids = [...(getVal(b, key) || [])].filter((id) => R.IMG.byId[id]), i = Number(t.dataset.i), a = t.dataset.imgAct;
       if (a === "title") { const im = D.images[ids[i]]; const v = prompt("Title shown on the card", im.title || ""); if (v == null) return; im.title = v.trim(); syncImages(); commit(); refresh(); return; }
       if (a === "del") ids.splice(i, 1); if (a === "left" && i > 0) [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; if (a === "right" && i < ids.length - 1) [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; if (a === "clear") ids.length = 0;
-      b[key] = ids; commit(); refresh(); return;
+      setVal(b, key, ids); commit(); refresh(); return;
     }
+    if (t.dataset.scope) { UI.scope = t.dataset.scope; renderProps(); return; }
+    if (t.dataset.resetK) { const b = sel(); if (b && b.over && b.over[UI.device]) { delete b.over[UI.device][t.dataset.resetK]; if (!Object.keys(b.over[UI.device]).length) delete b.over[UI.device]; commit(); refresh(); } return; }
+    if (t.hasAttribute && t.hasAttribute("data-ovr-apply")) { const b = sel(); if (b && b.over && b.over[UI.device]) { const o = { ...b.over[UI.device] }; delete o.hidden; Object.assign(b, o); for (const d of Object.keys(b.over)) { for (const k of Object.keys(o)) delete b.over[d][k]; if (!Object.keys(b.over[d]).length) delete b.over[d]; } commit(); refresh(); toast(`${DEV[UI.device].label} values now used on every device`); } return; }
+    if (t.hasAttribute && t.hasAttribute("data-ovr-clear")) { const b = sel(); if (b && b.over) { delete b.over[UI.device]; commit(); refresh(); toast(`${DEV[UI.device].label} reset to the shared values`); } return; }
+    if (t.id === "noteAdd") { const b = sel(), text = $("#noteText").value.trim(); if (!b || !text) return; b.notes = [...(b.notes || []), { id: uid(), text: text.slice(0, 2000), type: $("#noteType").value, device: $("#noteDev").value, by: ME ? ME.name : "", at: new Date().toISOString(), done: false }]; commit(); refresh(); toast("Note added"); return; }
+    if (t.dataset.noteDone) { const b = sel(), n = b && (b.notes || []).find((x) => x.id === t.dataset.noteDone); if (n) { n.done = !n.done; n.doneBy = ME ? ME.name : ""; commit(); refresh(); } return; }
+    if (t.dataset.noteDel) { const b = sel(); if (b) { b.notes = (b.notes || []).filter((x) => x.id !== t.dataset.noteDel); commit(); refresh(); } return; }
     if (t.dataset.navMv) { const ids = navPages().filter((x) => x.inNav).map((x) => x.id), i = ids.indexOf(t.dataset.pid), j = i + Number(t.dataset.navMv); if (j >= 0 && j < ids.length) { [ids[i], ids[j]] = [ids[j], ids[i]]; D.chrome.nav.order = ids; commit(); refresh(); } return; }
     if (t.dataset.navRm) { const pg = D.pages.find((x) => x.id === t.dataset.navRm); if (pg) { pg.inNav = false; commit(); refresh(); toast(`${pg.name} removed from the menu`); } return; }
     if (t.dataset.defaultArt) { D.brand.defaultArt = t.dataset.defaultArt; syncImages(); commit(); refresh(); return; }
-    if (t.dataset.libAdd) { const b = sel(); if (!b || !K.COMPONENTS[b.kind].content.some((c) => c.type === "images")) return toast("Select a component with images first."); b.images = [...(b.images || []), t.dataset.libAdd]; commit(); refresh(); return; }
+    if (t.dataset.libAdd) { const b = sel(); if (!b || !K.COMPONENTS[b.kind].content.some((c) => c.type === "images")) return toast("Select a component with images first."); setVal(b, "images", [...(getVal(b, "images") || []), t.dataset.libAdd]); commit(); refresh(); return; }
     if (t.dataset.libDel) { D.library = D.library.filter((x) => x !== t.dataset.libDel); syncImages(); commit(); refresh(); return; }
     if (t.id === "libClear") { D.library = []; syncImages(); commit(); refresh(); return; }
     if (t.id === "sheetOpen") return sheetDialog();
@@ -793,8 +828,8 @@
     if (t.dataset.col) { const v = t.value.trim(); if (!/^#[0-9a-f]{6}$/i.test(v)) return; D.brand.colors[t.dataset.col] = v; $$(`[data-col="${t.dataset.col}"]`).forEach((x) => { if (x !== t) x.value = v; }); scheduleSave(); renderSetupPreview(); return; }
     if (t.id === "clientSearch") return renderClients();
     const b = sel();
-    if (t.dataset.k && b && t.type === "range") { t.nextElementSibling.textContent = t.value + (t.dataset.unit || ""); b[t.dataset.k] = Number(t.value); renderCanvas(); return; }
-    if (t.dataset.k && b && (t.type === "text" || t.tagName === "TEXTAREA")) { b[t.dataset.k] = t.value; renderCanvas(); renderLayers(); return; }
+    if (t.dataset.k && b && t.type === "range") { t.nextElementSibling.textContent = t.value + (t.dataset.unit || ""); setVal(b, t.dataset.k, Number(t.value)); renderCanvas(); return; }
+    if (t.dataset.k && b && (t.type === "text" || t.tagName === "TEXTAREA")) { setVal(b, t.dataset.k, t.value); renderCanvas(); renderLayers(); return; }
     if (t.dataset.pageK === "name") { page().name = t.value; renderPages(); renderCanvas(); return; }
     if (t.dataset.navName) { const pg = D.pages.find((x) => x.id === t.dataset.navName); if (pg) { pg.name = t.value; scheduleSave(); renderCanvas(); renderPages(); } return; }
   });
@@ -802,6 +837,7 @@
     const t = e.target, b = sel();
     if (t.dataset.ciRole != null) { ciFound[Number(t.dataset.ciRole)].role = t.value; return; }
     if (t.id === "ciFile" && t.files[0]) { t.files[0].text().then((x) => { $("#ciText").value = x.slice(0, 200000); findColours(x); }); return; }
+    if (t.hasAttribute("data-show-dev")) { const b = sel(); if (b) { b.over = b.over || {}; const o = { ...(b.over[UI.device] || {}) }; if (t.checked) delete o.hidden; else o.hidden = true; if (Object.keys(o).length) b.over[UI.device] = o; else delete b.over[UI.device]; commit(); refresh(); } return; } // visibility is always per device
     if (t.dataset.navIcon) { const pg = D.pages.find((x) => x.id === t.dataset.navIcon); if (pg) { pg.navIcon = t.value; commit(); refresh(); } return; }
     if (t.dataset.navName) { commit(); refresh(); return; }
     if (t.dataset.navAdd != null && t.value) {
@@ -818,15 +854,15 @@
     if (t.dataset.logo) return onLogo(t);
     if (t.dataset.ffile) return onFontFile(t);
     if (t.dataset.gfont) { D.brand.fonts[t.dataset.gfont] = { source: "google", family: t.value }; commit(); loadFonts(D.brand); renderSetup(); return; }
-    if (t.dataset.k && b && t.type === "checkbox") { b[t.dataset.k] = t.checked; commit(); refresh(); return; }
-    if (t.dataset.k && b && t.tagName === "SELECT") { b[t.dataset.k] = t.value; commit(); refresh(); return; }
+    if (t.dataset.k && b && t.type === "checkbox") { setVal(b, t.dataset.k, t.checked); commit(); refresh(); return; }
+    if (t.dataset.k && b && t.tagName === "SELECT") { setVal(b, t.dataset.k, t.value); commit(); refresh(); return; }
     if (t.dataset.k && b) { commit(); refresh(); return; }
     if (t.dataset.pageK === "inNav") { page().inNav = t.checked; commit(); refresh(); return; }
     if (t.dataset.pageK === "name") { commit(); refresh(); return; }
     if (t.dataset.upload && t.files.length) { uploadImages(t.files, t.dataset.upload === "library" ? "library" : UI.selected, t.dataset.imgKey || "images", !!t.dataset.alpha); t.value = ""; return; }
     if (t.id === "sheetFile" && t.files[0]) { importSheet(t.files[0]); t.value = ""; }
   });
-  document.addEventListener("click", (e) => { const s = e.target.closest(".seg button[data-k]"); if (!s || UI.view !== "build") return; const b = sel(); if (!b) return; const def = K.COMPONENTS[b.kind].content.find((c) => c.key === s.dataset.k); const v = def && typeof def.options[0] === "number" ? Number(s.dataset.v) : s.dataset.v; b[s.dataset.k] = v; commit(); refresh(); }, true);
+  document.addEventListener("click", (e) => { const s = e.target.closest(".seg button[data-k]"); if (!s || UI.view !== "build") return; const b = sel(); if (!b) return; const def = K.COMPONENTS[b.kind].content.find((c) => c.key === s.dataset.k); const v = def && typeof def.options[0] === "number" ? Number(s.dataset.v) : s.dataset.v; setVal(b, s.dataset.k, v); commit(); refresh(); }, true);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.dataset && e.target.dataset.gtype) { const v = e.target.value.trim(); if (v) { D.brand.fonts[e.target.dataset.gtype] = { source: "google", family: v.replace(/\b\w/g, (c) => c.toUpperCase()) }; commit(); loadFonts(D.brand); renderSetup(); } return; }
     if (e.key === "Escape" && !$("#dlg").hidden) return closeDialog();
