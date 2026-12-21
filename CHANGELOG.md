@@ -2,6 +2,10 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.7.2 — 21 Dec 2026
+
+- **Client Studio:** the left pane's Pages · Components · Layers · Images tabs now look like the right pane's Design · Notes tabs. They show text only, with no icons or counts; the counts appear on hover.
+
 ## 1.7.1 — 21 Dec 2026
 
 - **Hero carousel: simple on/off switches.** A *Show* group in the hero panel replaces the text inputs. It has switches for Tag, Title, Title art, Metadata, Description, Play button, Watchlist, Trailer, Age rating, Mute and Slide indicator.

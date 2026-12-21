@@ -439,8 +439,8 @@
   function renderLtabs() {
     if (!UI.ltab) UI.ltab = D.pages.length ? "components" : "pages";
     const p = page(), n = { pages: D.pages.length, components: Object.values(K.COMPONENTS).filter((c) => !c.app).length, layers: p ? p.blocks.length : 0, images: (D.library || []).length };
-    const ic = { pages: "list", components: "plus", layers: "grid", images: "film" }, lab = { pages: "Pages", components: "Components", layers: "Layers", images: "Images" };
-    $("#ltabs").innerHTML = Object.keys(lab).map((k) => `<button class="${UI.ltab === k ? "on" : ""}" data-ltab="${k}" role="tab" aria-selected="${UI.ltab === k}">${icon(ic[k])}${lab[k]}<small>${n[k]}</small></button>`).join("");
+    const lab = { pages: "Pages", components: "Components", layers: "Layers", images: "Images" };
+    $("#ltabs").innerHTML = Object.keys(lab).map((k) => `<button class="${UI.ltab === k ? "on" : ""}" data-ltab="${k}" role="tab" aria-selected="${UI.ltab === k}" title="${lab[k]} (${n[k]})">${lab[k]}</button>`).join("");
     $$("[data-lpanel]").forEach((x) => (x.hidden = x.dataset.lpanel !== UI.ltab));
   }
   function renderTop() {

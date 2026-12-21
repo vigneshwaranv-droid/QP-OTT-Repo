@@ -389,3 +389,11 @@ body.resizing .screen { pointer-events: none; }
 .nt-item { display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px; margin-bottom: 6px; border-radius: 10px; border: 1px solid var(--b-line); background: var(--b-bg); color: inherit; cursor: pointer; }
 .nt-item:hover { border-color: var(--b-line-2); }
 .nt-item b { font-size: 12.5px; } .nt-item span { font-size: 12px; color: var(--b-muted); } .nt-item small { font-size: 11px; color: var(--b-faint); }
+
+/* left pane tabs match the right pane's Design | Notes tabs: text only */
+.v-build .ltabs { display: flex; gap: 2px; padding: 8px 8px; overflow-x: auto; scrollbar-width: none; }
+.v-build .ltabs::-webkit-scrollbar { display: none; }
+.v-build .ltabs button, .pane.left .ltabs button { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 7px; border: 0; border-radius: 8px; background: transparent; color: var(--b-muted); font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: visible; }
+.v-build .ltabs button:hover { color: var(--b-text); background: transparent; }
+.v-build .ltabs button.on { background: var(--b-panel-2); color: var(--b-text); box-shadow: 0 0 0 1px var(--b-line-2); }
+.v-build .ltabs, .rtabs { min-height: 47px; box-sizing: border-box; }
