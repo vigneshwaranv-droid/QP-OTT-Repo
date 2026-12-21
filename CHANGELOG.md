@@ -2,6 +2,12 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.7.1 — 21 Dec 2026
+
+- **Hero carousel: simple on/off switches.** A *Show* group in the hero panel replaces the text inputs. It has switches for Tag, Title, Title art, Metadata, Description, Play button, Watchlist, Trailer, Age rating, Mute and Slide indicator.
+  - Each switch starts from what the chosen style shows.
+  - Like every other edit, a switch can apply to one device or to all of them.
+
 ## 1.7.0 — 21 Dec 2026
 
 - **Client Studio: cleaner, minimal panels.**

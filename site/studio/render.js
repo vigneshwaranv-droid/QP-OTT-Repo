@@ -181,12 +181,13 @@
     const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
     const meta = { Default: imMeta || "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
     const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
-    const sec = b.content === "Ad" ? "" : b.content === "Upcoming" ? btn("Trailer", "glass", "play") : iconBtn("plus", "glass");
+    const on = (k2, d) => (b[k2] === undefined ? d : !!b[k2]);
+    const sec = (on("showTrailer", b.content === "Upcoming") && b.content !== "Ad" ? btn("Trailer", "glass", "play") : "") + (on("showWatch", b.content !== "Upcoming") && b.content !== "Ad" ? iconBtn("plus", "glass") : "");
     const size = ctx.device === "tv" || ctx.device === "web" ? "lg" : "md";
     const title = b.content === "Ad" ? "Brandname Max" : ((k === 0 && b.title) || t);
-    const artIds = b.titleMode === "Title art" ? (b.titleArt || []).filter((id) => IMG.byId[id]) : [];
-    const titleHtml = b.titleMode === "None" ? "" : artIds.length ? `<div class="h-title h-title-art"><img src="${esc(IMG.byId[artIds[k % artIds.length]].url)}" alt="${esc(title)}"></div>` : `<div class="h-title">${esc(title)}</div>`;
-    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div>${titleHtml}<div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">${esc((im && im.description) || "When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.")}</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
+    const artIds = on("titleArtOn", b.titleMode === "Title art") ? (b.titleArt || []).filter((id) => IMG.byId[id]) : [];
+    const titleHtml = !on("showTitle", b.titleMode !== "None") ? "" : artIds.length ? `<div class="h-title h-title-art"><img src="${esc(IMG.byId[artIds[k % artIds.length]].url)}" alt="${esc(title)}"></div>` : `<div class="h-title">${esc(title)}</div>`;
+    return `<div class="h-info a-${align}${compact ? " compact" : ""}">${on("showTag", true) ? `<div class="h-eyebrow">${eyebrow}</div>` : ""}${titleHtml}${on("showMeta", true) ? `<div class="h-meta">${esc(meta)}</div>` : ""}${on("showDesc", !!b.description) ? `<p class="h-desc">${esc((im && im.description) || "When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.")}</p>` : ""}${on("showCta", true) || sec ? `<div class="h-actions s-${size}">${on("showCta", true) ? cta.replace("s-md", "s-" + size) : ""}${sec.replace(/s-md/g, "s-" + size)}</div>` : ""}</div>`;
   }
   const progress = (n, cls = "", at = 0) => `<div class="h-progress ${cls}">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : k < at ? "done" : ""}">${k === at ? "<b></b>" : ""}</i>`).join("")}</div>`;
   const dots = (n, at = 0) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : ""}"></i>`).join("")}</div>`;
@@ -202,37 +203,38 @@
     return `<div class="h-amb" aria-hidden="true">${art(b.seed + k, "16:9")}</div>` + html.replace('class="b-hero ', 'class="b-hero is-blend ');
   }
   function heroSlideInner(b, ctx, k) {
+    b = { ...b, mute: b.showMute === undefined ? b.mute : b.showMute, carousel: b.carousel, ind: b.showProgress !== false, rate: b.showRating !== false };
     const d = ctx.device, layouts = HERO_LAYOUTS[d];
     const layout = layouts.includes(b.layout) ? b.layout : (b.layoutByDevice && b.layoutByDevice[d]) || layouts[0];
     const n = b.slides, car = b.carousel, s = b.seed + k, s0 = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
     const mute = b.mute ? `<span class="h-mute">${iconBtn("mute", "glass", d === "tv" ? "lg" : "md")}</span>` : "";
     if (layout === "Full Bleed") {
       const align = portrait ? "center" : "left";
-      return `<section class="b-hero hero-full ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? (d === "mobile" ? "2:3" : "3:4") : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}${heroInfo(b, align, ctx, false, k)}${car ? progress(n, align === "center" ? "center" : "left", k) : ""}${mute}</section>`;
+      return `<section class="b-hero hero-full ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? (d === "mobile" ? "2:3" : "3:4") : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}${heroInfo(b, align, ctx, false, k)}${car && b.ind ? progress(n, align === "center" ? "center" : "left", k) : ""}${mute}</section>`;
     }
     if (layout === "Card Stack") {
       const peeks = car ? `<div class="h-peek p2">${art(s0 + (k + 2) % n, "2:3")}</div><div class="h-peek p1">${art(s0 + (k + 1) % n, "2:3")}</div>` : "";
-      return `<section class="b-hero hero-stack">${glow(b)}${peeks}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true, k)}</div>${car ? progress(n, "center", k) : ""}</section>`;
+      return `<section class="b-hero hero-stack">${glow(b)}${peeks}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true, k)}</div>${car && b.ind ? progress(n, "center", k) : ""}</section>`;
     }
     if (layout === "Poster") {
       const [a] = palOf(s);
-      return `<section class="b-hero hero-poster">${b.glow ? `<div class="h-wash" style="background:linear-gradient(${a}, transparent 75%)"></div>` : ""}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true, k)}</div>${car ? dots(n, k) : ""}</section>`;
+      return `<section class="b-hero hero-poster">${b.glow ? `<div class="h-wash" style="background:linear-gradient(${a}, transparent 75%)"></div>` : ""}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true, k)}</div>${car && b.ind ? dots(n, k) : ""}</section>`;
     }
     if (layout === "Card Carousel") {
       const ratio = portrait ? "3:4" : "16:9";
       const peeks = car ? `<div class="h-side prev">${art(s0 + (k + n - 1) % n, ratio)}</div><div class="h-side next">${art(s0 + (k + 1) % n, ratio)}</div>` : "";
       const arrows = car && d === "web" ? `<span class="h-arrow left">${icon("chevronLeft")}</span><span class="h-arrow right">${icon("chevron")}</span>` : "";
-      return `<section class="b-hero hero-carousel ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}${peeks}<div class="h-card">${art(s, ratio, "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${heroInfo(b, portrait ? "center" : "left", ctx, true, k)}</div>${arrows}${car ? progress(n, "center", k) : ""}</section>`;
+      return `<section class="b-hero hero-carousel ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}${peeks}<div class="h-card">${art(s, ratio, "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${heroInfo(b, portrait ? "center" : "left", ctx, true, k)}</div>${arrows}${car && b.ind ? progress(n, "center", k) : ""}</section>`;
     }
     if (layout === "Split") { // text panel beside the artwork (stacked on phones and portrait tablets)
-      return `<section class="b-hero hero-split ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}<div class="hs-art">${art(s, portrait ? "4:3" : "16:9", "h-art")}<div class="hs-fade"></div></div><div class="hs-panel">${heroInfo(b, portrait ? "center" : "left", ctx, false, k)}${car ? progress(n, portrait ? "center" : "left", k) : ""}</div>${mute}</section>`;
+      return `<section class="b-hero hero-split ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}<div class="hs-art">${art(s, portrait ? "4:3" : "16:9", "h-art")}<div class="hs-fade"></div></div><div class="hs-panel">${heroInfo(b, portrait ? "center" : "left", ctx, false, k)}${car && b.ind ? progress(n, portrait ? "center" : "left", k) : ""}</div>${mute}</section>`;
     }
     if (layout === "Billboard") {
-      const rating = `<span class="h-rating">U/A 13+</span>`, centre = b.align === "center";
-      return `<section class="b-hero hero-billboard${centre ? " is-centre" : ""}">${art(s, "16:9", "h-art")}${centre ? "" : '<div class="h-scrim-l"></div>'}<div class="h-scrim-b"></div>${glow(b)}${heroInfo(b, centre ? "center" : "left", ctx, false, k)}${car ? progress(n, centre ? "center" : "left", k) : ""}<div class="h-side-ctrl">${b.mute ? iconBtn("mute", "glass", d === "tv" ? "lg" : "md") : ""}${rating}</div></section>`;
+      const rating = b.rate ? `<span class="h-rating">U/A 13+</span>` : "", centre = b.align === "center";
+      return `<section class="b-hero hero-billboard${centre ? " is-centre" : ""}">${art(s, "16:9", "h-art")}${centre ? "" : '<div class="h-scrim-l"></div>'}<div class="h-scrim-b"></div>${glow(b)}${heroInfo(b, centre ? "center" : "left", ctx, false, k)}${car && b.ind ? progress(n, centre ? "center" : "left", k) : ""}<div class="h-side-ctrl">${b.mute ? iconBtn("mute", "glass", d === "tv" ? "lg" : "md") : ""}${rating}</div></section>`;
     }
     // Spotlight
-    const thumbs = car ? `<div class="h-thumbs">${Array.from({ length: Math.min(n, 5) }, (_, j) => `<div class="h-thumb${j === k ? " on" : ""}">${art(s0 + j, "16:9")}</div>`).join("")}</div>` : "";
+    const thumbs = car && b.ind ? `<div class="h-thumbs">${Array.from({ length: Math.min(n, 5) }, (_, j) => `<div class="h-thumb${j === k ? " on" : ""}">${art(s0 + j, "16:9")}</div>`).join("")}</div>` : "";
     return `<section class="b-hero hero-spotlight">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx, false, k)}${thumbs}${mute}</section>`;
   }
 

@@ -501,7 +501,9 @@
   const segFits = (labels) => labels.length <= 4 && labels.join("").length <= 22 && Math.max(...labels.map((l) => l.length)) <= 10;
   const info = (txt) => (txt ? `<span class="info" tabindex="0" title="${esc(txt)}">i</span>` : "");
   function field(p, b) {
-    const val = getVal(b, p.key), opts = p.options, lab = (o, i) => (p.labels ? p.labels[i] : o), ovr = overriddenOn(b, p.key);
+    let val = getVal(b, p.key); const opts = p.options;
+    if (val === undefined && p.dflt !== undefined) val = typeof p.dflt === "function" ? p.dflt(eff(b, UI.device), styleFor(b.kind, b.styles, UI.device).preset || {}) : p.dflt;
+    const lab = (o, i) => (p.labels ? p.labels[i] : o), ovr = overriddenOn(b, p.key);
     let input = "";
     if (p.type === "toggle") input = `<label class="sw"><input type="checkbox" data-k="${p.key}" ${val ? "checked" : ""}><i></i></label>`;
     else if (p.type === "seg" && !segFits(opts.map((o, i) => String(lab(o, i))))) input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
