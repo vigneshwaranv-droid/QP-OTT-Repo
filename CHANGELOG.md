@@ -2,6 +2,24 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.0.0 — 21 Dec 2026
+
+- **Client Studio** at `/studio/`: a team dashboard for Quickplay managers, PMs and sales to show prospective clients their app.
+  - **Sign in** with the shared team password and your name. Edits show who made them.
+  - **Clients list:** create, duplicate, delete, present and share. Everything autosaves to a shared cloud database. If two people edit the same client at once, the Studio asks which version to keep.
+  - **Brand setup for each new client:**
+    - Client name, plus logos for dark and light backgrounds.
+    - Primary and secondary colours, and optional dark and light backgrounds. Surfaces, borders and fades are worked out from the backgrounds. Appearance can be dark, light or both.
+    - Heading and body fonts, from Google Fonts or uploaded files.
+    - Corners, button shape, and a Solid, Gradient or Frost finish.
+    - A live preview updates on every device. The brand can be changed at any time and updates everywhere.
+  - **Builder:** 19 page templates and 27 components.
+    - Every placed component has its own **style for each device** (Mobile, Tablet, Web, TV), separate from its content.
+    - Each component and the app navigation start with Style 1. Styles from the Figma style repo will be added as they're designed.
+  - **Present mode:** pages, devices and dark or light. The app's own navigation can be clicked.
+  - **View-only links** for clients, which can be turned off or replaced.
+  - **Client artwork:** uploads or a spreadsheet import, stored for the team.
+
 ## 0.13.0 — 21 Dec 2026
 
 - **App Builder starts empty.** There are no default pages. The empty screen offers a blank page or a template, and **Clear all pages** in the left panel removes every page while keeping the images library and brand settings. Undo brings the pages back.

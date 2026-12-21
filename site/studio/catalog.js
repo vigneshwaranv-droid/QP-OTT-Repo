@@ -1,0 +1,152 @@
+/* QP Client Studio — component catalogue, per-device styles and page templates.
+   A component's STYLE is chosen per device and controls layout, size, behaviour and visuals.
+   Its CONTENT (titles, text, images, counts) is shared across devices.
+   New styles from the Figma "Style repo" are added to STYLES[component][device].        */
+(() => {
+  "use strict";
+  const DEVICES = ["mobile", "tablet", "web", "tv"];
+
+  // content props are edited per placed component; `fixed` props define what the component is
+  const C = {
+    hero: { label: "Hero carousel", hint: "Featured titles, one or many", icon: "play", group: "Browse", base: "hero", figma: "Hero/Mobile · Hero/Tablet · Hero/Web · Hero/TV",
+      defaults: { content: "Default", carousel: true, slides: 5, title: "", cta: "" },
+      content: [
+        { key: "content", label: "Content", type: "select", options: ["Default", "Upcoming", "Live", "Premium", "Ad"] },
+        { key: "carousel", label: "More than one title (carousel)", type: "toggle" },
+        { key: "slides", label: "Number of titles", type: "seg", options: [3, 5, 7], when: (b) => b.carousel },
+        { key: "title", label: "Title", type: "text", placeholder: "Uses the first slide's title" },
+        { key: "cta", label: "Button label", type: "text", placeholder: "Watch now" },
+        { key: "images", label: "Slide images", type: "images" }] },
+    cw: rail("Continue watching", "Progress, time left", "play", { type: "Continue Watching" }, { title: "Continue watching for you", seeAll: false, count: 6 }),
+    portrait: rail("Poster rail", "2:3 posters", "grid", { type: "Portrait" }, { title: "New on Quickplay", tagText: "New Release" }),
+    landscape: rail("Landscape rail", "16:9 cards", "tv", { type: "Landscape" }, { title: "Trending now" }),
+    top10: rail("Top 10", "Ranked posters", "trophy", { type: "Top 10" }, { title: "Top 10 in India today", count: 10, seeAll: false }),
+    square: rail("Square rail", "1:1 tiles", "grid", { type: "Square" }, { title: "Shows for kids" }),
+    circle: rail("Circles", "Genres, characters, stars", "kids", { type: "Circle" }, { title: "Browse by genre", seeAll: false }),
+    live: rail("Live rail", "Channels and live events", "live", { type: "Live" }, { title: "Live now", tagText: "Live" }),
+    matches: rail("Matches", "Upcoming and live fixtures", "trophy", { type: "Matches" }, { title: "Upcoming matches" }),
+    shorts: rail("Shorts", "Vertical 9:16 clips", "shorts", { type: "Shorts" }, { title: "Shorts" }),
+    feature: rail("Editorial rail", "Large feature cards", "star", { type: "Feature" }, { title: "Editor's pick", count: 4 }),
+    branded: rail("Channels and studios", "Branded tiles", "tv", { type: "Branded" }, { title: "Channels and studios" }),
+    chips: { label: "Category chips", hint: "Filters or genres", icon: "settings", group: "Browse", base: "chips", figma: "Chip",
+      defaults: { items: "All, Movies, Shows, Sports, Kids, Live", selected: 0 },
+      content: [{ key: "items", label: "Chips (comma separated)", type: "text" }, { key: "selected", label: "Selected chip", type: "range", min: 0, max: 8 }] },
+    banner: { label: "Promo banner", hint: "Upsell, ad or announcement", icon: "crown", group: "Browse", base: "banner", figma: "Banner",
+      defaults: { variant: "Subscribe", headline: "Unlock everything with Premium", body: "Ad-free, 4K and live sports on 4 screens.", cta: "", button: true },
+      content: [{ key: "variant", label: "Type", type: "seg", options: ["Subscribe", "Ad", "Reminder"] }, { key: "headline", label: "Headline", type: "text" }, { key: "body", label: "Body", type: "text" }, { key: "button", label: "Button", type: "toggle" }, { key: "cta", label: "Button label", type: "text", when: (b) => b.button !== false }, { key: "images", label: "Images", type: "images", when: (b) => b.variant === "Ad" }] },
+    grid: { label: "Grid", hint: "Catalogue, results, My List", icon: "grid", group: "Browse", base: "grid", figma: "Poster Card grid",
+      defaults: { heading: "Top results", count: 9, entitlement: "None" },
+      content: [{ key: "heading", label: "Heading", type: "text" }, { key: "count", label: "Number of cards", type: "range", min: 3, max: 18 }, { key: "entitlement", label: "Entitlement badge", type: "seg", options: ["None", "Premium", "Free"] }, { key: "images", label: "Images", type: "images" }] },
+    search: { label: "Search bar", hint: "Search field", icon: "search", group: "Browse", base: "search", figma: "Search Field", defaults: { query: "Cricket" }, content: [{ key: "query", label: "Query", type: "text" }] },
+    detail: { label: "Title details", hint: "Artwork, metadata, actions", icon: "film", group: "Title", base: "detail", figma: "Detail Info · Title Block",
+      defaults: { type: "Series" }, content: [{ key: "type", label: "Title type", type: "seg", options: ["Movie", "Series", "Upcoming", "Premium"] }, { key: "images", label: "Images", type: "images" }] },
+    episodes: { label: "Episode list", hint: "Seasons and episodes", icon: "list", group: "Title", base: "episodes", figma: "Episode Card · Tab Bar",
+      defaults: { count: 4, seasonTabs: true }, content: [{ key: "seasonTabs", label: "Season tabs", type: "toggle" }, { key: "count", label: "Episodes", type: "range", min: 1, max: 8 }, { key: "images", label: "Images", type: "images" }] },
+    heading: { label: "Heading", hint: "Title and supporting text", icon: "edit", group: "Text & forms", base: "heading", figma: "Headline / Body",
+      defaults: { title: "Sign in", subtitle: "Watch on any device. Cancel anytime.", eyebrow: "" },
+      content: [{ key: "title", label: "Title", type: "text" }, { key: "subtitle", label: "Supporting text", type: "textarea" }, { key: "eyebrow", label: "Eyebrow", type: "text" }] },
+    form: { label: "Text fields", hint: "Sign-in, sign-up, profile, OTP", icon: "mail", group: "Text & forms", base: "form", figma: "Text Field · Button · Checkbox",
+      defaults: { fields: "Email | name@example.com\nPassword | Enter your password", values: "Empty", state: "Default", helper: false, link: "Forgot password?", check: "", button: "Sign in", secondary: "New here? Create an account", social: false, terms: false },
+      content: [
+        { key: "fields", label: "Fields", type: "textarea", rows: 5, help: "One field per line: Label | placeholder. Password, email, phone, OTP or code, date, country or language, search and message fields are recognised from the label." },
+        { key: "values", label: "Show", type: "seg", options: ["Empty", "Filled"], labels: ["Placeholders", "Typed values"] },
+        { key: "state", label: "First field state", type: "seg", options: ["Default", "Focused", "Filled", "Error"] },
+        { key: "helper", label: "Helper text", type: "toggle" }, { key: "link", label: "Link under fields", type: "text" }, { key: "check", label: "Checkbox", type: "text" },
+        { key: "button", label: "Button", type: "text" }, { key: "secondary", label: "Text under button", type: "text" },
+        { key: "social", label: "Continue with Google / Apple", type: "toggle" }, { key: "terms", label: "Terms text", type: "toggle" }] },
+    buttons: { label: "Buttons", hint: "Primary, secondary and link", icon: "play", group: "Text & forms", base: "buttons", figma: "Button · Link",
+      defaults: { primary: "Continue", secondary: "", link: "", danger: false },
+      content: [{ key: "primary", label: "Primary button", type: "text" }, { key: "secondary", label: "Secondary button", type: "text" }, { key: "link", label: "Link", type: "text" }, { key: "danger", label: "Destructive (red) primary", type: "toggle" }] },
+    spacer: { label: "Spacer", hint: "Empty space", icon: "grid", group: "Text & forms", base: "spacer", figma: "Spacing", defaults: { height: 32 }, content: [{ key: "height", label: "Height", type: "range", min: 8, max: 160 }] },
+    profile: { label: "Profile header", hint: "Avatar, name and plan", icon: "user", group: "Account & settings", base: "profile", figma: "Avatar · Badge",
+      defaults: { name: "Aarav Sharma", detail: "aarav@example.com", plan: "Premium", edit: true },
+      content: [{ key: "name", label: "Name", type: "text" }, { key: "detail", label: "Email or phone", type: "text" }, { key: "plan", label: "Plan badge", type: "text" }, { key: "edit", label: "Edit button", type: "toggle" }, { key: "images", label: "Avatar image", type: "images" }] },
+    list: { label: "List", hint: "Settings, menus, downloads", icon: "list", group: "Account & settings", base: "list", figma: "List Item · Toggle",
+      defaults: { header: "Account", items: "Profile | Name, email and phone\nSubscription | Premium · renews 12 Jan\nPayment methods\nDevices | 3 of 4 in use", leading: "Icon", trailing: "Chevron", footer: "" },
+      content: [{ key: "header", label: "Section title", type: "text" }, { key: "items", label: "Rows", type: "textarea", rows: 6, help: "One row per line: Title | subtitle | value. For toggles and checkboxes, a value of On or Off sets them." }, { key: "leading", label: "Leading", type: "seg", options: ["None", "Icon", "Avatar", "Thumbnail", "Poster"], labels: ["None", "Icon", "Avatar", "Thumb", "Poster"] }, { key: "trailing", label: "Trailing", type: "select", options: ["Chevron", "Toggle", "Value", "Checkbox", "Radio", "Download", "More", "None"] }, { key: "footer", label: "Footnote", type: "text" }, { key: "images", label: "Images", type: "images", when: (b) => b.leading === "Thumbnail" || b.leading === "Poster" }] },
+    plans: { label: "Plans", hint: "Subscription plans", icon: "crown", group: "Account & settings", base: "plans", figma: "Plan Card",
+      defaults: { count: 3, highlight: 1 }, content: [{ key: "count", label: "Plans", type: "seg", options: [2, 3] }, { key: "highlight", label: "Recommended plan", type: "seg", options: [0, 1, 2], labels: ["1st", "2nd", "3rd"] }] },
+    onboarding: { label: "Onboarding", hint: "Welcome screen", icon: "flame", group: "Onboarding", base: "onboarding", figma: "Onboarding · Page Indicator",
+      defaults: { title: "Unlimited movies, shows and live sport", body: "Watch anywhere. Cancel anytime.", dots: 3, active: 0, primary: "Get started", secondary: "Sign in", skip: false },
+      content: [{ key: "title", label: "Title", type: "text" }, { key: "body", label: "Body", type: "textarea" }, { key: "dots", label: "Number of slides", type: "range", min: 1, max: 5 }, { key: "active", label: "Current slide", type: "range", min: 0, max: 4 }, { key: "primary", label: "Primary button", type: "text" }, { key: "secondary", label: "Secondary button", type: "text" }, { key: "skip", label: "Skip link", type: "toggle" }, { key: "images", label: "Images", type: "images" }] },
+    choices: { label: "Choice picker", hint: "Genres, languages, profiles", icon: "check", group: "Onboarding", base: "choices", figma: "Chip · Selection Tile · Avatar",
+      defaults: { style: "Tiles", items: "Action\nComedy\nDrama\nThriller\nRomance\nSci-fi\nKids\nDocumentary", selected: 3, add: true },
+      content: [{ key: "style", label: "Type", type: "seg", options: ["Chips", "Tiles", "Posters", "Avatars"] }, { key: "items", label: "Options", type: "textarea", rows: 6 }, { key: "selected", label: "Selected", type: "range", min: 0, max: 10, when: (b) => b.style !== "Avatars" }, { key: "add", label: "Add profile tile", type: "toggle", when: (b) => b.style === "Avatars" }, { key: "images", label: "Images", type: "images", when: (b) => b.style === "Posters" }] },
+  };
+  function rail(label, hint, icon, fixed, defaults) {
+    return { label, hint, icon, group: "Rails", base: "rail", fixed, figma: "Rail · " + fixed.type + " card",
+      defaults: { title: "Rail", seeAll: true, count: 8, tagText: "None", entitlement: "None", ...defaults },
+      content: [
+        { key: "title", label: "Rail title", type: "text" },
+        { key: "subtitle", label: "Subtitle", type: "text", placeholder: "Optional" },
+        { key: "seeAll", label: "See all link", type: "toggle" },
+        { key: "count", label: "Number of cards", type: "range", min: 3, max: 14 },
+        { key: "tagText", label: "Tag on cards", type: "select", options: ["None", "New Release", "New Season", "New Episodes", "Coming Soon", "Recently Added", "Leaving Soon", "Live"] },
+        { key: "entitlement", label: "Entitlement badge", type: "seg", options: ["None", "Premium", "Free", "Rent"] },
+        { key: "images", label: "Images", type: "images" }] };
+  }
+
+  // ---------------------------------------------------------------- styles (Style 1 for every component and device; more come from Figma)
+  const S1 = (preset) => ({ mobile: [{ id: "s1", name: "Style 1", preset: preset.mobile || preset.all || {} }], tablet: [{ id: "s1", name: "Style 1", preset: preset.tablet || preset.all || {} }], web: [{ id: "s1", name: "Style 1", preset: preset.web || preset.all || {} }], tv: [{ id: "s1", name: "Style 1", preset: preset.tv || preset.all || {} }] });
+  const railStyle = (o) => S1({ all: { size: "S", titlePos: "None", header: "Default", tagPos: "top-right", tagEvery: "Some", top10Style: "Outline", play: false, progress: false, ...o } });
+  const STYLES = {
+    hero: S1({ mobile: { layout: "Full Bleed", glow: true, description: false, mute: true }, tablet: { layout: "Full Bleed", glow: true, description: true, mute: true }, web: { layout: "Billboard", glow: false, description: true, mute: true }, tv: { layout: "Billboard", glow: false, description: true, mute: false } }),
+    cw: railStyle({ size: "R", titlePos: "Below", progress: true, play: true }),
+    portrait: railStyle({}),
+    landscape: railStyle({ size: "R", titlePos: "Below" }),
+    top10: railStyle({ top10Style: "Outline" }),
+    square: railStyle({ titlePos: "Below" }),
+    circle: railStyle({}),
+    live: railStyle({ size: "R", titlePos: "Below", tagPos: "top-left", tagEvery: "All" }),
+    matches: railStyle({ size: "R", titlePos: "Below", tagPos: "top-left" }),
+    shorts: railStyle({}),
+    feature: railStyle({ size: "L" }),
+    branded: railStyle({ size: "R" }),
+    chips: S1({ all: { style: "Outline" } }),
+    banner: S1({ all: {} }),
+    grid: S1({ all: { ratio: "2:3", size: "S", titlePos: "None", tags: false } }),
+    search: S1({ all: {} }), detail: S1({ all: {} }), episodes: S1({ all: {} }),
+    heading: S1({ all: { align: "Left", size: "Large" } }),
+    form: S1({ all: { style: "Outlined", labels: "Above", icons: true } }),
+    buttons: S1({ all: { layout: "Stacked", align: "Stretch" } }),
+    spacer: S1({ all: {} }),
+    profile: S1({ all: { layout: "Row" } }),
+    list: S1({ all: { style: "Grouped" } }),
+    plans: S1({ all: { style: "Tier" } }),
+    onboarding: S1({ all: { layout: "Poster wall" } }),
+    choices: S1({ all: { columns: 2 } }),
+    nav: S1({ mobile: { bottomNav: "Solid", topBar: "Transparent" }, tablet: { bottomNav: "Solid", topBar: "Transparent" }, web: { webNav: "Side nav (collapsed)" }, tv: {} }),
+  };
+  const GROUPS = [["Browse", ["hero", "chips", "banner", "grid", "search"]], ["Rails", ["cw", "portrait", "landscape", "top10", "square", "circle", "live", "matches", "shorts", "feature", "branded"]], ["Title", ["detail", "episodes"]], ["Text & forms", ["heading", "form", "buttons", "spacer"]], ["Account & settings", ["profile", "list", "plans"]], ["Onboarding", ["onboarding", "choices"]]];
+
+  // ---------------------------------------------------------------- page templates (content only; every component starts on Style 1)
+  const T = (kind, content = {}) => ({ kind, ...content });
+  const TEMPLATES = {
+    home: { name: "Home", inNav: true, blocks: [T("hero"), T("cw"), T("top10"), T("portrait", { tagText: "New Release" }), T("banner"), T("live"), T("shorts"), T("feature"), T("circle")] },
+    movies: { name: "Movies", inNav: true, blocks: [T("hero", { content: "Premium" }), T("chips", { items: "All, Action, Comedy, Drama, Thriller, Romance, Horror" }), T("portrait", { title: "Blockbusters", tagText: "New Release" }), T("top10", { title: "Top 10 movies" }), T("landscape", { title: "Watch the trailers" })] },
+    shows: { name: "Shows", inNav: true, blocks: [T("hero", { content: "Upcoming" }), T("landscape", { title: "New episodes", tagText: "New Episodes" }), T("portrait", { title: "Binge-worthy series", tagText: "New Season" }), T("branded"), T("top10", { title: "Top 10 shows" })] },
+    sports: { name: "Sports", inNav: true, blocks: [T("hero", { content: "Live" }), T("live"), T("matches"), T("shorts", { title: "Highlights" }), T("circle", { title: "Sports" })] },
+    kids: { name: "Kids", inNav: false, blocks: [T("hero"), T("circle", { title: "Favourite characters" }), T("square"), T("portrait", { title: "Movie night" })] },
+    detail: { name: "Title details", inNav: false, blocks: [T("detail"), T("episodes"), T("portrait", { title: "More like this", seeAll: false })] },
+    search: { name: "Search", inNav: false, blocks: [T("search"), T("chips", { items: "All, Movies, Shows, Sports, Live, Clips" }), T("grid")] },
+    mylist: { name: "My List", inNav: true, blocks: [T("chips", { items: "My List, Downloads, History" }), T("grid", { heading: "", count: 6 }), T("portrait", { title: "Because you added Monsoon Kings" })] },
+    list: { name: "Downloads", inNav: false, blocks: [T("heading", { title: "Downloads", subtitle: "5 titles · 3.4 GB of 64 GB used" }), T("chips", { items: "All, Movies, Shows" }), T("list", { header: "", leading: "Thumbnail", trailing: "Download", items: "Monsoon Kings | S1 E3 · 420 MB\nOrbit Nine | Movie · 1.4 GB\nThe Glass House | S1 E1 · Downloading\nNeon Bazaar | Movie · 1.1 GB\nLittle Comets | S4 E2 · 210 MB" })] },
+    settings: { name: "Settings", inNav: false, chrome: "back", blocks: [T("profile"), T("list"), T("list", { header: "Playback", trailing: "Toggle", items: "Autoplay next episode | | On\nAutoplay previews | | On\nDownload on Wi-Fi only | | On\nData saver | Lower quality on mobile data | Off" }), T("list", { header: "App", items: "Language | | English\nSubtitles and audio | | English\nVideo quality | | Auto\nNotifications" }), T("list", { header: "Help", items: "Help centre\nPrivacy policy\nTerms of use\nAbout | Version 4.12.0" }), T("buttons", { primary: "", secondary: "Sign out" })] },
+    editprofile: { name: "Edit profile", inNav: false, chrome: "back", blocks: [T("profile", { plan: "", edit: false }), T("form", { fields: "Full name | Aarav Sharma\nEmail | aarav@example.com\nMobile number | 98765 43210\nDate of birth | 12 / 08 / 1994\nLanguage | English", values: "Filled", link: "", button: "Save changes", secondary: "" })] },
+    profiles: { name: "Profiles", inNav: false, chrome: "none", blocks: [T("spacer", { height: 96 }), T("heading", { title: "Who's watching?", subtitle: "" }), T("choices", { style: "Avatars", items: "Aarav\nPriya\nKids\nDadi" }), T("buttons", { primary: "", secondary: "Manage profiles" })] },
+    plans: { name: "Plans", inNav: false, blocks: [T("heading", { title: "Choose your plan", subtitle: "Cancel anytime. Prices include taxes." }), T("plans")] },
+    onboarding: { name: "Onboarding", inNav: false, chrome: "none", blocks: [T("onboarding")] },
+    signin: { name: "Sign in", inNav: false, chrome: "back", blocks: [T("heading", { title: "Sign in", subtitle: "Use your email, or your mobile number to get a code." }), T("form", { terms: true, social: true })] },
+    signup: { name: "Create account", inNav: false, chrome: "back", blocks: [T("heading", { title: "Create your account", subtitle: "Step 1 of 3" }), T("form", { fields: "Full name | Your name\nEmail | name@example.com\nPassword | At least 8 characters\nCountry | India", helper: true, link: "", check: "Email me about new releases and offers", button: "Continue", secondary: "Already have an account? Sign in", terms: true })] },
+    otp: { name: "Verify code", inNav: false, chrome: "back", blocks: [T("heading", { title: "Enter the code", subtitle: "We sent a 6-digit code to +91 98765 43210." }), T("form", { fields: "Verification code", state: "Focused", values: "Filled", helper: true, link: "", button: "Verify", secondary: "Change number" })] },
+    preferences: { name: "Preferences", inNav: false, chrome: "back", blocks: [T("heading", { title: "Pick 3 or more genres", subtitle: "We'll use them to recommend things you'll like." }), T("choices"), T("buttons", { primary: "Continue", link: "Skip for now" })] },
+    languages: { name: "Languages", inNav: false, chrome: "back", blocks: [T("heading", { title: "Choose your languages", subtitle: "You can change these anytime in Settings." }), T("choices", { style: "Chips", items: "English\nहिन्दी Hindi\nதமிழ் Tamil\nతెలుగు Telugu\nമലയാളം Malayalam\nಕನ್ನಡ Kannada\nবাংলা Bengali", selected: 2 }), T("buttons", { primary: "Continue" })] },
+  };
+  const TEMPLATE_GROUPS = [["Browse", [["home", "Home"], ["movies", "Movies"], ["shows", "Shows"], ["sports", "Sports"], ["kids", "Kids"]]], ["Content", [["detail", "Title details"], ["search", "Search"], ["mylist", "My List"], ["list", "List (downloads)"]]], ["Account & settings", [["settings", "Settings"], ["editprofile", "Edit profile"], ["profiles", "Profiles"], ["plans", "Plans"]]], ["Onboarding & sign-in", [["onboarding", "Onboarding"], ["signin", "Sign in"], ["signup", "Create account"], ["otp", "Verify code"], ["preferences", "Genre picker"], ["languages", "Language picker"]]]];
+  const PAGE_ICONS = { home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", search: "search", mylist: "list", detail: "film", plans: "crown", list: "download", settings: "settings", editprofile: "user", profiles: "user", onboarding: "flame", signin: "lock", signup: "user", otp: "lock", preferences: "check", languages: "globe" };
+
+  // a curated set of Google Fonts that suit streaming brands; any other Google font name can be typed
+  const GOOGLE_FONTS = ["Inter", "Manrope", "Poppins", "Montserrat", "Plus Jakarta Sans", "DM Sans", "Outfit", "Sora", "Urbanist", "Figtree", "Lexend", "Rubik", "Work Sans", "Nunito Sans", "Nunito", "Mulish", "Roboto", "Roboto Condensed", "Open Sans", "Lato", "Source Sans 3", "IBM Plex Sans", "Noto Sans", "Barlow", "Barlow Condensed", "Archivo", "Archivo Black", "Space Grotesk", "Red Hat Display", "Lexend Deca", "Kanit", "Prompt", "Oswald", "Bebas Neue", "Anton", "League Spartan", "Raleway", "Josefin Sans", "Exo 2", "Titillium Web", "Saira", "Chakra Petch", "Playfair Display", "DM Serif Display", "Fraunces", "Libre Baskerville", "Merriweather", "Hind", "Mukta", "Baloo 2", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic"];
+
+  window.QPCatalog = { DEVICES, COMPONENTS: C, STYLES, GROUPS, TEMPLATES, TEMPLATE_GROUPS, PAGE_ICONS, GOOGLE_FONTS };
+})();

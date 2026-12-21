@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Client Studio · Quickplay</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/qp-tokens.css?v=1.0.0">
+<link rel="stylesheet" href="/studio/base.css?v=1.0.0">
+<link rel="stylesheet" href="/studio/studio.css?v=1.0.0">
+<style id="clientFonts"></style>
+</head>
+<body class="v-loading">
+
+<!-- sign in -->
+<section class="view v-login" id="vLogin" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <img src="/logo.png" alt="" class="login-logo">
+    <h1>Client Studio</h1>
+    <p class="muted">For Quickplay managers, PMs and sales. Set up a client's brand and show them their app.</p>
+    <label class="fld"><span class="fl-l">Your name</span><input type="text" name="name" id="loginName" autocomplete="name" required maxlength="40" placeholder="e.g. Vignesh"></label>
+    <label class="fld"><span class="fl-l">Team password</span><input type="password" name="password" id="loginPass" autocomplete="current-password" required></label>
+    <button class="btn primary lg" type="submit">Sign in</button>
+    <p class="login-err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<!-- clients -->
+<section class="view v-clients" id="vClients" hidden>
+  <header class="bar">
+    <a class="brand" href="/studio/"><img src="/logo.png" alt=""><span><b>Client Studio</b><small>Quickplay</small></span></a>
+    <div class="bar-mid"><input type="search" id="clientSearch" placeholder="Search clients" class="search-in"></div>
+    <div class="bar-end"><span class="who" id="whoName"></span><button class="btn ghost" id="logoutBtn">Sign out</button><button class="btn primary" id="newClientBtn">+ New client</button></div>
+  </header>
+  <main class="clients-main">
+    <div class="clients-head"><h1>Clients</h1><p class="muted">Every client's brand, pages and style choices, saved for the whole team.</p></div>
+    <div class="client-grid" id="clientGrid"></div>
+  </main>
+</section>
+
+<!-- brand setup -->
+<section class="view v-setup" id="vSetup" hidden>
+  <header class="bar">
+    <button class="btn ghost" data-go-clients>← Clients</button>
+    <div class="bar-mid"><div class="steps" id="setupSteps"></div></div>
+    <div class="bar-end"><span class="save-state" data-save-state></span><button class="btn primary" id="setupDone">Start building →</button></div>
+  </header>
+  <div class="setup-work">
+    <aside class="setup-form" id="setupForm"></aside>
+    <main class="setup-preview">
+      <div class="sp-bar"><div class="seg sm" id="spDevice"></div><div class="seg sm" id="spMode"><button data-mode="dark">Dark</button><button data-mode="light">Light</button></div></div>
+      <div class="sp-stage" id="spStage"><div class="frame" id="spFrame"><div class="screen" id="spScreen"></div></div></div>
+    </main>
+  </div>
+</section>
+
+<!-- builder -->
+<section class="view v-build" id="vBuild" hidden>
+  <header class="bar">
+    <button class="btn ghost" data-go-clients title="All clients">←</button>
+    <div class="client-chip" id="clientChip"></div>
+    <div class="bar-mid">
+      <div class="seg dev" id="deviceSeg" role="group" aria-label="Device"></div>
+      <button class="btn ghost sm" id="oriBtn" hidden>Portrait</button>
+      <div class="seg sm" id="appearSeg" role="group" aria-label="Appearance"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+    </div>
+    <div class="bar-end">
+      <span class="save-state" data-save-state></span>
+      <button class="btn icon" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+      <button class="btn icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)">↷</button>
+      <button class="btn ghost" id="brandBtn" title="Edit the client's colours, fonts, logo and shape">Brand</button>
+      <button class="btn ghost" id="shareBtn">Share</button>
+      <button class="btn primary" id="presentBtn">Present</button>
+    </div>
+  </header>
+  <div class="work">
+    <aside class="pane left">
+      <section>
+        <div class="sec-h"><h2>Pages</h2><button class="btn ghost sm" id="newPage">+ New page</button></div>
+        <div id="newMenu" class="new-menu" hidden></div>
+        <div id="pageList" class="pages"></div>
+      </section>
+      <section><h2>Add components</h2><div id="library" class="library"></div></section>
+      <section><h2>On this page</h2><div id="layers" class="layers"></div></section>
+      <section id="imgLibSec"><h2>Images</h2><div id="imgLib"></div></section>
+    </aside>
+    <main class="stage" id="stage">
+      <div class="frame" id="frame"><div id="screen" class="screen"></div></div>
+      <div id="selbox" class="selbox" hidden><span id="selname"></span></div>
+      <div class="zoom"><button class="btn ghost sm" id="zoomBtn">Zoom <b id="zoomLabel">100%</b></button></div>
+    </main>
+    <aside class="pane right" id="props"></aside>
+  </div>
+</section>
+
+<!-- present / view-only -->
+<section class="view v-present" id="vPresent" hidden>
+  <header class="pbar">
+    <div class="p-client" id="pClient"></div>
+    <nav class="p-pages" id="pPages"></nav>
+    <div class="p-ctrl"><div class="seg sm" id="pDevice"></div><div class="seg sm" id="pMode"><button data-pmode="dark">Dark</button><button data-pmode="light">Light</button></div><button class="btn ghost sm" id="pExit">Exit</button></div>
+  </header>
+  <div class="p-stage" id="pStage"><div class="frame" id="pFrame"><div class="screen" id="pScreen"></div></div></div>
+  <footer class="p-foot" id="pFoot">Prepared with <img src="/logo.png" alt=""> Quickplay</footer>
+</section>
+
+<div class="help" id="dlg" hidden><div class="help-card" id="dlgCard"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/studio/render.js?v=1.0.0"></script>
+<script src="/studio/catalog.js?v=1.0.0"></script>
+<script src="/studio/studio.js?v=1.0.0"></script>
+</body>
+</html>

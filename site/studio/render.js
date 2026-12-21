@@ -1,0 +1,389 @@
+/* QP OTT App Builder — live renderers. Every component is plain HTML styled with the
+   QP design-system tokens (css/qp-tokens.css), so device, theme and treatment modes apply. */
+(() => {
+  "use strict";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ------------------------------------------------------------------ icons (24px, 1.75 stroke)
+  const P = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
+    cast: '<path d="M3 17a4 4 0 0 1 4 4M3 13a8 8 0 0 1 8 8M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    download: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
+    live: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/>',
+    film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
+    kids: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+    list: '<path d="M6 4h12v17l-6-4-6 4z"/>',
+    crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
+    chevronDown: '<path d="m5 9 7 7 7-7"/>',
+    mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
+    thumb: '<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2 2 3 1-2 1-5 1-7z" fill="currentColor"/>',
+    shorts: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
+    logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+    shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    sub: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/>',
+    hd: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M7 12h3M10 9v6M14 9v6h1.5a3 3 0 0 0 0-6z"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+    child: '<circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-4 6 1 6-1-2 4v6"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
+    dots: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+  };
+  const icon = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
+
+  // ------------------------------------------------------------------ original sample catalogue
+  const TITLES = [
+    ["Monsoon Kings", "Drama · 2026"], ["The Last Signal", "Thriller · S2"], ["Neon Bazaar", "Crime · 2025"], ["Paper Tigers", "Comedy · S1"],
+    ["Salt & Saffron", "Food · S3"], ["Orbit Nine", "Sci-fi · 2026"], ["The Glass House", "Mystery · S1"], ["Kaali Raat", "Horror · 2025"],
+    ["Coastline", "Romance · 2026"], ["Wildcard", "Sports · Docu"], ["Echoes of Delhi", "History · S2"], ["Second Innings", "Cricket · 2026"],
+    ["Little Comets", "Kids · S4"], ["Fast Lane", "Action · 2025"], ["Hidden Valley", "Adventure · S1"], ["Moonlit Mumbai", "Romance · S2"],
+    ["Code Red", "Thriller · 2026"], ["Golden Hour", "Drama · S1"], ["Street Legends", "Music · Docu"], ["The Heist Club", "Crime · S3"],
+    ["Brave Hearts", "War · 2024"], ["Mango Summer", "Family · 2026"], ["Night Shift", "Medical · S2"], ["Final Over", "Sports · Live"],
+  ];
+  const PAL = [
+    ["#ff5e3a", "#7a1fa2", "#ffd166"], ["#00b4d8", "#1a237e", "#90e0ef"], ["#f72585", "#3a0ca3", "#4cc9f0"], ["#2ec4b6", "#0b3954", "#ff9f1c"],
+    ["#ffb703", "#9d0208", "#ffd60a"], ["#8338ec", "#0b0f2e", "#3a86ff"], ["#06d6a0", "#073b4c", "#ffd166"], ["#ef476f", "#14051f", "#ff7b00"],
+    ["#f8961e", "#577590", "#f9c74f"], ["#43aa8b", "#1d3557", "#a8dadc"], ["#e63946", "#1d1e2c", "#f1faee"], ["#4361ee", "#7209b7", "#4cc9f0"],
+  ];
+  const artCache = {};
+  function artSvg(i, ratio) {
+    const key = i + ratio; if (artCache[key]) return artCache[key];
+    const [a, b, c] = PAL[i % PAL.length];
+    const [w, h] = ratio === "16:9" ? [320, 180] : ratio === "1:1" ? [240, 240] : ratio === "9:16" ? [180, 320] : ratio === "3:4" ? [240, 320] : [200, 300];
+    const v = i % 5, m = Math.min(w, h);
+    let shapes = "";
+    if (v === 0) shapes = `<circle cx="${w * .68}" cy="${h * .36}" r="${m * .3}" fill="${c}" opacity=".95"/><path d="M0 ${h * .7} Q${w * .3} ${h * .55} ${w * .55} ${h * .68} T${w} ${h * .62} V${h} H0z" fill="${b}" opacity=".9"/>`;
+    else if (v === 1) shapes = `<g opacity=".55">${[0, 1, 2, 3, 4, 5].map((k) => `<rect x="${-w + k * w * .32}" y="0" width="${w * .12}" height="${h * 2}" fill="${c}" transform="rotate(28 ${w / 2} ${h / 2})"/>`).join("")}</g><circle cx="${w * .3}" cy="${h * .4}" r="${m * .22}" fill="${b}"/>`;
+    else if (v === 2) shapes = [0, 1, 2, 3].map((k) => `<circle cx="${w * .5}" cy="${h * .42}" r="${m * (.12 + k * .11)}" fill="none" stroke="${c}" stroke-width="${m * .025}" opacity="${.9 - k * .18}"/>`).join("") + `<circle cx="${w * .5}" cy="${h * .42}" r="${m * .09}" fill="${c}"/>`;
+    else if (v === 3) shapes = `<path d="M${w * .1} ${h} L${w * .45} ${h * .3} L${w * .8} ${h} Z" fill="${b}" opacity=".85"/><path d="M${w * .4} ${h} L${w * .72} ${h * .42} L${w * 1.05} ${h} Z" fill="${c}" opacity=".8"/><circle cx="${w * .78}" cy="${h * .2}" r="${m * .07}" fill="#fff" opacity=".9"/>`;
+    else shapes = `<ellipse cx="${w * .3}" cy="${h * .35}" rx="${m * .45}" ry="${m * .32}" fill="${c}" opacity=".7"/><ellipse cx="${w * .75}" cy="${h * .65}" rx="${m * .4}" ry="${m * .3}" fill="${b}" opacity=".8"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="n"><feTurbulence baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0"/></filter></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${shapes}<rect width="${w}" height="${h}" filter="url(#n)"/></svg>`;
+    return (artCache[key] = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`);
+  }
+  // ---- uploaded images: a component's own images first (image n -> card n), then the shared library
+  const IMG = { byId: {}, library: [], bad: new Set() };
+  let CUR = null; // block being rendered
+  const orient = (im) => (im.port && im.land ? "both" : im.w > im.h * 1.1 ? "land" : im.h > im.w * 1.1 ? "port" : "square");
+  const isLand = (ratio) => ratio === "16:9" || ratio === "21:9" || ratio === "4:3";
+  const urlFor = (im, ratio) => (isLand(ratio) ? im.land || im.url : ratio && ratio !== "1:1" ? im.port || im.url : im.port || im.url);
+  function pickImg(b, off, ratio) {
+    if (!b) return null;
+    const own = (b.images || []).filter((id) => IMG.byId[id]);
+    if (own.length) return IMG.byId[own[((off % own.length) + own.length) % own.length]];
+    if (b.useLibrary === false) return null;
+    const lib = IMG.library.filter((id) => IMG.byId[id]);
+    if (!lib.length) return null;
+    const want = !ratio ? null : ratio === "16:9" || ratio === "21:9" || ratio === "4:3" ? "land" : ratio === "1:1" ? null : "port";
+    let sub = want ? lib.filter((id) => { const o = orient(IMG.byId[id]); return o === want || o === "both"; }) : lib;
+    if (!sub.length) sub = lib;
+    return IMG.byId[sub[(((b.seed || 0) * 5 + off) % sub.length + sub.length) % sub.length]];
+  }
+  const art = (i, ratio, cls = "", inner = "") => {
+    const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ratio);
+    const u = im && [urlFor(im, ratio), im.port, im.land, im.url].find((x) => x && !IMG.bad.has(x));
+    if (u) return `<div class="art is-photo ${cls}" style="background-image:url('${u.replace(/'/g, "%27")}')">${inner}</div>`;
+    return `<div class="art ${cls}" style="background-image:${artSvg(i, ratio)}">${inner}</div>`;
+  };
+  const titleOf = (i, ratio) => {
+    const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ratio);
+    const base = TITLES[((i % TITLES.length) + TITLES.length) % TITLES.length];
+    return im && im.title ? [im.title, im.sub || base[1]] : base;
+  };
+  const palOf = (i) => PAL[i % PAL.length];
+
+  // ------------------------------------------------------------------ small parts
+  const TAG_TONES = { "New Release": "new", "New Season": "season", "New Episodes": "episodes", "Coming Soon": "soon", "Live": "live", "Recently Added": "season", "Leaving Soon": "soon" };
+  const tag = (text, pos) => `<span class="c-tag t-${TAG_TONES[text] || "season"} pos-${pos}">${text === "Live" ? '<i class="dot"></i>' : ""}${esc(text)}</span>`;
+  const ent = (kind) => kind === "Premium" ? `<span class="c-ent ent-premium">${icon("crown")}</span>` : kind === "Free" ? `<span class="c-ent ent-free">FREE</span>` : kind === "Rent" ? `<span class="c-ent ent-rent">RENT</span>` : "";
+  const btn = (label, kind = "primary", ic = "play", size = "md") => `<span class="q-btn b-${kind} s-${size}">${ic ? icon(ic) : ""}${label ? `<span>${esc(label)}</span>` : ""}</span>`;
+  const iconBtn = (ic, kind = "glass", size = "md") => `<span class="q-ibtn b-${kind} s-${size}">${icon(ic)}</span>`;
+
+  // ------------------------------------------------------------------ cards
+  const RATIO = { Portrait: "2:3", "Big Portrait": "2:3", Landscape: "16:9", "Continue Watching": "16:9", "Top 10": "2:3", Square: "1:1", Circle: "1:1", Live: "16:9", Shorts: "9:16", Feature: "16:9", Branded: "16:9", Matches: "16:9" };
+  function cardSize(type, size) {
+    const s = size.toLowerCase();
+    const r = RATIO[type];
+    if (r === "2:3") return `width:var(--qp-size-card-2x3-${s}-width);height:var(--qp-size-card-2x3-${s}-height)`;
+    if (r === "1:1") return `width:var(--qp-size-card-1x1-${s});height:var(--qp-size-card-1x1-${s})`;
+    if (r === "9:16") return `width:var(--qp-size-card-2x3-${s}-width);height:calc(var(--qp-size-card-2x3-${s}-width) * 16 / 9)`;
+    return `width:var(--qp-size-card-16x9-${s}-width);height:var(--qp-size-card-16x9-${s}-height)`;
+  }
+  function card(b, i, ctx) {
+    const type = b.type, k = b.seed + i, [t, sub] = titleOf(k, RATIO[type]);
+    const size = type === "Feature" ? (b.size === "S" ? "L" : "XL") : type === "Big Portrait" ? (b.size === "S" ? "L" : "XL") : b.size;
+    const dims = cardSize(type, size);
+    const ratio = RATIO[type];
+    const focus = ctx.device === "tv" && ctx.firstRail && i === 0 ? " is-focus" : "";
+    let over = "";
+    if (b.tags && type !== "Circle" && (b.tagEvery === "All" || i % 2 === 0)) over += tag(type === "Live" || type === "Matches" ? "Live" : b.tagText, b.tagPos);
+    if (b.entitlement !== "None" && type !== "Circle" && (b.entitlement !== "Premium" || i % 3 !== 1)) over += ent(b.entitlement);
+    if (type === "Live" || type === "Matches") over += `<span class="c-livetime">${["2nd ODI · 34.2 ov", "Q3 · 08:12", "LIVE · 2h left", "Half time"][i % 4]}</span>`;
+    if (b.play || type === "Continue Watching") over += `<span class="c-play">${icon("play")}</span>`;
+    if (b.progress || type === "Continue Watching") over += `<span class="c-progress"><i style="width:${[72, 35, 55, 18, 88, 40][i % 6]}%"></i></span>`;
+    if (type === "Shorts") over += `<span class="c-shorts">${icon("shorts")}</span>`;
+    if (type === "Branded") over += `<span class="c-brand">${esc(["Originals", "Studio 9", "Kids+", "Sports HQ", "Docu Club"][i % 5])}</span>`;
+    const onTitle = (b.titlePos === "On card" || type === "Feature") && type !== "Circle" ? `<div class="c-on"><b>${esc(t)}</b>${type === "Feature" ? `<span>${esc(sub)} · New episodes every Friday</span>` : `<span>${esc(sub)}</span>`}</div>` : "";
+    const artTitle = b.titlePos !== "On card" && type !== "Circle" && type !== "Feature" && type !== "Branded" && ratio !== "16:9" ? `<span class="art-title">${esc(t)}</span>` : "";
+    const below = b.titlePos === "Below" ? `<div class="c-below"><b>${esc(t)}</b>${type === "Continue Watching" ? `<span>S1 E${(i % 8) + 1} · ${[12, 24, 40, 8][i % 4]}m left</span>` : `<span>${esc(sub)}</span>`}</div>` : type === "Circle" ? `<div class="c-below center"><b>${esc(["Action", "Comedy", "Drama", "Kids", "Sports", "Thriller", "Romance", "Docu"][i % 8])}</b></div>` : "";
+    let rank = "";
+    if (type === "Top 10") rank = `<span class="rank r-${b.top10Style.toLowerCase()}">${i + 1}</span>`;
+    const shape = type === "Circle" ? " is-circle" : "";
+    const cardHtml = `<div class="c-card${shape}${focus} r-${ratio.replace(":", "x")}" style="${dims}">${art(k, ratio, "", artTitle)}${type === "Top 10" && b.top10Style === "Corner" ? `<span class="c-corner">TOP<br>10</span>` : ""}${over}${onTitle}${type === "Top 10" && (b.top10Style === "Label") ? rank : ""}</div>`;
+    if (type === "Top 10" && b.top10Style !== "Corner" && b.top10Style !== "Label") return `<div class="c-item top10 t10-${b.top10Style.toLowerCase()}" style="--ch:var(--qp-size-card-2x3-${size.toLowerCase()}-height)">${rank}<div>${cardHtml}${below}</div></div>`;
+    return `<div class="c-item">${cardHtml}${below}</div>`;
+  }
+
+  // ------------------------------------------------------------------ blocks
+  function railHeader(b) {
+    const see = b.seeAll ? `<span class="rh-see">See all${icon("chevron")}</span>` : "";
+    if (b.header === "Eyebrow") return `<div class="rh"><div><span class="rh-eyebrow">${esc(b.eyebrow || "Because you watched Monsoon Kings")}</span><h3>${esc(b.title)}</h3></div>${see}</div>`;
+    if (b.header === "Subtitle") return `<div class="rh"><div><h3>${esc(b.title)}</h3><span class="rh-sub">${esc(b.subtitle || "Fresh picks updated every day")}</span></div>${see}</div>`;
+    if (b.header === "Sponsored") return `<div class="rh"><div><h3>${esc(b.title)}</h3><span class="rh-sub">Presented by <b>Brandname</b></span></div>${see}</div>`;
+    if (b.header === "Hidden") return "";
+    if (b.subtitle && (!b.header || b.header === "Default")) return `<div class="rh"><div><h3>${esc(b.title)}</h3><span class="rh-sub">${esc(b.subtitle)}</span></div>${see}</div>`;
+    return `<div class="rh"><h3>${esc(b.title)}</h3>${see}</div>`;
+  }
+  function rail(b, ctx) {
+    const items = Array.from({ length: b.count }, (_, i) => card(b, i, ctx)).join("");
+    const arrows = ctx.device === "web" ? `<span class="rail-arrow left">${icon("chevronLeft")}</span><span class="rail-arrow right">${icon("chevron")}</span>` : "";
+    return `<section class="b-rail">${railHeader(b)}<div class="rail-track ${b.type === "Top 10" ? "is-top10" : ""}">${items}${arrows}</div></section>`;
+  }
+
+  function heroInfo(b, align, ctx, compact) {
+    const i = b.seed, [t] = titleOf(i, ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
+    const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
+    const meta = { Default: "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
+    const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
+    const sec = b.content === "Ad" ? "" : b.content === "Upcoming" ? btn("Trailer", "glass", "play") : iconBtn("plus", "glass");
+    const size = ctx.device === "tv" || ctx.device === "web" ? "lg" : "md";
+    const title = b.content === "Ad" ? "Brandname Max" : (b.title || t);
+    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div><div class="h-title">${esc(title)}</div><div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
+  }
+  const progress = (n, cls = "") => `<div class="h-progress ${cls}">${Array.from({ length: n }, (_, k) => `<i class="${k === 0 ? "on" : ""}">${k === 0 ? "<b></b>" : ""}</i>`).join("")}</div>`;
+  const dots = (n) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>`;
+  function glow(b) { if (!b.glow) return ""; const [a, c2] = palOf(b.seed); return `<div class="h-glow"><i style="background:${a}"></i><i style="background:${c2}"></i></div>`; }
+
+  const HERO_LAYOUTS = {
+    mobile: ["Full Bleed", "Card Stack", "Poster"],
+    tablet: ["Full Bleed", "Card Carousel"],
+    web: ["Billboard", "Spotlight", "Card Carousel"],
+    tv: ["Billboard", "Spotlight"],
+  };
+  function hero(b, ctx) {
+    const d = ctx.device, layouts = HERO_LAYOUTS[d];
+    const layout = layouts.includes(b.layout) ? b.layout : (b.layoutByDevice && b.layoutByDevice[d]) || layouts[0];
+    const n = b.slides, car = b.carousel, s = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
+    const mute = b.mute ? `<span class="h-mute">${iconBtn("mute", "glass", d === "tv" ? "lg" : "md")}</span>` : "";
+    if (layout === "Full Bleed") {
+      const align = portrait ? "center" : "left";
+      return `<section class="b-hero hero-full ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? (d === "mobile" ? "2:3" : "3:4") : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}${heroInfo(b, align, ctx)}${car ? progress(n, align === "center" ? "center" : "left") : ""}${mute}</section>`;
+    }
+    if (layout === "Card Stack") {
+      const peeks = car ? `<div class="h-peek p2">${art(s + 2, "2:3")}</div><div class="h-peek p1">${art(s + 1, "2:3")}</div>` : "";
+      return `<section class="b-hero hero-stack">${glow(b)}${peeks}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true)}</div>${car ? progress(n, "center") : ""}</section>`;
+    }
+    if (layout === "Poster") {
+      const [a] = palOf(s);
+      return `<section class="b-hero hero-poster">${b.glow ? `<div class="h-wash" style="background:linear-gradient(${a}, transparent 75%)"></div>` : ""}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true)}</div>${car ? dots(n) : ""}</section>`;
+    }
+    if (layout === "Card Carousel") {
+      const ratio = portrait ? "3:4" : "16:9";
+      const peeks = car ? `<div class="h-side prev">${art(s + n - 1, ratio)}</div><div class="h-side next">${art(s + 1, ratio)}</div>` : "";
+      const arrows = car && d === "web" ? `<span class="h-arrow left">${icon("chevronLeft")}</span><span class="h-arrow right">${icon("chevron")}</span>` : "";
+      return `<section class="b-hero hero-carousel ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}${peeks}<div class="h-card">${art(s, ratio, "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${heroInfo(b, portrait ? "center" : "left", ctx, true)}</div>${arrows}${car ? progress(n, "center") : ""}</section>`;
+    }
+    if (layout === "Billboard") {
+      const rating = `<span class="h-rating">U/A 13+</span>`;
+      return `<section class="b-hero hero-billboard">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx)}${car ? progress(n, "left") : ""}<div class="h-side-ctrl">${b.mute ? iconBtn("mute", "glass", d === "tv" ? "lg" : "md") : ""}${rating}</div></section>`;
+    }
+    // Spotlight
+    const thumbs = car ? `<div class="h-thumbs">${Array.from({ length: Math.min(n, 5) }, (_, k) => `<div class="h-thumb${k === 0 ? " on" : ""}">${art(s + k, "16:9")}</div>`).join("")}</div>` : "";
+    return `<section class="b-hero hero-spotlight">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx)}${thumbs}${mute}</section>`;
+  }
+
+  function chips(b) {
+    const items = String(b.items || "").split(",").map((x) => x.trim()).filter(Boolean);
+    return `<section class="b-chips st-${(b.style || "Outline").toLowerCase()}">${items.map((x, i) => `<span class="q-chip${i === (b.selected || 0) ? " on" : ""}">${esc(x)}</span>`).join("")}</section>`;
+  }
+  function banner(b, ctx) {
+    const k = b.variant || "Subscribe";
+    const ic = k === "Subscribe" ? icon("crown") : k === "Ad" ? "" : icon("bell");
+    const cta = k === "Subscribe" ? btn(b.cta || "See plans", "premium", null) : k === "Ad" ? btn(b.cta || "Learn more", "secondary", null) : btn(b.cta || "Remind me", "glass", "bell");
+    return `<section class="b-banner k-${k.toLowerCase()}">${k === "Ad" ? art(b.seed + 5, "16:9", "bn-art") : ""}<div class="bn-body">${k === "Ad" ? '<span class="h-ad">Sponsored</span>' : `<span class="bn-ic">${ic}</span>`}<div><b>${esc(b.headline)}</b><span>${esc(b.body)}</span></div></div>${b.button === false ? "" : cta}</section>`;
+  }
+  function grid(b, ctx) {
+    const rb = { ...b, type: b.ratio === "16:9" ? "Landscape" : "Portrait", size: b.size || "S", tags: b.tags, tagText: "New Release", tagPos: "top-left", tagEvery: "Some", entitlement: b.entitlement || "None", top10Style: "Outline", play: false, progress: false };
+    return `<section class="b-grid">${b.heading ? `<div class="rh"><h3>${esc(b.heading)}</h3></div>` : ""}<div class="grid-wrap">${Array.from({ length: b.count }, (_, i) => card(rb, i, ctx)).join("")}</div></section>`;
+  }
+  function search(b) {
+    return `<section class="b-search"><div class="q-search">${icon("search")}<span>${esc(b.query || "")}</span>${b.query ? '<i class="x">×</i>' : ""}</div></section>`;
+  }
+  function detail(b, ctx) {
+    const s = b.seed, [t, sub] = titleOf(s, "16:9"), portrait = ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait");
+    const cta = { Movie: btn("Watch now", "primary", "play", "lg"), Series: btn("Resume S1 E3", "primary", "play", "lg"), Upcoming: btn("Remind me", "secondary", "bell", "lg"), Premium: btn("Subscribe to watch", "premium", "crown", "lg") }[b.type];
+    const acts = [["plus", "My List"], ["thumb", "Like"], ["download", "Download"], ["share", "Share"]].map(([ic, l]) => `<span class="d-act">${icon(ic)}<small>${l}</small></span>`).join("");
+    return `<section class="b-detail ${portrait ? "is-portrait" : "is-landscape"}">${art(s, "16:9", "d-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}<div class="d-body"><div class="h-title">${esc(t)}</div><div class="d-ratings"><span>${icon("star")} IMDb 8.4</span><span>${icon("thumb")} 92%</span><span class="pill">U/A 13+</span><span class="pill">4K</span><span class="pill">Dolby Atmos</span></div><div class="h-meta">${esc(sub)} · English, Hindi · ${b.type === "Series" ? "2 Seasons" : "2h 14m"}</div><div class="d-cta">${cta}</div><p class="h-desc">A gripping story of ambition and loyalty across three generations of a family that runs the city's oldest cinema.</p><div class="d-acts">${acts}</div></div></section>`;
+  }
+  function episodes(b) {
+    const tabs = b.seasonTabs ? `<div class="ep-tabs"><span class="on">Season 1</span><span>Season 2</span><span>Extras</span></div>` : "";
+    return `<section class="b-episodes"><div class="rh"><h3>Episodes</h3></div>${tabs}${Array.from({ length: b.count }, (_, i) => `<div class="ep"><div class="ep-art">${art(b.seed + i, "16:9")}<span class="c-play">${icon("play")}</span>${i === 0 ? '<span class="c-progress"><i style="width:60%"></i></span>' : ""}</div><div class="ep-txt"><b>${i + 1}. ${esc(["The Arrival", "Old Debts", "Crossroads", "Night Market", "The Offer", "Homecoming"][i % 6])}</b><span>${[42, 38, 45, 40, 44, 51][i % 6]}m · ${i === 0 ? "Continue watching" : "Drama"}</span><p>Things change fast when an old friend returns with a proposal nobody can refuse.</p></div>${icon("download")}</div>`).join("")}</section>`;
+  }
+  function plans(b, ctx) {
+    const P2 = [["Mobile", "₹149", "/3 months", ["1 mobile screen", "HD (720p)", "With ads"]], ["Premium", "₹399", "/month", ["4 screens · TV & web", "4K + Dolby Atmos", "Ad-free", "Downloads"]], ["Super", "₹899", "/year", ["2 screens", "Full HD", "With ads", "Live sports"]]];
+    const list = P2.slice(0, b.count);
+    if (b.style === "List") return `<section class="b-plans st-list">${list.map(([n, p, per, f], i) => `<div class="pl-row${i === b.highlight ? " on" : ""}"><span class="pl-radio"></span><div><b>${n}</b><span>${f.slice(0, 2).join(" · ")}</span></div><div class="pl-price"><b>${p}</b><span>${per}</span></div></div>`).join("")}<div class="pl-pay">${btn("Continue", "primary", null, "lg")}</div></section>`;
+    return `<section class="b-plans st-tier">${list.map(([n, p, per, f], i) => `<div class="pl-tier${i === b.highlight ? " on" : ""}">${i === b.highlight ? '<span class="pl-ribbon">MOST POPULAR</span>' : ""}<b class="pl-name">${n}</b><div class="pl-price"><b>${p}</b><span>${per}</span></div><ul>${f.map((x) => `<li>${icon("check")}${esc(x)}</li>`).join("")}</ul>${btn(i === b.highlight ? "Subscribe" : "Choose", i === b.highlight ? "primary" : "secondary", null)}</div>`).join("")}</section>`;
+  }
+
+
+  // ------------------------------------------------------------------ text, forms, lists, account and onboarding
+  const lines = (txt) => String(txt || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.split("|").map((x) => x.trim()));
+  const ICON_GUESS = [[/account|profile|name|user/, "user"], [/subscri|plan|premium|billing/, "crown"], [/payment|card|purchase|transaction/, "card"], [/notif|alert|remind/, "bell"], [/download/, "download"], [/language|region|country/, "globe"], [/subtitle|caption|audio/, "sub"], [/quality|stream|hd|resolution/, "hd"], [/password|pin|lock|parental|security/, "lock"], [/kid|child|parent/, "child"], [/privacy|terms|legal|policy/, "shield"], [/help|support|faq|contact/, "help"], [/theme|dark|appearance|display/, "moon"], [/device|tv|cast|screen/, "tv"], [/wi-?fi|data|network|cellular/, "wifi"], [/sign out|log ?out/, "logout"], [/about|version|info/, "info"], [/mail|email/, "mail"], [/phone|mobile/, "phone"], [/watch|history|continue/, "play"], [/list|watchlist|saved/, "list"], [/delete|remove|clear/, "trash"]];
+  const guessIcon = (t) => (ICON_GUESS.find(([re]) => re.test(t.toLowerCase())) || [0, "settings"])[1];
+
+  function heading(b) {
+    return `<section class="b-heading a-${(b.align || "Left").toLowerCase()} sz-${(b.size || "Large").toLowerCase()}">${b.eyebrow ? `<span class="hd-eyebrow">${esc(b.eyebrow)}</span>` : ""}<h1>${esc(b.title)}</h1>${b.subtitle ? `<p>${esc(b.subtitle)}</p>` : ""}</section>`;
+  }
+
+  function fieldKind(label) {
+    const l = label.toLowerCase();
+    if (/otp|code|verification/.test(l)) return "otp";
+    if (/password|pin/.test(l)) return "password";
+    if (/phone|mobile/.test(l)) return "phone";
+    if (/e-?mail/.test(l)) return "email";
+    if (/date|birth|dob/.test(l)) return "date";
+    if (/country|language|gender|state|select|choose/.test(l)) return "select";
+    if (/search/.test(l)) return "search";
+    if (/message|comment|feedback|about|bio/.test(l)) return "area";
+    return "text";
+  }
+  function textField(label, ph, i, b) {
+    const kind = fieldKind(label), st = i === 0 ? b.state : "Default", filled = b.values === "Filled" || st === "Filled" || st === "Error";
+    const val = filled ? (ph || label) : "";
+    const lab = b.labels === "Hidden" ? "" : b.labels === "Inside" ? "" : `<label class="tf-label">${esc(label)}</label>`;
+    if (kind === "otp") return `<div class="tf tf-otp st-${st.toLowerCase()}">${lab}<div class="otp">${[...Array(6)].map((_, k) => `<span class="${filled && k < 4 ? "f" : ""}${st === "Focused" && k === (filled ? 4 : 0) ? " cur" : ""}">${filled && k < 4 ? "•" : ""}</span>`).join("")}</div>${b.helper && i === 0 ? `<small class="tf-help">Didn't get it? <b>Resend in 0:28</b></small>` : ""}</div>`;
+    const lead = kind === "search" ? icon("search") : kind === "phone" ? `<span class="tf-prefix">+91 ▾</span>` : kind === "email" && b.icons ? icon("mail") : kind === "password" && b.icons ? icon("lock") : "";
+    const trail = kind === "password" ? icon("eye") : kind === "select" ? icon("chevronDown") : kind === "date" ? icon("calendar") : st === "Error" ? `<span class="tf-err-ic">!</span>` : "";
+    const shown = kind === "password" && val ? "••••••••••" : val;
+    const inside = b.labels === "Inside" ? `<span class="tf-float${shown ? " up" : ""}">${esc(label)}</span>` : "";
+    const msg = st === "Error" ? `<small class="tf-help err">${esc(kind === "email" ? "Enter a valid email address" : kind === "password" ? "Password must have at least 8 characters" : kind === "phone" ? "Enter a 10-digit mobile number" : "This field is required")}</small>` : b.helper && i === 0 ? `<small class="tf-help">${esc(kind === "password" ? "At least 8 characters, with a number" : kind === "phone" ? "We'll send you a one-time code" : "We'll never share it")}</small>` : "";
+    return `<div class="tf st-${st.toLowerCase()} k-${kind}">${lab}<div class="tf-box${kind === "area" ? " area" : ""}">${lead}<span class="tf-in">${inside}${shown ? `<span class="tf-val">${esc(shown)}</span>` : b.labels === "Inside" ? "" : `<span class="tf-ph">${esc(ph || label)}</span>`}${st === "Focused" ? '<i class="caret"></i>' : ""}</span>${trail}</div>${msg}</div>`;
+  }
+  function form(b, ctx) {
+    const fs = lines(b.fields);
+    const social = b.social ? `<div class="f-or"><span>or</span></div><div class="f-social">${btn("Continue with Google", "secondary", null, "lg")}${btn("Continue with Apple", "secondary", null, "lg")}</div>` : "";
+    return `<section class="b-form fs-${(b.style || "Outlined").toLowerCase()}">${fs.map(([l, ph], i) => textField(l, ph, i, b)).join("")}${b.link ? `<div class="f-link"><span>${esc(b.link)}</span></div>` : ""}${b.check ? `<label class="f-check"><span class="cb on">${icon("check")}</span>${esc(b.check)}</label>` : ""}${b.button ? `<div class="f-cta">${btn(b.button, "primary", null, "lg")}</div>` : ""}${b.secondary ? `<div class="f-alt">${esc(b.secondary)}</div>` : ""}${social}${b.terms ? `<p class="f-terms">By continuing, you agree to our <b>Terms of Use</b> and <b>Privacy Policy</b>.</p>` : ""}</section>`;
+  }
+
+  function list(b, ctx) {
+    const it = lines(b.items), lead = b.leading || "Icon", trail = b.trailing || "Chevron";
+    const rows = it.map(([t, sub, val], i) => {
+      let L = "";
+      if (lead === "Icon") L = `<span class="li-ic">${icon(guessIcon(t))}</span>`;
+      else if (lead === "Avatar") L = `<span class="li-av" style="background:linear-gradient(135deg,${PAL[(b.seed + i) % PAL.length][0]},${PAL[(b.seed + i) % PAL.length][1]})">${esc(t.charAt(0))}</span>`;
+      else if (lead === "Thumbnail") L = `<span class="li-th">${art(b.seed + i, "16:9")}</span>`;
+      else if (lead === "Poster") L = `<span class="li-po">${art(b.seed + i, "2:3")}</span>`;
+      let T = "";
+      const on = val ? /^(on|yes|true|1)$/i.test(val) : i % 3 !== 2;
+      if (trail === "Chevron") T = `${val ? `<span class="li-val">${esc(val)}</span>` : ""}${icon("chevron", "li-chev")}`;
+      else if (trail === "Toggle") T = `<span class="q-sw${on ? " on" : ""}"><i></i></span>`;
+      else if (trail === "Value") T = `<span class="li-val">${esc(val || "")}</span>`;
+      else if (trail === "Checkbox") T = `<span class="cb${on ? " on" : ""}">${on ? icon("check") : ""}</span>`;
+      else if (trail === "Radio") T = `<span class="rb${i === 0 ? " on" : ""}"></span>`;
+      else if (trail === "Download") T = `<span class="li-dl">${i === 1 ? `<i style="--p:${62}%"></i>` : icon(i === 0 ? "check" : "download")}</span>`;
+      else if (trail === "More") T = icon("dots", "li-chev");
+      const danger = /sign out|log ?out|delete/i.test(t) ? " danger" : "";
+      return `<div class="li${danger}">${L}<div class="li-txt"><b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>${T}</div>`;
+    }).join("");
+    return `<section class="b-list ls-${(b.style || "Grouped").toLowerCase()}">${b.header ? `<div class="ls-h">${esc(b.header)}</div>` : ""}<div class="ls-body">${rows}</div>${b.footer ? `<div class="ls-f">${esc(b.footer)}</div>` : ""}</section>`;
+  }
+
+  function profile(b) {
+    const im = CUR && pickImg(CUR, 0, "1:1");
+    const av = im ? `<span class="pf-av" style="background-image:url('${im.url}')"></span>` : `<span class="pf-av">${esc((b.name || "A").trim().charAt(0))}</span>`;
+    const plan = b.plan ? `<span class="pf-plan">${icon("crown")}${esc(b.plan)}</span>` : "";
+    return `<section class="b-profile pl-${(b.layout || "Row").toLowerCase()}">${av}<div class="pf-txt"><b>${esc(b.name)}</b><span>${esc(b.detail)}</span>${plan}</div>${b.edit ? (b.layout === "Centred" ? btn("Edit profile", "secondary", "edit", "sm") : iconBtn("edit", "glass")) : ""}</section>`;
+  }
+
+  function onboarding(b, ctx) {
+    const dots = b.dots > 1 ? `<div class="ob-dots">${Array.from({ length: b.dots }, (_, k) => `<i class="${k === (b.active || 0) ? "on" : ""}"></i>`).join("")}</div>` : "";
+    const acts = `<div class="ob-acts">${b.primary ? btn(b.primary, "primary", null, "lg") : ""}${b.secondary ? btn(b.secondary, b.layout === "Full bleed" || b.layout === "Poster wall" ? "glass" : "secondary", null, "lg") : ""}</div>`;
+    const top = `<div class="ob-top">${logo(ctx.brand)}${b.skip ? `<span class="ob-skip">Skip</span>` : ""}</div>`;
+    const text = `<div class="ob-text"><h1>${esc(b.title)}</h1>${b.body ? `<p>${esc(b.body)}</p>` : ""}</div>`;
+    let visual = "";
+    if (b.layout === "Poster wall") visual = `<div class="ob-wall">${Array.from({ length: ctx.device === "mobile" ? 20 : 36 }, (_, k) => `<div class="ob-wp">${art(b.seed + k, "2:3")}</div>`).join("")}</div><div class="ob-scrim"></div>`;
+    else if (b.layout === "Full bleed") visual = `${art(b.seed, ctx.device === "mobile" || ctx.orientation === "portrait" ? "2:3" : "16:9", "ob-full")}<div class="ob-scrim"></div>`;
+    else if (b.layout === "Illustration") visual = `<div class="ob-ill"><div class="ob-orb" style="--a:${palOf(b.seed)[0]};--b:${palOf(b.seed)[1]}"></div>${icon(["play", "download", "tv", "crown", "kids"][b.seed % 5], "ob-ic")}</div>`;
+    else visual = `<div class="ob-img">${art(b.seed, "3:4")}<div class="ob-fade"></div></div>`;
+    return `<section class="b-onboard ob-${b.layout.toLowerCase().replace(/ /g, "-")}">${visual}${top}<div class="ob-body">${text}${dots}${acts}</div></section>`;
+  }
+
+  function choices(b, ctx) {
+    const it = lines(b.items).map((x) => x[0]), n = Number(b.selected) || 0, st = b.style || "Chips";
+    if (st === "Avatars") return `<section class="b-choices cs-avatars">${it.map((t, i) => `<div class="ch-av${i === 0 && n ? " on" : ""}"><span style="background:linear-gradient(135deg,${palOf(b.seed + i)[0]},${palOf(b.seed + i)[1]})">${/kid/i.test(t) ? icon("kids") : esc(t.charAt(0))}</span><b>${esc(t)}</b>${/kid/i.test(t) ? "" : ""}</div>`).join("")}${b.add ? `<div class="ch-av add"><span>${icon("plus")}</span><b>Add profile</b></div>` : ""}</section>`;
+    if (st === "Posters") return `<section class="b-choices cs-posters" style="--cols:${b.columns || 3}">${it.map((t, i) => `<div class="ch-po${i < n ? " on" : ""}">${art(b.seed + i, "2:3")}${i < n ? `<span class="ch-ck">${icon("check")}</span>` : ""}<b>${esc(t)}</b></div>`).join("")}</section>`;
+    if (st === "Tiles") return `<section class="b-choices cs-tiles" style="--cols:${b.columns || 2}">${it.map((t, i) => `<div class="ch-tile${i < n ? " on" : ""}" style="--a:${palOf(b.seed + i)[0]};--b:${palOf(b.seed + i)[1]}"><b>${esc(t)}</b>${i < n ? `<span class="ch-ck">${icon("check")}</span>` : ""}</div>`).join("")}</section>`;
+    return `<section class="b-choices cs-chips">${it.map((t, i) => `<span class="q-chip${i < n ? " on" : ""}">${i < n ? icon("check") : ""}${esc(t)}</span>`).join("")}</section>`;
+  }
+
+  function buttons(b) {
+    const items = [b.primary && btn(b.primary, b.danger ? "danger" : "primary", null, "lg"), b.secondary && btn(b.secondary, "secondary", null, "lg"), b.link && `<span class="bt-link">${esc(b.link)}</span>`].filter(Boolean).join("");
+    return `<section class="b-buttons bl-${(b.layout || "Stacked").toLowerCase().replace(/ /g, "-")} ba-${(b.align || "Centre").toLowerCase()}">${items}</section>`;
+  }
+  function spacer(b) { return `<div class="b-spacer" style="height:${Number(b.height) || 24}px"></div>`; }
+  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, plans, heading, form, list, profile, onboarding, choices, buttons, spacer };
+  const RENDER = Object.fromEntries(Object.entries(RAW).map(([k, fn]) => [k, (b, ctx) => { CUR = b; try { return fn(b, ctx); } finally { CUR = null; } }]));
+
+  // ------------------------------------------------------------------ app chrome
+  const NAV_ICONS = { settings: "settings", list: "download", profiles: "user",  home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", mylist: "list", search: "search", detail: "film", plans: "crown", live: "live", custom: "grid" };
+  function logo(brand, small) {
+    return `<span class="app-logo">${brand.logo ? `<img src="${esc(brand.logo)}" alt="${esc(brand.name || "")}">` : `<span class="lg-mark">${brand.mark === "flame" ? icon("flame") : esc((brand.name || "Q")[0])}</span>`}${small ? "" : `<span class="lg-word">${esc(brand.name)}</span>`}</span>`;
+  }
+  function chrome(ctx, pages, activeId, html) {
+    const d = ctx.device, nav = pages.filter((p) => p.inNav), brand = ctx.brand;
+    if (ctx.page.chrome === "none") return `<div class="app is-bare"><main class="app-main">${html}</main></div>`;
+    const isRoot = ctx.page.inNav && ctx.page.chrome !== "back";
+    const topIcons = `<span class="tb-icons">${icon("cast")}${icon("search")}<span class="tb-avatar"></span></span>`;
+    if (d === "mobile" || (d === "tablet" && ctx.orientation === "portrait")) {
+      const top = isRoot ? `<header class="app-top ${ctx.topBar === "Solid" ? "solid" : ""}">${logo(brand)}${topIcons}</header>` : `<header class="app-top solid"><span data-go="${(nav[0] || {}).id || ""}" class="tb-back">${iconBtn("chevronLeft", "plain")}</span><span class="tb-title">${esc(ctx.page.name)}</span>${icon("share")}</header>`;
+      let items = nav.slice(0, 5); if (nav.length > 5 && nav.some((p) => p.id === activeId) && !items.some((p) => p.id === activeId)) items = [...nav.slice(0, 4), nav.find((p) => p.id === activeId)];
+      const center = ctx.bottomNav === "Centre action";
+      const navItems = items.map((p, i) => `${center && i === Math.floor(items.length / 2) ? `<span class="bn-center">${icon("play")}</span>` : ""}<span class="bn-item${p.id === activeId ? " on" : ""}" data-go="${p.id}">${icon(NAV_ICONS[p.kind] || "grid")}<small>${esc(p.name)}</small></span>`).join("");
+      const bottom = isRoot ? `<nav class="app-bottom st-${ctx.bottomNav.toLowerCase().replace(/ /g, "-")}">${navItems}</nav>` : "";
+      return `<div class="app ${isRoot ? "" : "is-pushed"}">${top}<main class="app-main">${html}<div class="app-endpad"></div></main>${bottom}</div>`;
+    }
+    // side nav: tablet landscape (collapsed), web (expanded or collapsed), tv (collapsed rail)
+    if (d === "web" && ctx.webNav === "Header") {
+      return `<div class="app has-header"><header class="app-header">${logo(brand)}<nav>${nav.map((p) => `<span class="${p.id === activeId ? "on" : ""}" data-go="${p.id}">${esc(p.name)}</span>`).join("")}</nav>${topIcons}</header><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+    }
+    const expanded = d === "web" && ctx.webNav === "Side nav (expanded)";
+    const items = nav.map((p) => `<span class="sn-item${p.id === activeId ? " on" : ""}" data-go="${p.id}">${icon(NAV_ICONS[p.kind] || "grid")}${expanded ? `<small>${esc(p.name)}</small>` : ""}</span>`).join("");
+    return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side">${logo(brand, !expanded)}<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span><span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}<span class="sn-flex"></span><span class="tb-avatar"></span></nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+  }
+
+  window.QPRender = { IMG, pickImg, RENDER, HERO_LAYOUTS, chrome, icon, esc, TITLES, PAL, artSvg };
+})();
