@@ -2,6 +2,26 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.2.0 — 21 Dec 2026
+
+- **Client Studio: Quickplay logo by default.** Until a client logo is uploaded, the app, the client cards, Present mode and brand setup show the Quickplay logo.
+- **Colours from CSS or JSON.** *Import colours* in brand setup accepts pasted text or a file.
+  - Formats: CSS custom properties, SCSS and LESS variables, nested JSON, W3C or Style Dictionary design tokens (`value` / `$value`), or a plain list of colours.
+  - Colours can be hex, rgb() or hsl().
+  - Each colour found gets a suggested role from its name. Change any role, then apply. Every colour can also go into the brand palette.
+- **More colours.** Besides Primary, Secondary and the two backgrounds, *More colour roles* adds:
+  - dark and light surfaces
+  - text on dark and on light
+  - gradient start and end
+  - links, live, premium, error, success and warning
+
+  Each role maps onto the design tokens. The **brand palette** keeps any number of named colours, and every role can pick from the palette.
+- **Custom shape and finish values.**
+  - **Corners → Custom:** set cards, hero cards, thumbnails, text fields and badges in px.
+  - **Buttons → Custom:** button corners, chip corners and button height.
+  - **Finish → Custom:** pick a base (solid, gradient or frost), then set the gradient angle, frost blur and glass strength.
+- **Style selection is a dropdown** for each device (Mobile, Tablet, Web, TV). Changing one also switches the preview to that device.
+
 ## 1.1.0 — 21 Dec 2026
 
 - **Client Studio editor: left pane tabs.** The left pane now has four tabs: **Pages**, **Components**, **Layers** and **Images**, each with a count. Opening a template switches to Layers, and a blank page switches to Components.

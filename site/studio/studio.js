@@ -26,7 +26,7 @@
   // ================================================================== state
   let ME = null, CLIENTS = [], D = null, REV = 0, VIEW_ONLY = false;
   const UI = { view: "", device: "mobile", orientation: "portrait", mode: "dark", zoom: "fit", pageId: null, selected: null, menuOpen: false, step: 0, pPage: null, pDevice: "mobile", pMode: "dark", spDevice: "mobile" };
-  const DEFAULT_BRAND = () => ({ colors: { primary: "#5b5bf6", secondary: "#ff6b35", bgDark: "", bgLight: "" }, logoDark: null, logoLight: null, fonts: { heading: { source: "google", family: "Manrope" }, body: { source: "google", family: "Inter" } }, radius: "Soft", buttons: "Rounded", treatment: "static", modes: "both", defaultMode: "dark" });
+  const DEFAULT_BRAND = () => ({ colors: { primary: "#5b5bf6", secondary: "#ff6b35", bgDark: "", bgLight: "" }, palette: [], logoDark: null, logoLight: null, fonts: { heading: { source: "google", family: "Manrope" }, body: { source: "google", family: "Inter" } }, radius: "Soft", buttons: "Rounded", treatment: "static", modes: "both", defaultMode: "dark" });
   const page = () => (D && (D.pages.find((p) => p.id === UI.pageId) || D.pages[0])) || null;
   const sel = () => { if (!D) return undefined; if (/^chrome:/.test(UI.selected || "")) return D.chrome[UI.selected.slice(7)]; return page() ? page().blocks.find((b) => b.id === UI.selected) : undefined; };
   const isApp = (b) => !!(b && K.COMPONENTS[b.kind] && K.COMPONENTS[b.kind].app);
@@ -42,41 +42,66 @@
   const RADIUS = { Sharp: [2, 4, 2, 4, 3], Soft: [8, 12, 6, 8, 4], Rounded: [14, 20, 10, 12, 6], Round: [20, 28, 14, 16, 10] };
   const BTN = { Square: [4, 4], Rounded: [10, 8], Pill: [999, 999] };
   const famVar = (f, fallback) => (!f ? null : f.source === "upload" && f.asset ? `"QPC-${f.asset}", ${fallback}` : f.family ? `"${f.family}", ${fallback}` : null);
+  const RADIUS_KEYS = [["card", "Cards"], ["hero", "Hero cards"], ["thumb", "Thumbnails"], ["input", "Text fields"], ["badge", "Badges and tags"]];
+  // colour roles: the first four are the basics; the rest are optional and map onto more of the design tokens
+  const ROLES = [
+    ["primary", "Primary", "Buttons, highlights, progress and focus"], ["secondary", "Secondary", "Gradients and accents"],
+    ["bgDark", "Dark background", "Surfaces, borders and fades are worked out from it"], ["bgLight", "Light background", ""],
+    ["surfaceDark", "Dark surface", "Cards, sheets and fields in dark mode"], ["surfaceLight", "Light surface", "Cards, sheets and fields in light mode"],
+    ["textDark", "Text on dark", "Main text in dark mode"], ["textLight", "Text on light", "Main text in light mode"],
+    ["gradientStart", "Gradient start", "Gradient buttons and brand gradients"], ["gradientEnd", "Gradient end", ""],
+    ["link", "Links", ""], ["live", "Live", "Live badges and dots"], ["premium", "Premium", "Premium badges, crowns and gold accents"],
+    ["error", "Error", ""], ["success", "Success", ""], ["warning", "Warning", ""],
+  ];
+  const BASIC_ROLES = ["primary", "secondary", "bgDark", "bgLight"];
+  const statusVars = (v, name, c, dark) => { if (!hexRgb(c)) return; v[`--qp-color-status-${name}-default`] = c; v[`--qp-color-status-${name}-text`] = dark ? mix(c, "#ffffff", 0.3) : mix(c, "#000000", 0.2); v[`--qp-color-status-${name}-subtle`] = rgba(c, 0.16); };
+  const onColour = (c) => (lum(c) > 0.45 ? "#0a0a0a" : "#ffffff");
   function themeVars(brand, mode) {
-    const v = {}, c = brand.colors || {}, dark = mode === "dark";
+    const v = {}, c = brand.colors || {}, dark = mode === "dark", fin = brand.treatment === "custom" ? { angle: 135, blur: 16, glass: 50, ...(brand.finish || {}) } : null, glass = fin ? fin.glass / 100 : 0.5;
+    const gS = hexRgb(c.gradientStart) ? c.gradientStart : null, gE = hexRgb(c.gradientEnd) ? c.gradientEnd : null;
     if (hexRgb(c.primary)) {
-      const p = c.primary, on = lum(p) > 0.45 ? "#0a0a0a" : "#ffffff";
+      const p = c.primary, on = onColour(p);
       Object.assign(v, {
         "--qp-color-brand-primary-default": p, "--qp-color-brand-primary-hover": mix(p, dark ? "#ffffff" : "#000000", 0.12), "--qp-color-brand-primary-pressed": mix(p, "#000000", 0.18), "--qp-color-brand-primary-subtle": rgba(p, 0.18),
         "--qp-color-text-brand": dark ? mix(p, "#ffffff", 0.35) : mix(p, "#000000", 0.3), "--qp-color-icon-brand": dark ? mix(p, "#ffffff", 0.35) : mix(p, "#000000", 0.3), "--qp-color-text-link": dark ? mix(p, "#ffffff", 0.45) : mix(p, "#000000", 0.25),
         "--qp-color-border-brand": dark ? p : mix(p, "#000000", 0.35), "--qp-color-text-on-brand": on, "--qp-color-icon-on-brand": on, "--qp-color-focus-ring": p, "--qp-color-ott-progress-fill": p,
-        "--qp-paint-action-primary-solid": p, "--qp-paint-action-primary-on-solid": on, "--qp-paint-action-primary-gradient-start": mix(p, "#ffffff", 0.12), "--qp-paint-action-primary-gradient-end": hexRgb(c.secondary) ? c.secondary : mix(p, "#000000", 0.25), "--qp-paint-action-primary-on-gradient": on,
-        "--qp-paint-action-primary-frost-start": rgba(p, 0.5), "--qp-paint-action-primary-frost-end": rgba(p, 0.28), "--qp-paint-action-primary-on-frost": "#ffffff", "--qp-paint-action-primary-frost-stroke-start": rgba(p, 0.7),
-        "--qp-color-gradient-brand-start": p, "--qp-color-gradient-brand-mid": mix(p, c.secondary || p, 0.5), "--qp-color-gradient-brand-end": hexRgb(c.secondary) ? c.secondary : mix(p, "#ffffff", 0.3),
+        "--qp-paint-action-primary-solid": p, "--qp-paint-action-primary-on-solid": on,
+        "--qp-paint-action-primary-gradient-start": gS || mix(p, "#ffffff", 0.12), "--qp-paint-action-primary-gradient-end": gE || (hexRgb(c.secondary) ? c.secondary : mix(p, "#000000", 0.25)), "--qp-paint-action-primary-on-gradient": onColour(gS || p),
+        "--qp-paint-action-primary-frost-start": rgba(p, glass), "--qp-paint-action-primary-frost-end": rgba(p, glass * 0.56), "--qp-paint-action-primary-on-frost": "#ffffff", "--qp-paint-action-primary-frost-stroke-start": rgba(p, Math.min(1, glass + 0.2)),
+        "--qp-color-gradient-brand-start": gS || p, "--qp-color-gradient-brand-mid": mix(gS || p, gE || c.secondary || p, 0.5), "--qp-color-gradient-brand-end": gE || (hexRgb(c.secondary) ? c.secondary : mix(p, "#ffffff", 0.3)),
       });
     }
-    if (hexRgb(c.secondary)) Object.assign(v, { "--qp-color-brand-secondary-default": c.secondary });
-    const bg = dark ? c.bgDark : c.bgLight;
-    if (hexRgb(bg)) {
-      const ink = dark ? "#ffffff" : "#000000";
-      Object.assign(v, {
-        "--qp-color-background-canvas": bg, "--qp-color-background-elevated": mix(bg, ink, 0.05),
-        "--qp-color-surface-default": mix(bg, ink, 0.07), "--qp-color-surface-raised": mix(bg, ink, 0.1), "--qp-color-surface-hover": mix(bg, ink, 0.14), "--qp-color-surface-selected": mix(bg, ink, 0.18),
-        "--qp-color-border-subtle": rgba(ink, 0.08), "--qp-color-border-default": rgba(ink, 0.14), "--qp-color-border-strong": rgba(ink, 0.26),
-        "--qp-color-scrim-canvas-solid": bg, "--qp-color-scrim-canvas-mid": rgba(bg, 0.72), "--qp-color-scrim-canvas-clear": rgba(bg, 0),
-        "--qp-paint-surface-nav-solid": mix(bg, ink, 0.04), "--qp-paint-surface-nav-gradient-start": mix(bg, ink, 0.06), "--qp-paint-surface-nav-gradient-end": bg,
-        "--qp-paint-surface-nav-frost-start": rgba(mix(bg, ink, 0.06), 0.72), "--qp-paint-surface-nav-frost-end": rgba(bg, 0.82),
-      });
-    }
+    if (hexRgb(c.secondary)) v["--qp-color-brand-secondary-default"] = c.secondary;
+    const bg = dark ? c.bgDark : c.bgLight, ink = dark ? "#ffffff" : "#000000";
+    if (hexRgb(bg)) Object.assign(v, {
+      "--qp-color-background-canvas": bg, "--qp-color-background-elevated": mix(bg, ink, 0.05),
+      "--qp-color-surface-default": mix(bg, ink, 0.07), "--qp-color-surface-raised": mix(bg, ink, 0.1), "--qp-color-surface-hover": mix(bg, ink, 0.14), "--qp-color-surface-selected": mix(bg, ink, 0.18),
+      "--qp-color-border-subtle": rgba(ink, 0.08), "--qp-color-border-default": rgba(ink, 0.14), "--qp-color-border-strong": rgba(ink, 0.26),
+      "--qp-color-scrim-canvas-solid": bg, "--qp-color-scrim-canvas-mid": rgba(bg, 0.72), "--qp-color-scrim-canvas-clear": rgba(bg, 0),
+      "--qp-paint-surface-nav-solid": mix(bg, ink, 0.04), "--qp-paint-surface-nav-gradient-start": mix(bg, ink, 0.06), "--qp-paint-surface-nav-gradient-end": bg,
+      "--qp-paint-surface-nav-frost-start": rgba(mix(bg, ink, 0.06), 0.72), "--qp-paint-surface-nav-frost-end": rgba(bg, 0.82),
+    });
+    const surf = dark ? c.surfaceDark : c.surfaceLight;
+    if (hexRgb(surf)) Object.assign(v, { "--qp-color-surface-default": surf, "--qp-color-surface-raised": mix(surf, ink, 0.05), "--qp-color-surface-hover": mix(surf, ink, 0.1), "--qp-color-surface-selected": mix(surf, ink, 0.14), "--qp-color-background-elevated": surf, "--qp-paint-surface-nav-solid": surf });
+    const txt = dark ? c.textDark : c.textLight;
+    if (hexRgb(txt)) Object.assign(v, { "--qp-color-text-primary": txt, "--qp-color-text-secondary": rgba(txt, 0.72), "--qp-color-text-tertiary": rgba(txt, 0.5), "--qp-color-icon-primary": txt, "--qp-color-icon-secondary": rgba(txt, 0.72) });
+    if (hexRgb(c.link)) v["--qp-color-text-link"] = c.link;
+    if (hexRgb(c.live)) Object.assign(v, { "--qp-color-ott-live": c.live, "--qp-paint-badge-live-solid": c.live, "--qp-paint-badge-live-on-solid": onColour(c.live), "--qp-paint-badge-live-gradient-start": c.live, "--qp-paint-badge-live-gradient-end": mix(c.live, "#000000", 0.25), "--qp-paint-badge-live-on-gradient": onColour(c.live) });
+    if (hexRgb(c.premium)) Object.assign(v, { "--qp-color-ott-premium": c.premium, "--qp-paint-badge-premium-solid": c.premium, "--qp-paint-badge-premium-on-solid": onColour(c.premium), "--qp-paint-badge-premium-gradient-start": mix(c.premium, "#ffffff", 0.15), "--qp-paint-badge-premium-gradient-end": mix(c.premium, "#000000", 0.2), "--qp-paint-badge-premium-on-gradient": onColour(c.premium) });
+    statusVars(v, "error", c.error, dark); statusVars(v, "success", c.success, dark); statusVars(v, "warning", c.warning, dark);
     const hf = famVar(brand.fonts && brand.fonts.heading, "Manrope, Inter, sans-serif"), bf = famVar(brand.fonts && brand.fonts.body, "Inter, sans-serif");
     for (const sz of ["lg", "md", "sm"]) {
       if (hf) for (const r of ["display", "headline", "title"]) v[`--qp-type-${r}-${sz}-family`] = hf;
       if (bf) for (const r of ["body", "label", "caption"]) v[`--qp-type-${r}-${sz}-family`] = bf;
     }
-    const rr = RADIUS[brand.radius] || RADIUS.Soft, bb = BTN[brand.buttons] || BTN.Rounded;
-    Object.assign(v, { "--qp-shape-radius-card": rr[0] + "px", "--qp-shape-radius-card-hero": rr[1] + "px", "--qp-shape-radius-thumbnail": rr[2] + "px", "--qp-shape-radius-input": rr[3] + "px", "--qp-shape-radius-badge": rr[4] + "px", "--qp-shape-radius-button": bb[0] + "px", "--qp-shape-radius-chip": bb[1] + "px" });
+    const R0 = RADIUS[brand.radius] || RADIUS.Soft, cr = brand.radius === "Custom" ? { card: R0[0], hero: R0[1], thumb: R0[2], input: R0[3], badge: R0[4], ...(brand.radii || {}) } : { card: R0[0], hero: R0[1], thumb: R0[2], input: R0[3], badge: R0[4] };
+    const B0 = BTN[brand.buttons] || BTN.Rounded, cb = brand.buttons === "Custom" ? { button: B0[0], chip: B0[1], height: 0, ...(brand.btn || {}) } : { button: B0[0], chip: B0[1], height: 0 };
+    Object.assign(v, { "--qp-shape-radius-card": cr.card + "px", "--qp-shape-radius-card-hero": cr.hero + "px", "--qp-shape-radius-thumbnail": cr.thumb + "px", "--qp-shape-radius-input": cr.input + "px", "--qp-shape-radius-badge": cr.badge + "px", "--qp-shape-radius-button": cb.button + "px", "--qp-shape-radius-chip": cb.chip + "px" });
+    if (cb.height) Object.assign(v, { "--qp-size-control-md": cb.height + "px", "--qp-size-control-lg": cb.height + 8 + "px", "--qp-size-control-sm": Math.max(28, cb.height - 8) + "px" });
+    if (fin) Object.assign(v, { "--qs-angle": fin.angle + "deg", "--qs-blur": fin.blur + "px" });
     return Object.entries(v).map(([k, x]) => `${k}:${x}`).join(";");
   }
+  const finishBase = (b) => (b.treatment === "custom" ? (b.finish && b.finish.base) || "gradient" : b.treatment || "static");
   const loadedGoogle = new Set();
   function loadFonts(brand) {
     const f = brand.fonts || {}, css = [];
@@ -113,7 +138,7 @@
     const tb = D.chrome.topbar, nv = D.chrome.nav;
     const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, top: { ...tb, style: styleFor("topbar", tb.styles, device).preset.top }, nav: { ...nv, style: styleFor("nav", nv.styles, device).preset.nav } };
     el.setAttribute("data-qp-theme", "quickplay-base-" + mode); el.setAttribute("data-qp-device", DEV[device].mode);
-    for (const a of ["actions", "surfaces", "badges"]) el.setAttribute("data-qp-" + a, D.brand.treatment || "static");
+    for (const a of ["actions", "surfaces", "badges"]) el.setAttribute("data-qp-" + a, finishBase(D.brand));
     el.setAttribute("style", `width:${W}px;height:${H}px;${themeVars(D.brand, mode)}`);
     el.className = `screen dev-${device} ori-${ori}`;
     const blocks = pg.blocks.map((b, i) => `<div class="blk${selectable && b.id === UI.selected ? " is-sel" : ""}" data-id="${b.id}">${renderBlock(b, { ...ctx, firstRail: K.COMPONENTS[b.kind]?.base === "rail" && pg.blocks.findIndex((x) => K.COMPONENTS[x.kind]?.base === "rail") === i })}</div>`).join("");
@@ -204,7 +229,7 @@
     showBuild();
   }
   function normalise() {
-    D.brand = { ...DEFAULT_BRAND(), ...(D.brand || {}) }; D.brand.colors = { ...DEFAULT_BRAND().colors, ...(D.brand.colors || {}) }; D.brand.fonts = { ...DEFAULT_BRAND().fonts, ...(D.brand.fonts || {}) };
+    D.brand = { ...DEFAULT_BRAND(), ...(D.brand || {}) }; D.brand.palette = D.brand.palette || []; D.brand.colors = { ...DEFAULT_BRAND().colors, ...(D.brand.colors || {}) }; D.brand.fonts = { ...DEFAULT_BRAND().fonts, ...(D.brand.fonts || {}) };
     D.pages = D.pages || []; D.images = D.images || {}; D.library = D.library || [];
     D.chrome = D.chrome || {};
     D.chrome.topbar = { ...clone(K.COMPONENTS.topbar.defaults), styles: {}, ...(D.chrome.topbar || {}), kind: "topbar", id: "chrome:topbar" };
@@ -234,7 +259,7 @@
     const list = CLIENTS.filter((c) => !q || (c.name || "").toLowerCase().includes(q));
     $("#clientGrid").innerHTML = `<button class="client-card new" id="newClientCard">${icon("plus")}<b>New client</b><span>Set up their brand, then build their app</span></button>` + list.map((c) => {
       const col = c.colors || {}, p = col.primary || "#5b5bf6", s2 = col.secondary || "#ff6b35";
-      return `<div class="client-card" data-open="${c.id}"><div class="cc-band" style="background:linear-gradient(120deg,${esc(p)},${esc(s2)})">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<span>${esc((c.name || "?").charAt(0))}</span>`}</div><div class="cc-body"><b>${esc(c.name)}</b><span>${c.pages || 0} page${c.pages === 1 ? "" : "s"}${c.share ? " · link on" : ""}</span><small>Edited ${ago(c.updatedAt)}${c.updatedBy ? " by " + esc(c.updatedBy) : ""}</small></div><div class="cc-acts"><button class="btn ghost sm" data-c-brand="${c.id}">Brand</button><button class="btn ghost sm" data-c-present="${c.id}">Present</button><button class="btn ghost sm" data-c-more="${c.id}" title="More">⋯</button></div></div>`;
+      return `<div class="client-card" data-open="${c.id}"><div class="cc-band" style="background:linear-gradient(120deg,${esc(p)},${esc(s2)})">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<img src="/logo.png" alt="Quickplay" class="cc-qp">`}</div><div class="cc-body"><b>${esc(c.name)}</b><span>${c.pages || 0} page${c.pages === 1 ? "" : "s"}${c.share ? " · link on" : ""}</span><small>Edited ${ago(c.updatedAt)}${c.updatedBy ? " by " + esc(c.updatedBy) : ""}</small></div><div class="cc-acts"><button class="btn ghost sm" data-c-brand="${c.id}">Brand</button><button class="btn ghost sm" data-c-present="${c.id}">Present</button><button class="btn ghost sm" data-c-more="${c.id}" title="More">⋯</button></div></div>`;
     }).join("") + (CLIENTS.length && !list.length ? `<p class="muted">No clients match “${esc(q)}”.</p>` : "");
   }
   function newClientDialog(from) {
@@ -257,7 +282,7 @@
     const b = D.brand, c = b.colors;
     $("#setupSteps").innerHTML = STEPS.map((s, i) => `<button class="${i === UI.step ? "on" : ""}" data-step="${i}"><i>${i + 1}</i>${s}</button>`).join("");
     $("#setupDone").textContent = D.pages.length ? "Back to building →" : "Start building →";
-    const logoBox = (k, label, bg) => `<div class="logo-up"><div class="lu-prev" style="background:${bg}">${b[k] ? `<img src="${esc(b[k])}" alt="">` : `<span>No logo yet</span>`}</div><div><b>${label}</b><div class="row"><label class="btn ghost sm">Upload<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" data-logo="${k}" hidden></label>${b[k] ? `<button class="btn ghost sm" data-logo-clear="${k}">Remove</button>` : ""}</div></div></div>`;
+    const logoBox = (k, label, bg) => `<div class="logo-up"><div class="lu-prev" style="background:${bg}">${b[k] ? `<img src="${esc(b[k])}" alt="">` : `<img src="/logo.png" alt="" class="lu-qp"><span>Quickplay logo until you add one</span>`}</div><div><b>${label}</b><div class="row"><label class="btn ghost sm">Upload<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" data-logo="${k}" hidden></label>${b[k] ? `<button class="btn ghost sm" data-logo-clear="${k}">Remove</button>` : ""}</div></div></div>`;
     const colour = (k, label, help, optional) => `<div class="fld"><span class="fl-l">${label}</span><div class="color"><input type="color" data-col="${k}" value="${esc(hexRgb(c[k]) ? c[k] : optional ? (k === "bgDark" ? "#0b0c10" : "#f5f6f8") : "#5b5bf6")}"><input type="text" data-col="${k}" value="${esc(c[k] || "")}" maxlength="7" placeholder="${optional ? "Use the default" : "#RRGGBB"}">${optional && c[k] ? `<button class="btn ghost sm" data-col-clear="${k}">Default</button>` : ""}</div>${help ? `<small class="fl-h">${help}</small>` : ""}</div>`;
     const fontPick = (k, label) => {
       const f = b.fonts[k] || {};
@@ -266,23 +291,34 @@
         : `<div class="row"><select data-gfont="${k}">${K.GOOGLE_FONTS.map((n) => `<option ${n === f.family ? "selected" : ""}>${esc(n)}</option>`).join("")}${f.family && !K.GOOGLE_FONTS.includes(f.family) ? `<option selected>${esc(f.family)}</option>` : ""}</select></div><input type="text" data-gtype="${k}" placeholder="Or type any Google font name, then press Enter" class="mt">`}
         <div class="fp-sample" style="font-family:${esc(famVar(f, "Inter, sans-serif") || "Inter")}">${k === "heading" ? "Unlimited movies, shows and live sport" : "Watch anywhere. Cancel anytime. New episodes every Friday."}</div></div>`;
     };
+    const roleInfo = Object.fromEntries(ROLES.map(([k, l, h]) => [k, [l, h]]));
+    const colourRow = (k, optional) => { const [label, help] = roleInfo[k], val = c[k] || "", fallback = { bgDark: "#0b0c10", bgLight: "#f5f6f8", surfaceDark: "#1a1c22", surfaceLight: "#ffffff", textDark: "#ffffff", textLight: "#111111" }[k] || "#888888";
+      return `<div class="fld role"><span class="fl-l">${label}${help ? `<small>${esc(help)}</small>` : ""}</span><div class="color"><input type="color" data-col="${k}" value="${esc(hexRgb(val) ? val : fallback)}"><input type="text" data-col="${k}" value="${esc(val)}" maxlength="7" placeholder="${optional ? "Automatic" : "#RRGGBB"}">${(b.palette || []).length ? `<select data-col-pal="${k}" title="Use a palette colour"><option value="">Palette</option>${b.palette.map((x) => `<option value="${esc(x.value)}" ${x.value.toLowerCase() === val.toLowerCase() ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}${optional && val ? `<button class="btn ghost sm" data-col-clear="${k}" title="Back to automatic">×</button>` : ""}</div></div>`; };
+    const num = (grp, k, label, val, min, max, unit, help) => `<label class="fld num"><span class="fl-l">${label}</span><span class="num-in"><input type="number" data-num-grp="${grp}" data-num-k="${k}" value="${val}" min="${min}" max="${max}"><i>${unit}</i></span>${help ? `<small class="fl-h">${help}</small>` : ""}</label>`;
     const opt = (key, val, label, sub) => `<button class="opt${b[key] === val ? " on" : ""}" data-bopt="${key}" data-v="${val}">${label}${sub ? `<small>${sub}</small>` : ""}</button>`;
     const steps = [
       `<h2>Client and logo</h2><p class="muted">Start with the client's name and logo. You can change anything later, and every page updates.</p>
        <label class="fld"><span class="fl-l">Client name</span><input type="text" data-dname value="${esc(D.name)}" maxlength="60"></label>
        ${logoBox("logoDark", "Logo for dark backgrounds", "#101114")}${logoBox("logoLight", "Logo for light backgrounds", "#f4f5f7")}
        <p class="muted small">PNG with a transparent background, or SVG, works best. If there's only one logo, it's used for both.</p>`,
-      `<h2>Colours</h2><p class="muted">The primary colour drives buttons, highlights, progress bars and focus. The secondary colour is used in gradients and accents.</p>
-       ${colour("primary", "Primary colour", "")}${colour("secondary", "Secondary colour", "")}
+      `<h2>Colours</h2><p class="muted">Start with the primary and secondary colours. If the client has a palette in CSS or JSON, import it and assign colours to roles.</p>
+       <div class="imp-box">${icon("download")}<div><b>Have a CSS or JSON file?</b><span>Import the client's colours, then pick which one is primary, background, text and so on.</span></div><button class="btn ghost sm" id="colImport">Import colours</button></div>
+       ${colourRow("primary")}${colourRow("secondary")}
        <div class="fld"><span class="fl-l">Appearance</span><div class="opts">${opt("modes", "both", "Dark and light")}${opt("modes", "dark", "Dark only")}${opt("modes", "light", "Light only")}</div></div>
-       ${b.modes !== "light" ? colour("bgDark", "Dark background", "Optional. Surfaces, borders and fades are worked out from it.", true) : ""}
-       ${b.modes !== "dark" ? colour("bgLight", "Light background", "Optional.", true) : ""}
-       ${b.modes === "both" ? `<div class="fld"><span class="fl-l">Show first</span><div class="opts">${opt("defaultMode", "dark", "Dark")}${opt("defaultMode", "light", "Light")}</div></div>` : ""}`,
+       ${b.modes !== "light" ? colourRow("bgDark", true) : ""}${b.modes !== "dark" ? colourRow("bgLight", true) : ""}
+       ${b.modes === "both" ? `<div class="fld"><span class="fl-l">Show first</span><div class="opts">${opt("defaultMode", "dark", "Dark")}${opt("defaultMode", "light", "Light")}</div></div>` : ""}
+       <details class="more-roles" ${ROLES.slice(4).some(([k]) => c[k]) ? "open" : ""}><summary>More colour roles <small>${ROLES.slice(4).filter(([k]) => c[k]).length} set</small></summary><p class="muted small">Optional. Anything left empty is worked out from the colours above.</p>
+         ${ROLES.slice(4).filter(([k]) => !(b.modes === "dark" && /Light$/.test(k)) && !(b.modes === "light" && /Dark$/.test(k))).map(([k]) => colourRow(k, true)).join("")}</details>
+       <div class="palette"><div class="pal-h"><b>Brand palette</b><span class="muted small">${(b.palette || []).length} colours</span><button class="btn ghost sm" id="palAdd">+ Add colour</button></div>
+         ${(b.palette || []).length ? `<div class="pal-grid">${b.palette.map((x, i) => `<div class="pal-sw" title="${esc(x.name)} ${esc(x.value)}"><input type="color" value="${esc(x.value)}" data-pal-val="${i}"><input type="text" value="${esc(x.name)}" data-pal-name="${i}" maxlength="40"><small>${esc(x.value)}</small><button data-pal-del="${i}" title="Remove">×</button></div>`).join("")}</div>` : `<p class="muted small">Keep the client's extra colours here. Any role can use a palette colour from its menu.</p>`}</div>`,
       `<h2>Typography</h2><p class="muted">Pick a font for headings and titles, and one for body text, labels and buttons. Use Google Fonts, or upload the client's own font files.</p>${fontPick("heading", "Headings and titles")}${fontPick("body", "Body, labels and buttons")}`,
-      `<h2>Shape and finish</h2><p class="muted">Corners, button shape and the finish of buttons, navigation and badges.</p>
-       <div class="fld"><span class="fl-l">Corners</span><div class="opts">${["Sharp", "Soft", "Rounded", "Round"].map((r) => opt("radius", r, `<i class="rad" style="border-radius:${RADIUS[r][0]}px"></i>${r}`)).join("")}</div></div>
-       <div class="fld"><span class="fl-l">Buttons</span><div class="opts">${["Square", "Rounded", "Pill"].map((r) => opt("buttons", r, `<i class="btnshape" style="border-radius:${Math.min(BTN[r][0], 14)}px"></i>${r}`)).join("")}</div></div>
-       <div class="fld"><span class="fl-l">Finish</span><div class="opts">${opt("treatment", "static", "Solid", "Flat colour")}${opt("treatment", "gradient", "Gradient", "Primary to secondary")}${opt("treatment", "frost", "Frost", "Glass and blur")}</div></div>`,
+      `<h2>Shape and finish</h2><p class="muted">Corners, button shape and the finish of buttons, navigation and badges. Pick a preset, or Custom to type exact values.</p>
+       <div class="fld"><span class="fl-l">Corners</span><div class="opts">${["Sharp", "Soft", "Rounded", "Round"].map((r) => opt("radius", r, `<i class="rad" style="border-radius:${RADIUS[r][0]}px"></i>${r}`)).join("")}${opt("radius", "Custom", `<i class="rad dashed"></i>Custom`)}</div></div>
+       ${b.radius === "Custom" ? `<div class="custom-vals">${RADIUS_KEYS.map(([k, l], i) => num("radii", k, l, (b.radii || {})[k] ?? RADIUS.Soft[i], 0, 64, "px")).join("")}</div>` : ""}
+       <div class="fld"><span class="fl-l">Buttons</span><div class="opts">${["Square", "Rounded", "Pill"].map((r) => opt("buttons", r, `<i class="btnshape" style="border-radius:${Math.min(BTN[r][0], 14)}px"></i>${r}`)).join("")}${opt("buttons", "Custom", `<i class="btnshape dashed"></i>Custom`)}</div></div>
+       ${b.buttons === "Custom" ? `<div class="custom-vals">${num("btn", "button", "Button corners", (b.btn || {}).button ?? 10, 0, 999, "px", "Use 999 for a pill")}${num("btn", "chip", "Chip corners", (b.btn || {}).chip ?? 8, 0, 999, "px")}${num("btn", "height", "Button height", (b.btn || {}).height || 44, 28, 72, "px")}</div>` : ""}
+       <div class="fld"><span class="fl-l">Finish</span><div class="opts">${opt("treatment", "static", "Solid", "Flat colour")}${opt("treatment", "gradient", "Gradient", "Primary to secondary")}${opt("treatment", "frost", "Frost", "Glass and blur")}${opt("treatment", "custom", "Custom", "Your own values")}</div></div>
+       ${b.treatment === "custom" ? `<div class="custom-vals"><div class="fld"><span class="fl-l">Based on</span><div class="seg">${["static", "gradient", "frost"].map((x) => `<button class="${((b.finish || {}).base || "gradient") === x ? "on" : ""}" data-fin-base="${x}">${{ static: "Solid", gradient: "Gradient", frost: "Frost" }[x]}</button>`).join("")}</div></div>${num("finish", "angle", "Gradient angle", (b.finish || {}).angle ?? 135, 0, 360, "°")}${num("finish", "blur", "Frost blur", (b.finish || {}).blur ?? 16, 0, 48, "px")}${num("finish", "glass", "Glass strength", (b.finish || {}).glass ?? 50, 5, 95, "%")}<small class="fl-h">Gradient start and end colours can be set under Colours → More colour roles.</small></div>` : ""}`,
     ];
     $("#setupForm").innerHTML = steps[UI.step] + `<div class="setup-nav">${UI.step ? `<button class="btn ghost" data-step="${UI.step - 1}">← Back</button>` : "<span></span>"}${UI.step < STEPS.length - 1 ? `<button class="btn primary" data-step="${UI.step + 1}">Next →</button>` : `<button class="btn primary" id="setupDone2">${D.pages.length ? "Back to building →" : "Start building →"}</button>`}</div>`;
     renderSetupPreview();
@@ -309,6 +345,72 @@
     if (!type) return toast("Choose a WOFF2, WOFF, TTF or OTF file.");
     try { toast("Uploading font…"); const a = await uploadAsset(f, type); D.brand.fonts[k] = { source: "upload", asset: a.id, fileName: f.name, family: f.name.replace(/\.[^.]+$/, "") }; commit(); loadFonts(D.brand); setTimeout(renderSetup, 150); toast("Font added"); }
     catch (e) { toast(e.message); }
+  }
+
+  // ---- import colours from CSS, SCSS, JSON (including design-token files) or a plain list
+  const cv2d = document.createElement("canvas").getContext("2d");
+  function cssToHex(v) {
+    v = String(v).trim(); if (!/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(v)) return null;
+    cv2d.fillStyle = "#010203"; cv2d.fillStyle = v; const o = cv2d.fillStyle;
+    if (o === "#010203" && !/^#010203$/i.test(v)) return null;
+    if (o.startsWith("#")) return o.toLowerCase();
+    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(o); return m ? toHex2(+m[1], +m[2], +m[3]) : null;
+  }
+  const toHex2 = (r, g, b) => "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const COLOUR_RE = /#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{3,4}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi;
+  function parseColours(text) {
+    const out = [], seen = new Set(), add = (name, raw) => { const hex = cssToHex(raw); if (!hex) return; const n = (name || "").replace(/^[-$@]+|^(color|colour|colors|colours)[-._]/gi, "").replace(/[._]/g, "-").trim() || `Colour ${out.length + 1}`; const key = n.toLowerCase() + hex; if (seen.has(key)) return; seen.add(key); out.push({ name: n.slice(0, 40), value: hex }); };
+    const t = String(text || "").trim(); if (!t) return out;
+    try { // JSON: flat, nested, or design tokens with value / $value
+      const walk = (o, path) => {
+        if (typeof o === "string") return add(path.join("-"), o);
+        if (!o || typeof o !== "object") return;
+        if (typeof o.value === "string" || typeof o.$value === "string") return add(path.join("-"), o.value ?? o.$value);
+        for (const [k, v] of Object.entries(o)) if (!/^\$(type|description)$/.test(k)) walk(v, [...path, k]);
+      };
+      walk(JSON.parse(t), []); if (out.length) return out;
+    } catch { /* not JSON */ }
+    // CSS custom properties, SCSS / LESS variables, "name: value" lines
+    const decl = /([-$@]{0,2}[a-z][\w-]*)\s*[:=]\s*([^;\n}]*)/gi; let m;
+    while ((m = decl.exec(t))) { const v = (m[2].match(COLOUR_RE) || [])[0]; if (v) add(m[1], v); }
+    if (!out.length) (t.match(COLOUR_RE) || []).forEach((v) => add("", v)); // bare list of colours
+    return out.slice(0, 200);
+  }
+  function guessRole(name, hex) {
+    const n = name.toLowerCase(), light = lum(hex) > 0.4;
+    const rules = [[/gradient.*(start|from|1)\b/, "gradientStart"], [/gradient.*(end|to|2)\b/, "gradientEnd"], [/secondary/, "secondary"], [/primary|brand|main|key/, "primary"],
+      [/(background|bg|canvas|base)\b|background|^bg/, light ? "bgLight" : "bgDark"], [/surface|card|panel|sheet|elevat|container/, light ? "surfaceLight" : "surfaceDark"],
+      [/text|foreground|fg|on-?(bg|background|surface)|ink|copy/, light ? "textDark" : "textLight"], [/link/, "link"], [/live/, "live"], [/premium|gold|vip/, "premium"],
+      [/error|danger|negative|critical/, "error"], [/success|positive|valid/, "success"], [/warning|caution|alert/, "warning"], [/accent|tertiary/, "secondary"]];
+    for (const [re, r] of rules) if (re.test(n)) return r;
+    return "";
+  }
+  function colourImportDialog() {
+    dialog(`<h2>Import colours</h2><p class="muted">Paste the client's CSS, SCSS or JSON, or choose the file. Custom properties (<code>--brand-primary: #e50914</code>), SCSS variables, nested JSON and design-token files (<code>{"color":{"primary":{"value":"#e50914"}}}</code>) all work, and so does a plain list of colours.</p>
+      <textarea id="ciText" rows="7" placeholder=":root {&#10;  --brand-primary: #e50914;&#10;  --brand-secondary: #ffb703;&#10;  --bg-dark: #0b0b0f;&#10;}"></textarea>
+      <div class="row wrap"><label class="btn ghost sm">Choose a file<input type="file" id="ciFile" accept=".css,.scss,.less,.json,.txt,.js,.ts" hidden></label><button class="btn primary sm" id="ciFind">Find colours</button><span class="muted small" id="ciMsg"></span></div>
+      <div id="ciResults"></div>`);
+  }
+  let ciFound = [];
+  function renderColourResults() {
+    const roleOpts = (sel) => `<option value="">Palette only</option>${ROLES.map(([k, l]) => `<option value="${k}" ${sel === k ? "selected" : ""}>${esc(l)}</option>`).join("")}`;
+    $("#ciResults").innerHTML = ciFound.length ? `<div class="ci-list">${ciFound.map((x, i) => `<div class="ci-row"><span class="ci-sw" style="background:${esc(x.value)}"></span><span class="ci-name"><b>${esc(x.name)}</b><small>${esc(x.value)}</small></span><select data-ci-role="${i}">${roleOpts(x.role)}</select></div>`).join("")}</div>
+      <label class="fld inline"><span class="fl-l">Also add all ${ciFound.length} to the brand palette</span><span class="sw"><input type="checkbox" id="ciPal" checked><i></i></span></label>
+      <p class="muted small">If two colours are given the same role, the lower one in the list wins.</p>
+      <div class="row"><button class="btn ghost" data-dlg="close">Cancel</button><button class="btn primary" id="ciApply">Apply colours</button></div>` : "";
+  }
+  function findColours(text) {
+    ciFound = parseColours(text); const used = new Set();
+    for (const x of ciFound) { const r = guessRole(x.name, x.value); x.role = r && !used.has(r) ? r : ""; if (x.role) used.add(x.role); }
+    $("#ciMsg").textContent = ciFound.length ? `Found ${ciFound.length} colour${ciFound.length > 1 ? "s" : ""}. Check the roles, then apply.` : "No colours found. Check the format and try again.";
+    renderColourResults();
+  }
+  function applyColours() {
+    const b = D.brand;
+    for (const x of ciFound) if (x.role) b.colors[x.role] = x.value;
+    if ($("#ciPal").checked) { const have = new Set(b.palette.map((p) => p.name.toLowerCase() + p.value)); for (const x of ciFound) if (!have.has(x.name.toLowerCase() + x.value)) b.palette.push({ name: x.name, value: x.value }); }
+    if (ciFound.some((x) => x.role === "bgLight") && !ciFound.some((x) => x.role === "bgDark") && b.modes === "dark") b.modes = "both";
+    commit(); closeDialog(); renderSetup(); toast(`Applied ${ciFound.filter((x) => x.role).length} roles${$("#ciPal") ? "" : ""}`);
   }
 
   // ================================================================== builder
@@ -369,12 +471,12 @@
   }
 
   // ---- properties
-  function styleSection(kind, styles, target) {
-    const dev = UI.device, list = (K.STYLES[kind] || {})[dev] || [], cur = styleFor(kind, styles, dev);
+  function styleSection(kind, styles) {
+    const total = Object.keys(DEV).reduce((n, d) => n + ((K.STYLES[kind] || {})[d] || []).length, 0);
     return `<div class="style-box"><div class="sb-h"><b>Style</b><span>Chosen separately for each device</span></div>
-      <div class="sb-devs">${Object.keys(DEV).map((d) => `<button class="${d === dev ? "on" : ""}" data-device="${d}" title="Preview and choose the ${DEV[d].label} style">${devIcon(d)}<span>${DEV[d].label}</span><small>${esc(styleFor(kind, styles, d).name)}</small></button>`).join("")}</div>
-      <div class="sb-cards">${list.map((s) => `<button class="sb-card${s.id === cur.id ? " on" : ""}" data-style="${s.id}" data-style-target="${target}"><span class="sb-thumb">${esc(s.name.replace("Style ", ""))}</span><span><b>${esc(s.name)}</b><small>${esc(s.note || "Default " + DEV[dev].label.toLowerCase() + " style")}</small></span>${s.id === cur.id ? icon("check") : ""}</button>`).join("")}</div>
-      ${list.length < 2 ? `<p class="muted small">${list.length} style for ${DEV[dev].label} so far. Styles added to the Figma style repo appear here.</p>` : ""}</div>`;
+      ${Object.keys(DEV).map((d) => { const list = (K.STYLES[kind] || {})[d] || [], cur = styleFor(kind, styles, d);
+        return `<div class="sb-row${d === UI.device ? " on" : ""}"><button class="sb-dev" data-device="${d}" title="Preview on ${DEV[d].label}">${devIcon(d)}<span>${DEV[d].label}</span></button><select data-style-dev="${d}" ${list.length < 2 ? "" : ""} aria-label="${DEV[d].label} style">${list.map((x) => `<option value="${x.id}" ${x.id === cur.id ? "selected" : ""}>${esc(x.name)}${x.note ? " · " + esc(x.note) : ""}</option>`).join("")}</select></div>`; }).join("")}
+      ${total <= 4 ? `<p class="muted small">One style per device so far. Styles added to the Figma style repo appear in these menus.</p>` : ""}</div>`;
   }
   function field(p, b) {
     const val = b[p.key], opts = p.options, lab = (o, i) => (p.labels ? p.labels[i] : o);
@@ -412,7 +514,7 @@
     const def = K.COMPONENTS[b.kind], idx = p.blocks.indexOf(b);
     el.innerHTML = `<div class="ph"><h2>${esc(def.label)}</h2><span class="muted">${esc(def.hint)}</span></div>
       ${isApp(b) ? `<p class="app-note">${icon("grid")}<span>Shared by every page that shows app bars. ${esc(def.note || "")}</span></p>` : `<div class="acts"><button class="btn icon" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move up">↑</button><button class="btn icon" data-act="down" ${idx === p.blocks.length - 1 ? "disabled" : ""} title="Move down">↓</button><button class="btn icon" data-act="dup" title="Duplicate">⧉</button><button class="btn danger" data-act="del">Delete</button></div>`}
-      ${styleSection(b.kind, b.styles, "block")}
+      ${styleSection(b.kind, b.styles)}
       <div class="ph"><h2>Content</h2><span class="muted">The same on every device</span></div>
       ${def.content.filter((c) => !c.when || c.when(b)).map((c) => field(c, b)).join("")}
       <div class="figma-ref">${icon("grid")}<span>Built from <b>${esc(def.figma)}</b>.</span></div>`;
@@ -556,7 +658,7 @@
   function renderPresent() {
     if (UI.view !== "present" || !D.pages.length) return;
     const b = D.brand, logo = UI.pMode === "dark" ? b.logoDark || b.logoLight : b.logoLight || b.logoDark;
-    $("#pClient").innerHTML = logo ? `<img src="${esc(logo)}" alt="${esc(D.name)}">` : `<b>${esc(D.name)}</b>`;
+    $("#pClient").innerHTML = logo ? `<img src="${esc(logo)}" alt="${esc(D.name)}">` : `<img src="/logo.png" alt="" class="p-qp"><b>${esc(D.name)}</b>`;
     $("#pPages").innerHTML = D.pages.map((p) => `<button class="${p.id === UI.pPage ? "on" : ""}" data-ppage="${p.id}">${esc(p.name)}</button>`).join("");
     $("#pDevice").innerHTML = Object.keys(DEV).map((k) => `<button class="${UI.pDevice === k ? "on" : ""}" data-pdev="${k}">${devIcon(k)}<span>${DEV[k].label}</span></button>`).join("");
     const modes = modesAllowed(); $$("#pMode button").forEach((x) => { x.classList.toggle("on", x.dataset.pmode === UI.pMode); x.hidden = modes.length < 2; });
@@ -597,7 +699,18 @@
     if (t.id === "setupDone" || t.id === "setupDone2") { location.hash = `#/c/${D.id}`; return; }
     if (t.dataset.spdev) { UI.spDevice = t.dataset.spdev; renderSetupPreview(); return; }
     if (t.dataset.mode) { UI.mode = t.dataset.mode; renderSetupPreview(); return; }
-    if (t.dataset.bopt) { D.brand[t.dataset.bopt] = t.dataset.v; if (t.dataset.bopt === "modes") { UI.mode = modesAllowed()[0]; D.brand.defaultMode = UI.mode; } commit(); renderSetup(); return; }
+    if (t.dataset.bopt) {
+      const k = t.dataset.bopt, prev = D.brand[k];
+      if (t.dataset.v === "Custom" && k === "radius" && RADIUS[prev]) D.brand.radii = Object.fromEntries(RADIUS_KEYS.map(([rk], i) => [rk, RADIUS[prev][i]]));
+      if (t.dataset.v === "Custom" && k === "buttons" && BTN[prev]) D.brand.btn = { button: BTN[prev][0], chip: BTN[prev][1], height: (D.brand.btn || {}).height || 44 };
+      if (t.dataset.v === "custom" && k === "treatment" && prev !== "custom") D.brand.finish = { angle: 135, blur: 16, glass: 50, ...(D.brand.finish || {}), base: prev === "static" || prev === "frost" ? prev : "gradient" };
+      D.brand[k] = t.dataset.v; if (t.dataset.bopt === "modes") { UI.mode = modesAllowed()[0]; D.brand.defaultMode = UI.mode; } commit(); renderSetup(); return; }
+    if (t.id === "colImport") return colourImportDialog();
+    if (t.id === "ciFind") return findColours($("#ciText").value);
+    if (t.id === "ciApply") return applyColours();
+    if (t.id === "palAdd") { D.brand.palette.push({ name: `Colour ${D.brand.palette.length + 1}`, value: "#888888" }); commit(); renderSetup(); return; }
+    if (t.dataset.palDel != null) { D.brand.palette.splice(Number(t.dataset.palDel), 1); commit(); renderSetup(); return; }
+    if (t.dataset.finBase) { D.brand.finish = { ...(D.brand.finish || {}), base: t.dataset.finBase }; commit(); renderSetup(); return; }
     if (t.dataset.colClear) { D.brand.colors[t.dataset.colClear] = ""; commit(); renderSetup(); return; }
     if (t.dataset.logoClear) { D.brand[t.dataset.logoClear] = null; commit(); renderSetup(); return; }
     if (t.dataset.fsrc) { const k = t.dataset.fsrc, f = D.brand.fonts[k]; D.brand.fonts[k] = t.dataset.v === "google" ? { source: "google", family: f.source === "google" ? f.family : k === "heading" ? "Manrope" : "Inter" } : { ...f, source: "upload" }; commit(); loadFonts(D.brand); renderSetup(); return; }
@@ -653,6 +766,9 @@
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t.dataset.dname != null) { D.name = t.value; scheduleSave(); renderSetupPreview(); return; }
+    if (t.dataset.numGrp) { const g = t.dataset.numGrp, n = Number(t.value); if (Number.isNaN(n)) return; D.brand[g] = { ...(D.brand[g] || {}), [t.dataset.numK]: n }; scheduleSave(); renderSetupPreview(); return; }
+    if (t.dataset.palVal != null) { const i = Number(t.dataset.palVal); D.brand.palette[i].value = t.value; const sm = t.parentNode.querySelector("small"); if (sm) sm.textContent = t.value; scheduleSave(); return; }
+    if (t.dataset.palName != null) { D.brand.palette[Number(t.dataset.palName)].name = t.value; scheduleSave(); return; }
     if (t.dataset.col) { const v = t.value.trim(); if (!/^#[0-9a-f]{6}$/i.test(v)) return; D.brand.colors[t.dataset.col] = v; $$(`[data-col="${t.dataset.col}"]`).forEach((x) => { if (x !== t) x.value = v; }); scheduleSave(); renderSetupPreview(); return; }
     if (t.id === "clientSearch") return renderClients();
     const b = sel();
@@ -662,6 +778,11 @@
   });
   document.addEventListener("change", (e) => {
     const t = e.target, b = sel();
+    if (t.dataset.ciRole != null) { ciFound[Number(t.dataset.ciRole)].role = t.value; return; }
+    if (t.id === "ciFile" && t.files[0]) { t.files[0].text().then((x) => { $("#ciText").value = x.slice(0, 200000); findColours(x); }); return; }
+    if (t.dataset.styleDev) { const tgt = sel(); if (tgt) { tgt.styles = { ...(tgt.styles || {}), [t.dataset.styleDev]: t.value }; UI.device = t.dataset.styleDev; renderCanvas.key = ""; commit(); refresh(); } return; }
+    if (t.dataset.colPal) { if (t.value) { D.brand.colors[t.dataset.colPal] = t.value; commit(); renderSetup(); } return; }
+    if (t.dataset.numGrp || t.dataset.palVal != null || t.dataset.palName != null) { commit(); return; }
     if (t.dataset.col || t.dataset.dname != null) { commit(); return; } // no re-render here, so the next click or field keeps focus
     if (t.dataset.logo) return onLogo(t);
     if (t.dataset.ffile) return onFontFile(t);

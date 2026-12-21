@@ -368,8 +368,10 @@
 
   // ------------------------------------------------------------------ app chrome
   const NAV_ICONS = { settings: "settings", list: "download", profiles: "user",  home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", mylist: "list", search: "search", detail: "film", plans: "crown", live: "live", custom: "grid" };
+  // the client's logo, or the Quickplay logo until the client has one
   function logo(brand, small) {
-    return `<span class="app-logo">${brand.logo ? `<img src="${esc(brand.logo)}" alt="${esc(brand.name || "")}">` : `<span class="lg-mark">${brand.mark === "flame" ? icon("flame") : esc((brand.name || "Q")[0])}</span>`}${small ? "" : `<span class="lg-word">${esc(brand.name)}</span>`}</span>`;
+    if (brand.logo) return `<span class="app-logo"><img src="${esc(brand.logo)}" alt="${esc(brand.name || "")}"></span>`;
+    return `<span class="app-logo is-qp"><img src="/logo.png" alt="Quickplay">${small ? "" : '<span class="lg-word">Quickplay</span>'}</span>`;
   }
   // App chrome. ctx.top: { style: Transparent | Solid | Centred, logo, search, cast, bell, profile }
   //             ctx.nav: { style: Solid | Floating | Centre action (phones and tablets), Side nav (collapsed) | Side nav (expanded) | Header (web), Side rail | Top menu (TV); labels, subscribe }
