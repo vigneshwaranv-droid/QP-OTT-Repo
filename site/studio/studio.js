@@ -28,7 +28,8 @@
   const UI = { view: "", device: "mobile", orientation: "portrait", mode: "dark", zoom: "fit", pageId: null, selected: null, menuOpen: false, step: 0, pPage: null, pDevice: "mobile", pMode: "dark", spDevice: "mobile" };
   const DEFAULT_BRAND = () => ({ colors: { primary: "#5b5bf6", secondary: "#ff6b35", bgDark: "", bgLight: "" }, logoDark: null, logoLight: null, fonts: { heading: { source: "google", family: "Manrope" }, body: { source: "google", family: "Inter" } }, radius: "Soft", buttons: "Rounded", treatment: "static", modes: "both", defaultMode: "dark" });
   const page = () => (D && (D.pages.find((p) => p.id === UI.pageId) || D.pages[0])) || null;
-  const sel = () => (page() ? page().blocks.find((b) => b.id === UI.selected) : undefined);
+  const sel = () => { if (!D) return undefined; if (/^chrome:/.test(UI.selected || "")) return D.chrome[UI.selected.slice(7)]; return page() ? page().blocks.find((b) => b.id === UI.selected) : undefined; };
+  const isApp = (b) => !!(b && K.COMPONENTS[b.kind] && K.COMPONENTS[b.kind].app);
   const orientationOf = (dev, o) => (dev === "tablet" ? o : DEV[dev].size.portrait ? "portrait" : "landscape");
   const modesAllowed = () => (D.brand.modes === "dark" ? ["dark"] : D.brand.modes === "light" ? ["light"] : ["dark", "light"]);
 
@@ -109,16 +110,23 @@
   function probe(u) { if (!u || probed.has(u)) return; probed.add(u); const im = new Image(); im.referrerPolicy = "no-referrer"; im.onerror = () => { R.IMG.bad.add(u); clearTimeout(badT); badT = setTimeout(rerenderScreens, 400); }; im.src = u; }
   function paint(el, { pg, device, orientation, mode, selectable }) {
     const ori = orientationOf(device, orientation), [W, H] = device === "tablet" ? DEV.tablet.size[ori] : DEV[device].size.portrait || DEV[device].size.landscape;
-    const nav = styleFor("nav", D.nav && D.nav.styles, device).preset;
-    const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, bottomNav: nav.bottomNav || "Solid", topBar: nav.topBar || "Transparent", webNav: nav.webNav || "Side nav (collapsed)" };
+    const tb = D.chrome.topbar, nv = D.chrome.nav;
+    const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, top: { ...tb, style: styleFor("topbar", tb.styles, device).preset.top }, nav: { ...nv, style: styleFor("nav", nv.styles, device).preset.nav } };
     el.setAttribute("data-qp-theme", "quickplay-base-" + mode); el.setAttribute("data-qp-device", DEV[device].mode);
     for (const a of ["actions", "surfaces", "badges"]) el.setAttribute("data-qp-" + a, D.brand.treatment || "static");
     el.setAttribute("style", `width:${W}px;height:${H}px;${themeVars(D.brand, mode)}`);
     el.className = `screen dev-${device} ori-${ori}`;
     const blocks = pg.blocks.map((b, i) => `<div class="blk${selectable && b.id === UI.selected ? " is-sel" : ""}" data-id="${b.id}">${renderBlock(b, { ...ctx, firstRail: K.COMPONENTS[b.kind]?.base === "rail" && pg.blocks.findIndex((x) => K.COMPONENTS[x.kind]?.base === "rail") === i })}</div>`).join("");
     el.innerHTML = R.chrome(ctx, D.pages, pg.id, blocks || (selectable ? `<div class="empty-page"><b>Start building ${esc(pg.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "cw", "portrait", "heading", "form", "list", "buttons", "onboarding"].map((k) => `<button data-add="${k}">${icon(K.COMPONENTS[k].icon)}${esc(K.COMPONENTS[k].label)}</button>`).join("")}</div></div>` : ""));
+    restoreSlides(el);
+    if (selectable && /^chrome:/.test(UI.selected || "")) { const c = el.querySelector(`[data-chrome="${UI.selected.slice(7)}"]`); if (c) c.classList.add("is-sel"); }
     return [W, H];
   }
+  // hero carousels play in every preview; each remembers its slide across re-renders
+  const slideAt = {};
+  function setSlide(car, i) { car.dataset.i = i; [...car.children].forEach((s, k) => s.classList.toggle("on", k === i)); const scr = car.closest(".screen"); if (scr) slideAt[scr.id + ":" + car.dataset.bid] = i; }
+  function restoreSlides(el) { el.querySelectorAll(".hero-car").forEach((c) => { const i = slideAt[el.id + ":" + c.dataset.bid]; if (i) setSlide(c, i % Number(c.dataset.n)); }); }
+  setInterval(() => { if (document.hidden) return; $$(".hero-car").forEach((c) => { if (c.closest("[hidden]") || c.matches(":hover")) return; setSlide(c, (Number(c.dataset.i || 0) + 1) % Number(c.dataset.n)); }); }, 5000);
   function fitTo(stage, frame, screen, [W, H], zoom = "fit", pad = 64) {
     const avW = stage.clientWidth - pad, avH = stage.clientHeight - pad;
     const s = Math.max(0.12, zoom === "fit" ? Math.min(1, avW / W, avH / H) : Number(zoom));
@@ -188,7 +196,7 @@
     if (!ME) return showLogin();
     if (!m) { D = null; return showClients(); }
     if (!D || D.id !== m[1]) {
-      try { const r = await api("client", { id: m[1] }); D = r.doc; REV = r.rev; normalise(); snap = JSON.stringify(D); hist.past = []; hist.future = []; syncImages(); loadFonts(D.brand); setSave("saved"); UI.mode = D.brand.defaultMode || "dark"; UI.pageId = null; UI.selected = null; }
+      try { const r = await api("client", { id: m[1] }); D = r.doc; REV = r.rev; normalise(); snap = JSON.stringify(D); hist.past = []; hist.future = []; syncImages(); loadFonts(D.brand); setSave("saved"); UI.mode = D.brand.defaultMode || "dark"; UI.pageId = null; UI.selected = null; UI.ltab = null; }
       catch (e) { toast(e.message); location.hash = "#/"; return; }
     }
     if (m[2] === "brand") return showSetup();
@@ -197,7 +205,11 @@
   }
   function normalise() {
     D.brand = { ...DEFAULT_BRAND(), ...(D.brand || {}) }; D.brand.colors = { ...DEFAULT_BRAND().colors, ...(D.brand.colors || {}) }; D.brand.fonts = { ...DEFAULT_BRAND().fonts, ...(D.brand.fonts || {}) };
-    D.pages = D.pages || []; D.images = D.images || {}; D.library = D.library || []; D.nav = D.nav || { styles: {} };
+    D.pages = D.pages || []; D.images = D.images || {}; D.library = D.library || [];
+    D.chrome = D.chrome || {};
+    D.chrome.topbar = { ...clone(K.COMPONENTS.topbar.defaults), styles: {}, ...(D.chrome.topbar || {}), kind: "topbar", id: "chrome:topbar" };
+    D.chrome.nav = { ...clone(K.COMPONENTS.nav.defaults), styles: (D.nav && D.nav.styles) || {}, ...(D.chrome.nav || {}), kind: "nav", id: "chrome:nav" };
+    delete D.nav;
     if (!modesAllowed().includes(UI.mode)) UI.mode = modesAllowed()[0];
   }
   window.addEventListener("hashchange", route);
@@ -301,8 +313,15 @@
 
   // ================================================================== builder
   function showBuild() { show("build"); if (!modesAllowed().includes(UI.mode)) UI.mode = modesAllowed()[0]; renderBuild(); }
-  function renderBuild() { renderTop(); renderPages(); renderLibrary(); renderLayers(); renderProps(); renderImgLib(); renderCanvas(); }
-  const refresh = () => { renderTop(); renderPages(); renderLayers(); renderProps(); renderImgLib(); renderCanvas(); };
+  function renderBuild() { renderLtabs(); renderTop(); renderPages(); renderLibrary(); renderLayers(); renderProps(); renderImgLib(); renderCanvas(); }
+  const refresh = () => { renderLtabs(); renderTop(); renderPages(); renderLayers(); renderProps(); renderImgLib(); renderCanvas(); };
+  function renderLtabs() {
+    if (!UI.ltab) UI.ltab = D.pages.length ? "components" : "pages";
+    const p = page(), n = { pages: D.pages.length, components: Object.values(K.COMPONENTS).filter((c) => !c.app).length, layers: p ? p.blocks.length : 0, images: (D.library || []).length };
+    const ic = { pages: "list", components: "plus", layers: "grid", images: "film" }, lab = { pages: "Pages", components: "Components", layers: "Layers", images: "Images" };
+    $("#ltabs").innerHTML = Object.keys(lab).map((k) => `<button class="${UI.ltab === k ? "on" : ""}" data-ltab="${k}" role="tab" aria-selected="${UI.ltab === k}">${icon(ic[k])}${lab[k]}<small>${n[k]}</small></button>`).join("");
+    $$("[data-lpanel]").forEach((x) => (x.hidden = x.dataset.lpanel !== UI.ltab));
+  }
   function renderTop() {
     $("#clientChip").innerHTML = `<span class="cc-dot" style="background:linear-gradient(135deg,${esc(D.brand.colors.primary)},${esc(D.brand.colors.secondary)})"></span><b>${esc(D.name)}</b>`;
     $("#deviceSeg").innerHTML = Object.keys(DEV).map((k) => `<button class="${UI.device === k ? "on" : ""}" data-device="${k}">${devIcon(k)}<span>${DEV[k].label}</span></button>`).join("");
@@ -320,7 +339,9 @@
   }
   function renderLayers() {
     const p = page(); if (!p) { $("#layers").innerHTML = `<p class="muted">No page yet.</p>`; return; }
-    $("#layers").innerHTML = p.blocks.map((b, i) => { const d = K.COMPONENTS[b.kind]; const st = styleFor(b.kind, b.styles, UI.device); return `<div class="ly${b.id === UI.selected ? " on" : ""}" data-sel="${b.id}" draggable="true" data-idx="${i}"><span class="grip">⋮⋮</span>${icon(d.icon)}<span class="ly-name">${esc(b.title && d.base === "rail" ? b.title : d.label)}</span><small>${esc(st.name)}</small></div>`; }).join("") || `<p class="muted">No components yet.</p>`;
+    const appRow = (k) => { const c = D.chrome[k], d = K.COMPONENTS[k]; return `<div class="ly app-wide${UI.selected === "chrome:" + k ? " on" : ""}" data-sel="chrome:${k}">${icon(d.icon)}<span class="ly-name">${esc(d.label)}</span><small title="Shared by all pages">${esc(styleFor(k, c.styles, UI.device).name)}</small></div>`; };
+    const showBars = p.chrome !== "none";
+    $("#layers").innerHTML = (showBars ? appRow("topbar") + '<div class="ly-sep"></div>' : "") + p.blocks.map((b, i) => { const d = K.COMPONENTS[b.kind]; const st = styleFor(b.kind, b.styles, UI.device); return `<div class="ly${b.id === UI.selected ? " on" : ""}" data-sel="${b.id}" draggable="true" data-idx="${i}"><span class="grip">⋮⋮</span>${icon(d.icon)}<span class="ly-name">${esc(b.title && d.base === "rail" ? b.title : d.label)}</span><small>${esc(st.name)}</small></div>`; }).join("") + (p.blocks.length ? "" : `<p class="muted small">No components on this page yet.</p>`) + (showBars ? '<div class="ly-sep"></div>' + appRow("nav") : "");
   }
   function renderCanvas() {
     if (UI.view !== "build") return;
@@ -340,8 +361,8 @@
   function onAppScroll() { const app = this.closest(".app"); if (app) app.classList.toggle("is-scrolled", this.scrollTop > 40); positionOverlay(); }
   function positionOverlay() {
     const ov = $("#selbox"), b = sel(); if (!b || UI.view !== "build") { ov.hidden = true; return; }
-    const el = $(`#screen .blk[data-id="${b.id}"]`); if (!el) { ov.hidden = true; return; }
-    const st = $("#stage").getBoundingClientRect(), r = el.getBoundingClientRect(), main = el.closest(".app-main").getBoundingClientRect();
+    const el = isApp(b) ? $(`#screen [data-chrome="${b.kind}"]`) : $(`#screen .blk[data-id="${b.id}"]`); if (!el) { ov.hidden = true; return; }
+    const st = $("#stage").getBoundingClientRect(), r = el.getBoundingClientRect(), mainEl = el.closest(".app-main"), main = mainEl ? mainEl.getBoundingClientRect() : r;
     const top = Math.max(r.top, main.top), bottom = Math.min(r.bottom, main.bottom); if (bottom <= top) { ov.hidden = true; return; }
     ov.hidden = false; Object.assign(ov.style, { left: r.left - st.left + $("#stage").scrollLeft + "px", top: top - st.top + $("#stage").scrollTop + "px", width: r.width + "px", height: bottom - top + "px" });
     $("#selname").textContent = `${K.COMPONENTS[b.kind].label} · ${styleFor(b.kind, b.styles, UI.device).name}`;
@@ -365,10 +386,10 @@
     else if (p.type === "text") input = `<input type="text" data-k="${p.key}" value="${esc(val ?? "")}" placeholder="${esc(p.placeholder || "")}">`;
     else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" value="${val}"><output>${val}</output></div>`;
     else if (p.type === "images") {
-      const ids = (b.images || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length;
-      input = (ids.length ? `<div class="im-grid">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span data-img-act="title" data-i="${i}" class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><small>${i + 1}</small><button data-img-act="del" data-i="${i}" title="Remove">×</button>${i ? `<button class="mv l" data-img-act="left" data-i="${i}">‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" data-img-act="right" data-i="${i}">›</button>` : ""}</div>`; }).join("")}</div>` : "")
-        + `<div class="row"><label class="btn ghost sm">Upload images<input type="file" accept="image/*" multiple data-upload="block" hidden></label>${ids.length ? '<button class="btn ghost sm" data-img-act="clear">Remove all</button>' : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
-        + `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`;
+      const K2 = p.key, ids = (b[K2] || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length, a = (x) => `data-img-key="${K2}" ${x}`;
+      input = (ids.length ? `<div class="im-grid${p.alpha ? " alpha" : ""}">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span ${a(`data-img-act="title" data-i="${i}"`)} class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><small>${i + 1}</small><button ${a(`data-img-act="del" data-i="${i}"`)} title="Remove">×</button>${i ? `<button class="mv l" ${a(`data-img-act="left" data-i="${i}"`)}>‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" ${a(`data-img-act="right" data-i="${i}"`)}>›</button>` : ""}</div>`; }).join("")}</div>` : "")
+        + `<div class="row"><label class="btn ghost sm">${p.alpha ? "Upload title art" : "Upload images"}<input type="file" accept="${p.alpha ? "image/png,image/svg+xml,image/webp" : "image/*"}" multiple data-upload="block" data-img-key="${K2}" ${p.alpha ? "data-alpha=\"1\"" : ""} hidden></label>${ids.length ? `<button class="btn ghost sm" ${a('data-img-act="clear"')}>Remove all</button>` : p.alpha ? "" : '<button class="btn ghost sm" data-shuffle="1">Shuffle</button>'}</div>`
+        + (p.help ? "" : `<small class="fl-h">${ids.length ? "Image 1 goes on card or slide 1, and so on." : lib ? "Using the client's image library." : "Showing sample artwork. Upload the client's artwork here, or drop files onto the component."}</small>`);
     }
     return `<div class="fld${p.type === "toggle" ? " inline" : ""}"><span class="fl-l">${esc(p.label)}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
   }
@@ -382,14 +403,15 @@
         <div class="fld"><span class="fl-l">Screen</span><div class="seg">${[["auto", "With app bars"], ["back", "Back bar"], ["none", "Full screen"]].map(([k, l]) => `<button class="${(p.chrome || "auto") === k ? "on" : ""}" data-page-chrome="${k}">${l}</button>`).join("")}</div></div>
         <div class="fld inline"><span class="fl-l">Page order</span><div class="row"><button class="btn icon" id="pageUp" ${D.pages.indexOf(p) === 0 ? "disabled" : ""}>↑</button><button class="btn icon" id="pageDown" ${D.pages.indexOf(p) === D.pages.length - 1 ? "disabled" : ""}>↓</button></div></div>
         <div class="row wrap"><button class="btn ghost sm" id="dupPage">Duplicate page</button><button class="btn ghost sm" id="clearPage" ${p.blocks.length ? "" : "disabled"}>Clear page</button><button class="btn danger sm" id="delPage">Delete page</button></div>
-        <div class="ph"><h2>App navigation</h2><span class="muted">Bottom bar, side nav and top bar</span></div>
-        ${styleSection("nav", D.nav.styles, "nav")}
+        <div class="ph"><h2>App bars</h2><span class="muted">Shared by every page</span></div>
+        <div class="row wrap"><button class="btn ghost sm" data-sel="chrome:topbar">${icon("tv")} Top bar · ${esc(styleFor("topbar", D.chrome.topbar.styles, UI.device).name)}</button><button class="btn ghost sm" data-sel="chrome:nav">${icon("home")} Navigation · ${esc(styleFor("nav", D.chrome.nav.styles, UI.device).name)}</button></div>
+        <p class="muted small">You can also click the top bar or navigation on the screen.</p>
         <div class="tip">${icon("grid")}<span>Click a component on the screen to choose its style for each device and edit its content.</span></div>`;
       return;
     }
     const def = K.COMPONENTS[b.kind], idx = p.blocks.indexOf(b);
     el.innerHTML = `<div class="ph"><h2>${esc(def.label)}</h2><span class="muted">${esc(def.hint)}</span></div>
-      <div class="acts"><button class="btn icon" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move up">↑</button><button class="btn icon" data-act="down" ${idx === p.blocks.length - 1 ? "disabled" : ""} title="Move down">↓</button><button class="btn icon" data-act="dup" title="Duplicate">⧉</button><button class="btn danger" data-act="del">Delete</button></div>
+      ${isApp(b) ? `<p class="app-note">${icon("grid")}<span>Shared by every page that shows app bars. ${esc(def.note || "")}</span></p>` : `<div class="acts"><button class="btn icon" data-act="up" ${idx === 0 ? "disabled" : ""} title="Move up">↑</button><button class="btn icon" data-act="down" ${idx === p.blocks.length - 1 ? "disabled" : ""} title="Move down">↓</button><button class="btn icon" data-act="dup" title="Duplicate">⧉</button><button class="btn danger" data-act="del">Delete</button></div>`}
       ${styleSection(b.kind, b.styles, "block")}
       <div class="ph"><h2>Content</h2><span class="muted">The same on every device</span></div>
       ${def.content.filter((c) => !c.when || c.when(b)).map((c) => field(c, b)).join("")}
@@ -409,7 +431,7 @@
     UI.menuOpen = false;
     const t = kind !== "blank" && K.TEMPLATES[kind];
     const p = t ? { id: "p" + uid(), kind, name: uniqueName(t.name), inNav: t.inNav || (!D.pages.length && /^(home|movies|shows|sports|mylist)$/.test(kind)), chrome: t.chrome, blocks: t.blocks.map(({ kind: k, ...c }) => newBlock(k, c)) } : { id: "p" + uid(), kind: "custom", name: uniqueName(D.pages.length ? "New page" : "Page 1"), inNav: false, blocks: [] };
-    D.pages.push(p); UI.pageId = p.id; UI.selected = null; commit(); refresh(); renderCanvas.key = "";
+    D.pages.push(p); UI.pageId = p.id; UI.selected = null; UI.ltab = t ? "layers" : "components"; commit(); refresh(); renderCanvas.key = "";
     toast(t ? `${p.name} page added` : "Blank page added · name it, then add components");
   }
   function addBlock(kind, at) {
@@ -420,6 +442,7 @@
     toast(`${K.COMPONENTS[kind].label} added`);
   }
   function act(a) {
+    if (isApp(sel())) return;
     const p = page(), i = p ? p.blocks.findIndex((x) => x.id === UI.selected) : -1; if (i < 0) return;
     if (a === "up" && i > 0) [p.blocks[i - 1], p.blocks[i]] = [p.blocks[i], p.blocks[i - 1]];
     if (a === "down" && i < p.blocks.length - 1) [p.blocks[i + 1], p.blocks[i]] = [p.blocks[i], p.blocks[i + 1]];
@@ -427,14 +450,14 @@
     if (a === "del") { p.blocks.splice(i, 1); UI.selected = (p.blocks[i] || p.blocks[i - 1] || {}).id || null; }
     commit(); refresh();
   }
-  async function uploadImages(files, target) {
+  async function uploadImages(files, target, key = "images", alpha = false) {
     files = [...files].filter((f) => /^image\//.test(f.type)).slice(0, 60); if (!files.length) return toast("Choose image files (JPG, PNG or WebP).");
     toast(`Uploading ${files.length} image${files.length > 1 ? "s" : ""}…`); const ids = [];
     for (const f of files) {
-      try { const d = await downscale(f, 1600); const a = await uploadAsset(d.blob, d.type); const t = f.name.replace(/\.[^.]+$/, "").replace(/[_]+|-(?=\S)/g, " ").trim(); D.images[a.id] = { url: a.url, title: /^(img|dsc|image|screenshot|photo|whatsapp)\b|^[\d\s]+$/i.test(t) ? "" : t, w: d.w, h: d.h }; ids.push(a.id); }
+      try { const d = alpha ? await downscale(f, 1000, "image/png") : await downscale(f, 1600); const a = await uploadAsset(d.blob, d.type); const t = f.name.replace(/\.[^.]+$/, "").replace(/[_]+|-(?=\S)/g, " ").trim(); D.images[a.id] = { url: a.url, title: /^(img|dsc|image|screenshot|photo|whatsapp)\b|^[\d\s]+$/i.test(t) ? "" : t, w: d.w, h: d.h }; ids.push(a.id); }
       catch (e) { toast(e.message); }
     }
-    if (target === "library") D.library = [...D.library, ...ids]; else { const b = page().blocks.find((x) => x.id === target); if (b) b.images = [...(b.images || []), ...ids]; }
+    if (target === "library") D.library = [...D.library, ...ids]; else { const b = page().blocks.find((x) => x.id === target); if (b) b[key] = [...(b[key] || []), ...ids]; }
     syncImages(); commit(); refresh(); toast(`${ids.length} image${ids.length === 1 ? "" : "s"} added`);
   }
 
@@ -545,6 +568,10 @@
   }
 
   // ================================================================== events
+  document.addEventListener("click", (e) => { // jump the hero carousel by clicking its progress, dots or thumbnails
+    const seg = e.target.closest(".hero-car .h-progress i, .hero-car .h-dots i, .hero-car .h-thumb"); if (!seg) return;
+    const car = seg.closest(".hero-car"); setSlide(car, [...seg.parentNode.children].indexOf(seg));
+  }, true);
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("button, [data-sel], [data-open], [data-go], .pg, label.sw, [data-img-act], [data-lib-add]") || e.target;
     if (t.dataset.dlg) { const cb = dlgCb; if (t.dataset.dlg !== "create") closeDialog(); if (cb) await cb(t.dataset.dlg); if (t.dataset.dlg === "create") closeDialog(); return; }
@@ -591,6 +618,7 @@
     if (t.id === "undoBtn") return undo();
     if (t.id === "redoBtn") return redo();
     if (t.id === "zoomBtn") { const z = ["fit", "0.5", "0.75", "1"]; UI.zoom = z[(z.indexOf(UI.zoom) + 1) % z.length]; renderCanvas(); return; }
+    if (t.dataset.ltab) { UI.ltab = t.dataset.ltab; renderLtabs(); return; }
     if (t.id === "newPage") { UI.menuOpen = !UI.menuOpen; renderPages(); return; }
     if (t.dataset.newpage) return addPage(t.dataset.newpage);
     if (UI.menuOpen && !e.target.closest("#newMenu")) { UI.menuOpen = false; renderPages(); }
@@ -598,7 +626,7 @@
     if (t.dataset.add) return addBlock(t.dataset.add);
     if (t.dataset.sel) { UI.selected = t.dataset.sel; refresh(); const el = $(`#screen .blk[data-id="${UI.selected}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(positionOverlay, 350); return; }
     if (t.dataset.act) return act(t.dataset.act);
-    if (t.dataset.style) { const tgt = t.dataset.styleTarget === "nav" ? D.nav : sel(); if (tgt) { tgt.styles = { ...(tgt.styles || {}), [UI.device]: t.dataset.style }; commit(); refresh(); } return; }
+    if (t.dataset.style) { const tgt = sel(); if (tgt) { tgt.styles = { ...(tgt.styles || {}), [UI.device]: t.dataset.style }; commit(); refresh(); } return; }
     if (t.dataset.pageChrome) { page().chrome = t.dataset.pageChrome === "auto" ? undefined : t.dataset.pageChrome; commit(); refresh(); return; }
     if (t.id === "pageUp" || t.id === "pageDown") { const i = D.pages.indexOf(page()), j = i + (t.id === "pageUp" ? -1 : 1); if (j >= 0 && j < D.pages.length) { [D.pages[i], D.pages[j]] = [D.pages[j], D.pages[i]]; commit(); refresh(); } return; }
     if (t.id === "dupPage") { const p = page(), c2 = { ...clone(p), id: "p" + uid(), name: uniqueName(p.name + " copy") }; c2.blocks.forEach((b) => (b.id = uid())); D.pages.splice(D.pages.indexOf(p) + 1, 0, c2); UI.pageId = c2.id; commit(); refresh(); return; }
@@ -606,16 +634,18 @@
     if (t.id === "delPage") { const i = D.pages.indexOf(page()); D.pages.splice(i, 1); UI.pageId = (D.pages[i] || D.pages[i - 1] || {}).id || null; UI.selected = null; commit(); refresh(); toast("Page deleted · Ctrl+Z to undo"); return; }
     if (t.dataset.shuffle) { const b = sel(); if (b) { b.seed = (b.seed + 3 + Math.floor(Math.random() * 7)) % 24; commit(); refresh(); } return; }
     if (t.dataset.imgAct) {
-      const b = sel(); if (!b) return; const ids = (b.images || []).filter((id) => R.IMG.byId[id]), i = Number(t.dataset.i), a = t.dataset.imgAct;
+      const b = sel(); if (!b) return; const key = t.dataset.imgKey || "images", ids = (b[key] || []).filter((id) => R.IMG.byId[id]), i = Number(t.dataset.i), a = t.dataset.imgAct;
       if (a === "title") { const im = D.images[ids[i]]; const v = prompt("Title shown on the card", im.title || ""); if (v == null) return; im.title = v.trim(); syncImages(); commit(); refresh(); return; }
       if (a === "del") ids.splice(i, 1); if (a === "left" && i > 0) [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; if (a === "right" && i < ids.length - 1) [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; if (a === "clear") ids.length = 0;
-      b.images = ids; commit(); refresh(); return;
+      b[key] = ids; commit(); refresh(); return;
     }
     if (t.dataset.libAdd) { const b = sel(); if (!b || !K.COMPONENTS[b.kind].content.some((c) => c.type === "images")) return toast("Select a component with images first."); b.images = [...(b.images || []), t.dataset.libAdd]; commit(); refresh(); return; }
     if (t.dataset.libDel) { D.library = D.library.filter((x) => x !== t.dataset.libDel); syncImages(); commit(); refresh(); return; }
     if (t.id === "libClear") { D.library = []; syncImages(); commit(); refresh(); return; }
     if (t.id === "sheetOpen") return sheetDialog();
     if (t.id === "sheetGo") return importSheet($("#sheetUrl").value.trim());
+    const chromeEl = e.target.closest("#screen [data-chrome]");
+    if (chromeEl) { UI.selected = "chrome:" + chromeEl.dataset.chrome; UI.ltab = UI.ltab === "pages" ? "layers" : UI.ltab; refresh(); return; }
     const blk = e.target.closest("#screen .blk");
     if (blk) { UI.selected = blk.dataset.id; refresh(); return; }
     if (e.target.closest("#stage") && !e.target.closest("#selbox") && UI.selected) { UI.selected = null; refresh(); }
@@ -641,7 +671,7 @@
     if (t.dataset.k && b) { commit(); refresh(); return; }
     if (t.dataset.pageK === "inNav") { page().inNav = t.checked; commit(); refresh(); return; }
     if (t.dataset.pageK === "name") { commit(); refresh(); return; }
-    if (t.dataset.upload && t.files.length) { uploadImages(t.files, t.dataset.upload === "library" ? "library" : UI.selected); t.value = ""; return; }
+    if (t.dataset.upload && t.files.length) { uploadImages(t.files, t.dataset.upload === "library" ? "library" : UI.selected, t.dataset.imgKey || "images", !!t.dataset.alpha); t.value = ""; return; }
     if (t.id === "sheetFile" && t.files[0]) { importSheet(t.files[0]); t.value = ""; }
   });
   document.addEventListener("click", (e) => { const s = e.target.closest(".seg button[data-k]"); if (!s || UI.view !== "build") return; const b = sel(); if (!b) return; const def = K.COMPONENTS[b.kind].content.find((c) => c.key === s.dataset.k); const v = def && typeof def.options[0] === "number" ? Number(s.dataset.v) : s.dataset.v; b[s.dataset.k] = v; commit(); refresh(); }, true);

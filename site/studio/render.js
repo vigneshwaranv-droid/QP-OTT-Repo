@@ -173,18 +173,20 @@
     return `<section class="b-rail">${railHeader(b)}<div class="rail-track ${b.type === "Top 10" ? "is-top10" : ""}">${items}${arrows}</div></section>`;
   }
 
-  function heroInfo(b, align, ctx, compact) {
-    const i = b.seed, [t] = titleOf(i, ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
+  function heroInfo(b, align, ctx, compact, k = 0) {
+    const i = b.seed + k, [t] = titleOf(i, ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
     const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
     const meta = { Default: "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
     const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
     const sec = b.content === "Ad" ? "" : b.content === "Upcoming" ? btn("Trailer", "glass", "play") : iconBtn("plus", "glass");
     const size = ctx.device === "tv" || ctx.device === "web" ? "lg" : "md";
-    const title = b.content === "Ad" ? "Brandname Max" : (b.title || t);
-    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div><div class="h-title">${esc(title)}</div><div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
+    const title = b.content === "Ad" ? "Brandname Max" : ((k === 0 && b.title) || t);
+    const artIds = b.titleMode === "Title art" ? (b.titleArt || []).filter((id) => IMG.byId[id]) : [];
+    const titleHtml = artIds.length ? `<div class="h-title h-title-art"><img src="${esc(IMG.byId[artIds[k % artIds.length]].url)}" alt="${esc(title)}"></div>` : `<div class="h-title">${esc(title)}</div>`;
+    return `<div class="h-info a-${align}${compact ? " compact" : ""}"><div class="h-eyebrow">${eyebrow}</div>${titleHtml}<div class="h-meta">${esc(meta)}</div>${b.description ? `<p class="h-desc">When a small-town star is pulled into the city's biggest contest, every choice costs a friendship — and every win makes the next one harder.</p>` : ""}<div class="h-actions s-${size}">${cta.replace("s-md", "s-" + size)}${sec.replace("s-md", "s-" + size)}</div></div>`;
   }
-  const progress = (n, cls = "") => `<div class="h-progress ${cls}">${Array.from({ length: n }, (_, k) => `<i class="${k === 0 ? "on" : ""}">${k === 0 ? "<b></b>" : ""}</i>`).join("")}</div>`;
-  const dots = (n) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === 0 ? "on" : ""}"></i>`).join("")}</div>`;
+  const progress = (n, cls = "", at = 0) => `<div class="h-progress ${cls}">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : k < at ? "done" : ""}">${k === at ? "<b></b>" : ""}</i>`).join("")}</div>`;
+  const dots = (n, at = 0) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : ""}"></i>`).join("")}</div>`;
   function glow(b) { if (!b.glow) return ""; const [a, c2] = palOf(b.seed); return `<div class="h-glow"><i style="background:${a}"></i><i style="background:${c2}"></i></div>`; }
 
   const HERO_LAYOUTS = {
@@ -193,36 +195,42 @@
     web: ["Billboard", "Spotlight", "Card Carousel"],
     tv: ["Billboard", "Spotlight"],
   };
-  function hero(b, ctx) {
+  function heroSlide(b, ctx, k) {
     const d = ctx.device, layouts = HERO_LAYOUTS[d];
     const layout = layouts.includes(b.layout) ? b.layout : (b.layoutByDevice && b.layoutByDevice[d]) || layouts[0];
-    const n = b.slides, car = b.carousel, s = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
+    const n = b.slides, car = b.carousel, s = b.seed + k, s0 = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
     const mute = b.mute ? `<span class="h-mute">${iconBtn("mute", "glass", d === "tv" ? "lg" : "md")}</span>` : "";
     if (layout === "Full Bleed") {
       const align = portrait ? "center" : "left";
-      return `<section class="b-hero hero-full ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? (d === "mobile" ? "2:3" : "3:4") : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}${heroInfo(b, align, ctx)}${car ? progress(n, align === "center" ? "center" : "left") : ""}${mute}</section>`;
+      return `<section class="b-hero hero-full ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? (d === "mobile" ? "2:3" : "3:4") : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}${heroInfo(b, align, ctx, false, k)}${car ? progress(n, align === "center" ? "center" : "left", k) : ""}${mute}</section>`;
     }
     if (layout === "Card Stack") {
-      const peeks = car ? `<div class="h-peek p2">${art(s + 2, "2:3")}</div><div class="h-peek p1">${art(s + 1, "2:3")}</div>` : "";
-      return `<section class="b-hero hero-stack">${glow(b)}${peeks}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true)}</div>${car ? progress(n, "center") : ""}</section>`;
+      const peeks = car ? `<div class="h-peek p2">${art(s0 + (k + 2) % n, "2:3")}</div><div class="h-peek p1">${art(s0 + (k + 1) % n, "2:3")}</div>` : "";
+      return `<section class="b-hero hero-stack">${glow(b)}${peeks}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true, k)}</div>${car ? progress(n, "center", k) : ""}</section>`;
     }
     if (layout === "Poster") {
       const [a] = palOf(s);
-      return `<section class="b-hero hero-poster">${b.glow ? `<div class="h-wash" style="background:linear-gradient(${a}, transparent 75%)"></div>` : ""}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true)}</div>${car ? dots(n) : ""}</section>`;
+      return `<section class="b-hero hero-poster">${b.glow ? `<div class="h-wash" style="background:linear-gradient(${a}, transparent 75%)"></div>` : ""}<div class="h-card">${art(s, "2:3", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "center", ctx, true, k)}</div>${car ? dots(n, k) : ""}</section>`;
     }
     if (layout === "Card Carousel") {
       const ratio = portrait ? "3:4" : "16:9";
-      const peeks = car ? `<div class="h-side prev">${art(s + n - 1, ratio)}</div><div class="h-side next">${art(s + 1, ratio)}</div>` : "";
+      const peeks = car ? `<div class="h-side prev">${art(s0 + (k + n - 1) % n, ratio)}</div><div class="h-side next">${art(s0 + (k + 1) % n, ratio)}</div>` : "";
       const arrows = car && d === "web" ? `<span class="h-arrow left">${icon("chevronLeft")}</span><span class="h-arrow right">${icon("chevron")}</span>` : "";
-      return `<section class="b-hero hero-carousel ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}${peeks}<div class="h-card">${art(s, ratio, "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${heroInfo(b, portrait ? "center" : "left", ctx, true)}</div>${arrows}${car ? progress(n, "center") : ""}</section>`;
+      return `<section class="b-hero hero-carousel ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}${peeks}<div class="h-card">${art(s, ratio, "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${heroInfo(b, portrait ? "center" : "left", ctx, true, k)}</div>${arrows}${car ? progress(n, "center", k) : ""}</section>`;
     }
     if (layout === "Billboard") {
       const rating = `<span class="h-rating">U/A 13+</span>`;
-      return `<section class="b-hero hero-billboard">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx)}${car ? progress(n, "left") : ""}<div class="h-side-ctrl">${b.mute ? iconBtn("mute", "glass", d === "tv" ? "lg" : "md") : ""}${rating}</div></section>`;
+      return `<section class="b-hero hero-billboard">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx, false, k)}${car ? progress(n, "left", k) : ""}<div class="h-side-ctrl">${b.mute ? iconBtn("mute", "glass", d === "tv" ? "lg" : "md") : ""}${rating}</div></section>`;
     }
     // Spotlight
-    const thumbs = car ? `<div class="h-thumbs">${Array.from({ length: Math.min(n, 5) }, (_, k) => `<div class="h-thumb${k === 0 ? " on" : ""}">${art(s + k, "16:9")}</div>`).join("")}</div>` : "";
-    return `<section class="b-hero hero-spotlight">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx)}${thumbs}${mute}</section>`;
+    const thumbs = car ? `<div class="h-thumbs">${Array.from({ length: Math.min(n, 5) }, (_, j) => `<div class="h-thumb${j === k ? " on" : ""}">${art(s0 + j, "16:9")}</div>`).join("")}</div>` : "";
+    return `<section class="b-hero hero-spotlight">${art(s, "16:9", "h-art")}<div class="h-scrim-l"></div><div class="h-scrim-b"></div>${heroInfo(b, "left", ctx, false, k)}${thumbs}${mute}</section>`;
+  }
+
+  function hero(b, ctx) {
+    const n = Number(b.slides) || 1;
+    if (!b.carousel || n < 2 || b.autoplay === false) return heroSlide(b, ctx, 0);
+    return `<div class="hero-car" data-n="${n}" data-bid="${esc(b.id || "")}">${Array.from({ length: n }, (_, k) => `<div class="hero-slide${k === 0 ? " on" : ""}">${heroSlide(b, ctx, k)}</div>`).join("")}</div>`;
   }
 
   function chips(b) {
@@ -363,26 +371,31 @@
   function logo(brand, small) {
     return `<span class="app-logo">${brand.logo ? `<img src="${esc(brand.logo)}" alt="${esc(brand.name || "")}">` : `<span class="lg-mark">${brand.mark === "flame" ? icon("flame") : esc((brand.name || "Q")[0])}</span>`}${small ? "" : `<span class="lg-word">${esc(brand.name)}</span>`}</span>`;
   }
+  // App chrome. ctx.top: { style: Transparent | Solid | Centred, logo, search, cast, bell, profile }
+  //             ctx.nav: { style: Solid | Floating | Centre action (phones and tablets), Side nav (collapsed) | Side nav (expanded) | Header (web), Side rail | Top menu (TV); labels, subscribe }
   function chrome(ctx, pages, activeId, html) {
-    const d = ctx.device, nav = pages.filter((p) => p.inNav), brand = ctx.brand;
+    const d = ctx.device, nav = pages.filter((p) => p.inNav), brand = ctx.brand, T = ctx.top || {}, N = ctx.nav || {};
     if (ctx.page.chrome === "none") return `<div class="app is-bare"><main class="app-main">${html}</main></div>`;
     const isRoot = ctx.page.inNav && ctx.page.chrome !== "back";
-    const topIcons = `<span class="tb-icons">${icon("cast")}${icon("search")}<span class="tb-avatar"></span></span>`;
+    const icons = `<span class="tb-icons">${T.cast !== false ? icon("cast") : ""}${T.bell ? icon("bell") : ""}${T.search !== false ? icon("search") : ""}${T.profile !== false ? '<span class="tb-avatar"></span>' : ""}</span>`;
     if (d === "mobile" || (d === "tablet" && ctx.orientation === "portrait")) {
-      const top = isRoot ? `<header class="app-top ${ctx.topBar === "Solid" ? "solid" : ""}">${logo(brand)}${topIcons}</header>` : `<header class="app-top solid"><span data-go="${(nav[0] || {}).id || ""}" class="tb-back">${iconBtn("chevronLeft", "plain")}</span><span class="tb-title">${esc(ctx.page.name)}</span>${icon("share")}</header>`;
+      const st = T.style || "Transparent";
+      const top = !isRoot ? `<header class="app-top solid" data-chrome="topbar"><span data-go="${(nav[0] || {}).id || ""}" class="tb-back">${iconBtn("chevronLeft", "plain")}</span><span class="tb-title">${esc(ctx.page.name)}</span>${icon("share")}</header>`
+        : st === "Centred" ? `<header class="app-top centred ${T.solid ? "solid" : ""}" data-chrome="topbar"><span class="tb-left">${T.profile !== false ? '<span class="tb-avatar"></span>' : ""}</span>${T.logo !== false ? logo(brand) : ""}<span class="tb-icons">${T.cast !== false ? icon("cast") : ""}${T.bell ? icon("bell") : ""}${T.search !== false ? icon("search") : ""}</span></header>`
+        : `<header class="app-top ${st === "Solid" ? "solid" : ""}" data-chrome="topbar">${T.logo !== false ? logo(brand) : "<span></span>"}${icons}</header>`;
       let items = nav.slice(0, 5); if (nav.length > 5 && nav.some((p) => p.id === activeId) && !items.some((p) => p.id === activeId)) items = [...nav.slice(0, 4), nav.find((p) => p.id === activeId)];
-      const center = ctx.bottomNav === "Centre action";
+      const bs = N.style || "Solid", center = bs === "Centre action";
       const navItems = items.map((p, i) => `${center && i === Math.floor(items.length / 2) ? `<span class="bn-center">${icon("play")}</span>` : ""}<span class="bn-item${p.id === activeId ? " on" : ""}" data-go="${p.id}">${icon(NAV_ICONS[p.kind] || "grid")}<small>${esc(p.name)}</small></span>`).join("");
-      const bottom = isRoot ? `<nav class="app-bottom st-${ctx.bottomNav.toLowerCase().replace(/ /g, "-")}">${navItems}</nav>` : "";
+      const bottom = isRoot && items.length ? `<nav class="app-bottom st-${bs.toLowerCase().replace(/ /g, "-")}${N.labels === false ? " no-labels" : ""}" data-chrome="nav">${navItems}</nav>` : "";
       return `<div class="app ${isRoot ? "" : "is-pushed"}">${top}<main class="app-main">${html}<div class="app-endpad"></div></main>${bottom}</div>`;
     }
-    // side nav: tablet landscape (collapsed), web (expanded or collapsed), tv (collapsed rail)
-    if (d === "web" && ctx.webNav === "Header") {
-      return `<div class="app has-header"><header class="app-header">${logo(brand)}<nav>${nav.map((p) => `<span class="${p.id === activeId ? "on" : ""}" data-go="${p.id}">${esc(p.name)}</span>`).join("")}</nav>${topIcons}</header><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+    const ns = N.style || (d === "tv" ? "Side rail" : "Side nav (collapsed)");
+    if ((d === "web" && ns === "Header") || (d === "tv" && ns === "Top menu")) {
+      return `<div class="app has-header${d === "tv" ? " tv-top" : ""}${T.style === "Solid" ? " solid-top" : ""}"><header class="app-header" data-chrome="nav">${T.logo !== false ? logo(brand) : ""}<nav>${nav.map((p) => `<span class="${p.id === activeId ? "on" : ""}" data-go="${p.id}">${esc(p.name)}</span>`).join("")}</nav>${icons}</header><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
     }
-    const expanded = d === "web" && ctx.webNav === "Side nav (expanded)";
+    const expanded = d === "web" && ns === "Side nav (expanded)";
     const items = nav.map((p) => `<span class="sn-item${p.id === activeId ? " on" : ""}" data-go="${p.id}">${icon(NAV_ICONS[p.kind] || "grid")}${expanded ? `<small>${esc(p.name)}</small>` : ""}</span>`).join("");
-    return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side">${logo(brand, !expanded)}<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span><span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}<span class="sn-flex"></span><span class="tb-avatar"></span></nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+    return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side" data-chrome="nav">${T.logo !== false ? logo(brand, !expanded) : ""}${N.subscribe !== false ? `<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span>` : ""}<span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}<span class="sn-flex"></span>${T.profile !== false ? '<span class="tb-avatar"></span>' : ""}</nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
   }
 
   window.QPRender = { IMG, pickImg, RENDER, HERO_LAYOUTS, chrome, icon, esc, TITLES, PAL, artSvg };

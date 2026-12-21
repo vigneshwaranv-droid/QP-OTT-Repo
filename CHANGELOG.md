@@ -2,6 +2,21 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.1.0 — 21 Dec 2026
+
+- **Client Studio editor: left pane tabs.** The left pane now has four tabs: **Pages**, **Components**, **Layers** and **Images**, each with a count. Opening a template switches to Layers, and a blank page switches to Components.
+- **Top bar and Navigation are components with styles.** Click them on the screen or in Layers. They're shared by every page and styled separately for each device.
+  - **Top bar:** transparent over the hero, solid, or a centred logo. You choose which actions to show: logo, search, cast, notifications and profile.
+  - **Navigation:**
+    - Phones and tablets: solid bottom bar, floating pill, or a centre action button.
+    - Web: side nav with icons only, side nav with labels, or a top header menu.
+    - TV: side rail or top menu.
+    - Labels and the Subscribe button can be switched on or off.
+- **Hero carousel plays in every preview** (builder, brand setup, present and view-only links).
+  - Slides cross-fade with a slow zoom, and the progress bars fill as each slide plays.
+  - Clicking the progress, dots or thumbnails jumps to that slide. Hovering pauses it.
+- **Title art in the hero:** choose *Show the title as* Text or Title art, and upload transparent PNG or SVG title logos, one per slide.
+
 ## 1.0.0 — 21 Dec 2026
 
 - **Client Studio** at `/studio/`: a team dashboard for Quickplay managers, PMs and sales to show prospective clients their app.

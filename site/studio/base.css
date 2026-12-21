@@ -168,7 +168,7 @@ body.is-preview .screen .blk:hover::after { display: none; }
 .app-endpad { height: var(--qp-layout-section-gap); }
 .app:has(.app-bottom.st-floating) .app-endpad { height: calc(var(--qp-size-nav-bottom) + 48px); }
 .blk + .blk { margin-top: var(--qp-layout-section-gap); }
-.blk:has(> .hero-full, > .hero-billboard, > .hero-spotlight) + .blk { margin-top: var(--qp-space-xs); }
+.blk:has(.hero-full, .hero-billboard, .hero-spotlight) + .blk { margin-top: var(--qp-space-xs); }
 
 /* treatments: surfaces, actions, badges */
 .screen[data-qp-surfaces="static"] .sf-nav, .screen[data-qp-surfaces="static"] .app-bottom, .screen[data-qp-surfaces="static"] .app-side { background: var(--qp-paint-surface-nav-solid); }
@@ -220,9 +220,9 @@ body.is-preview .screen .blk:hover::after { display: none; }
 .app-top { flex: none; position: relative; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--qp-size-nav-top); padding: 0 var(--qp-layout-margin); background: var(--qp-color-background-canvas); }
 .dev-mobile .app-top { padding-top: 28px; height: calc(var(--qp-size-nav-top) + 28px); }
 .dev-tablet .app-top { padding-top: 16px; height: calc(var(--qp-size-nav-top) + 16px); }
-.app:has(> .app-main > .blk:first-child > .b-hero) > .app-top:not(.solid) { position: absolute; left: 0; right: 0; top: 0; background: transparent; }
-.app:has(> .app-main > .blk:first-child > .hero-full) > .app-top:not(.solid) { background: linear-gradient(rgba(0,0,0,.55), transparent); color: #fff; }
-.app:has(> .app-main > .blk:first-child > .hero-full) > .app-top:not(.solid) .lg-word { color: #fff; }
+.app:has(> .app-main > .blk:first-child .b-hero) > .app-top:not(.solid) { position: absolute; left: 0; right: 0; top: 0; background: transparent; }
+.app:has(> .app-main > .blk:first-child .hero-full) > .app-top:not(.solid) { background: linear-gradient(rgba(0,0,0,.55), transparent); color: #fff; }
+.app:has(> .app-main > .blk:first-child .hero-full) > .app-top:not(.solid) .lg-word { color: #fff; }
 .app.is-scrolled > .app-top, .app.is-scrolled > .app-header { background: var(--qp-color-background-canvas) !important; color: var(--qp-color-text-primary) !important; box-shadow: 0 1px 0 var(--qp-color-border-subtle); transition: background .2s; }
 .app.is-scrolled > .app-top .lg-word, .app.is-scrolled > .app-header .lg-word { color: inherit !important; }
 .tb-icons { display: flex; align-items: center; gap: 18px; margin-left: auto; }
@@ -250,12 +250,12 @@ body.is-preview .screen .blk:hover::after { display: none; }
 .dev-tv .sn-item, .dev-tv .sn-sub { width: 60px; height: 60px; border-radius: 16px; }
 .dev-tv .sn-item .ic, .dev-tv .sn-sub .ic { width: 30px; height: 30px; }
 .app-header { position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: 76px; display: flex; align-items: center; gap: 36px; padding: 0 var(--qp-layout-margin); background: var(--qp-color-background-canvas); }
-.app:has(> .app-main > .blk:first-child > .b-hero) > .app-header { background: linear-gradient(rgba(0,0,0,.65), transparent); color: #fff; }
+.app:has(> .app-main > .blk:first-child .b-hero) > .app-header { background: linear-gradient(rgba(0,0,0,.65), transparent); color: #fff; }
 .app-header nav { display: flex; gap: 26px; }
 .app-header nav span { font-size: var(--qp-type-label-lg-size); opacity: .72; }
 .app-header nav span.on { opacity: 1; font-weight: 700; }
 .app.has-header .app-main { padding-top: 76px; }
-.app.has-header:has(> .app-main > .blk:first-child > .b-hero) .app-main { padding-top: 0; }
+.app.has-header:has(> .app-main > .blk:first-child .b-hero) .app-main { padding-top: 0; }
 
 /* art */
 .art { background-size: cover; background-position: center; background-color: var(--qp-color-surface-default); }
@@ -710,8 +710,8 @@ textarea:focus { border-color: var(--b-sel); }
 .ob-ic { position: relative; width: 120px !important; height: 120px !important; color: #fff; filter: drop-shadow(0 6px 20px rgba(0,0,0,.35)); }
 .is-bare .app-main { padding-bottom: 0; }
 /* breathing room under a solid or back top bar, and under the status bar on full-screen pages */
-.app-top.solid + .app-main > .blk:first-child:not(:has(> .b-hero, > .b-detail, > .b-onboard)) { padding-top: var(--qp-space-md); }
+.app-top.solid + .app-main > .blk:first-child:not(:has(.b-hero, > .b-detail, > .b-onboard)) { padding-top: var(--qp-space-md); }
 .dev-mobile .is-bare .app-main > .blk:first-child:not(:has(> .b-onboard, > .b-spacer, > .start-app)) { padding-top: 52px; }
 .app-top.solid + .app-main > .blk:first-child > .b-heading { padding-top: 0; }
 .screen:not(.dev-mobile) .app-main:has(.b-form) .b-heading { width: min(460px, 100% - 2 * var(--qp-layout-margin)); }
-.app.has-side .app-main > .blk:first-child:not(:has(> .b-hero, > .b-detail, > .b-onboard)), .screen:not(.dev-mobile) .is-bare .app-main > .blk:first-child:not(:has(> .b-onboard, > .b-spacer)) { padding-top: var(--qp-space-2xl); }
+.app.has-side .app-main > .blk:first-child:not(:has(.b-hero, > .b-detail, > .b-onboard)), .screen:not(.dev-mobile) .is-bare .app-main > .blk:first-child:not(:has(> .b-onboard, > .b-spacer)) { padding-top: var(--qp-space-2xl); }

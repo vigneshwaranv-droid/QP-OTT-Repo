@@ -9,11 +9,14 @@
   // content props are edited per placed component; `fixed` props define what the component is
   const C = {
     hero: { label: "Hero carousel", hint: "Featured titles, one or many", icon: "play", group: "Browse", base: "hero", figma: "Hero/Mobile · Hero/Tablet · Hero/Web · Hero/TV",
-      defaults: { content: "Default", carousel: true, slides: 5, title: "", cta: "" },
+      defaults: { content: "Default", carousel: true, slides: 5, autoplay: true, title: "", cta: "", titleMode: "Text" },
       content: [
         { key: "content", label: "Content", type: "select", options: ["Default", "Upcoming", "Live", "Premium", "Ad"] },
         { key: "carousel", label: "More than one title (carousel)", type: "toggle" },
         { key: "slides", label: "Number of titles", type: "seg", options: [3, 5, 7], when: (b) => b.carousel },
+        { key: "autoplay", label: "Play the carousel in preview", type: "toggle", when: (b) => b.carousel },
+        { key: "titleMode", label: "Show the title as", type: "seg", options: ["Text", "Title art"] },
+        { key: "titleArt", label: "Title art", type: "images", alpha: true, when: (b) => b.titleMode === "Title art", help: "Transparent PNG or SVG title logos, one per slide in order. Text is shown until you add one." },
         { key: "title", label: "Title", type: "text", placeholder: "Uses the first slide's title" },
         { key: "cta", label: "Button label", type: "text", placeholder: "Watch now" },
         { key: "images", label: "Slide images", type: "images" }] },
@@ -73,6 +76,14 @@
       defaults: { style: "Tiles", items: "Action\nComedy\nDrama\nThriller\nRomance\nSci-fi\nKids\nDocumentary", selected: 3, add: true },
       content: [{ key: "style", label: "Type", type: "seg", options: ["Chips", "Tiles", "Posters", "Avatars"] }, { key: "items", label: "Options", type: "textarea", rows: 6 }, { key: "selected", label: "Selected", type: "range", min: 0, max: 10, when: (b) => b.style !== "Avatars" }, { key: "add", label: "Add profile tile", type: "toggle", when: (b) => b.style === "Avatars" }, { key: "images", label: "Images", type: "images", when: (b) => b.style === "Posters" }] },
   };
+  // app-wide components: one of each per client, shown on every page that has app bars
+  C.topbar = { label: "Top bar", hint: "Logo and actions at the top of every page", icon: "tv", app: true, figma: "Top Bar · Brand Logo",
+    defaults: { logo: true, search: true, cast: true, bell: false, profile: true },
+    content: [{ key: "logo", label: "Logo", type: "toggle" }, { key: "search", label: "Search", type: "toggle" }, { key: "cast", label: "Cast", type: "toggle" }, { key: "bell", label: "Notifications", type: "toggle" }, { key: "profile", label: "Profile", type: "toggle" }] };
+  C.nav = { label: "Navigation", hint: "Bottom bar on phones and tablets; side nav or menu on web and TV", icon: "home", app: true, figma: "Bottom Nav · Side Nav · Tab Bar",
+    defaults: { labels: true, subscribe: true },
+    content: [{ key: "labels", label: "Labels under icons", type: "toggle" }, { key: "subscribe", label: "Subscribe button (side nav)", type: "toggle" }],
+    note: "Pages appear here when Show in navigation is on for them." };
   function rail(label, hint, icon, fixed, defaults) {
     return { label, hint, icon, group: "Rails", base: "rail", fixed, figma: "Rail · " + fixed.type + " card",
       defaults: { title: "Rail", seeAll: true, count: 8, tagText: "None", entitlement: "None", ...defaults },
@@ -115,7 +126,18 @@
     plans: S1({ all: { style: "Tier" } }),
     onboarding: S1({ all: { layout: "Poster wall" } }),
     choices: S1({ all: { columns: 2 } }),
-    nav: S1({ mobile: { bottomNav: "Solid", topBar: "Transparent" }, tablet: { bottomNav: "Solid", topBar: "Transparent" }, web: { webNav: "Side nav (collapsed)" }, tv: {} }),
+    topbar: {
+      mobile: [{ id: "s1", name: "Style 1", note: "Transparent over the hero", preset: { top: "Transparent" } }, { id: "s2", name: "Style 2", note: "Solid bar", preset: { top: "Solid" } }, { id: "s3", name: "Style 3", note: "Centred logo", preset: { top: "Centred" } }],
+      tablet: [{ id: "s1", name: "Style 1", note: "Transparent over the hero", preset: { top: "Transparent" } }, { id: "s2", name: "Style 2", note: "Solid bar", preset: { top: "Solid" } }, { id: "s3", name: "Style 3", note: "Centred logo", preset: { top: "Centred" } }],
+      web: [{ id: "s1", name: "Style 1", note: "Over the hero (with the top header menu)", preset: { top: "Transparent" } }, { id: "s2", name: "Style 2", note: "Solid (with the top header menu)", preset: { top: "Solid" } }],
+      tv: [{ id: "s1", name: "Style 1", note: "Over the hero (with the top menu)", preset: { top: "Transparent" } }, { id: "s2", name: "Style 2", note: "Solid (with the top menu)", preset: { top: "Solid" } }],
+    },
+    nav: {
+      mobile: [{ id: "s1", name: "Style 1", note: "Solid bottom bar", preset: { nav: "Solid" } }, { id: "s2", name: "Style 2", note: "Floating pill", preset: { nav: "Floating" } }, { id: "s3", name: "Style 3", note: "Centre action button", preset: { nav: "Centre action" } }],
+      tablet: [{ id: "s1", name: "Style 1", note: "Solid bottom bar (side rail in landscape)", preset: { nav: "Solid" } }, { id: "s2", name: "Style 2", note: "Floating pill", preset: { nav: "Floating" } }, { id: "s3", name: "Style 3", note: "Centre action button", preset: { nav: "Centre action" } }],
+      web: [{ id: "s1", name: "Style 1", note: "Side nav, icons only", preset: { nav: "Side nav (collapsed)" } }, { id: "s2", name: "Style 2", note: "Side nav with labels", preset: { nav: "Side nav (expanded)" } }, { id: "s3", name: "Style 3", note: "Top header menu", preset: { nav: "Header" } }],
+      tv: [{ id: "s1", name: "Style 1", note: "Side rail", preset: { nav: "Side rail" } }, { id: "s2", name: "Style 2", note: "Top menu", preset: { nav: "Top menu" } }],
+    },
   };
   const GROUPS = [["Browse", ["hero", "chips", "banner", "grid", "search"]], ["Rails", ["cw", "portrait", "landscape", "top10", "square", "circle", "live", "matches", "shorts", "feature", "branded"]], ["Title", ["detail", "episodes"]], ["Text & forms", ["heading", "form", "buttons", "spacer"]], ["Account & settings", ["profile", "list", "plans"]], ["Onboarding", ["onboarding", "choices"]]];
 

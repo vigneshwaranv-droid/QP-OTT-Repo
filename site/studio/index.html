@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/qp-tokens.css?v=1.0.0">
-<link rel="stylesheet" href="/studio/base.css?v=1.0.0">
-<link rel="stylesheet" href="/studio/studio.css?v=1.0.0">
+<link rel="stylesheet" href="/css/qp-tokens.css?v=1.1.0">
+<link rel="stylesheet" href="/studio/base.css?v=1.1.0">
+<link rel="stylesheet" href="/studio/studio.css?v=1.1.0">
 <style id="clientFonts"></style>
 </head>
 <body class="v-loading">
@@ -80,14 +80,15 @@
   </header>
   <div class="work">
     <aside class="pane left">
-      <section>
+      <div class="ltabs" id="ltabs" role="tablist"></div>
+      <div class="lpanel" data-lpanel="pages">
         <div class="sec-h"><h2>Pages</h2><button class="btn ghost sm" id="newPage">+ New page</button></div>
         <div id="newMenu" class="new-menu" hidden></div>
         <div id="pageList" class="pages"></div>
-      </section>
-      <section><h2>Add components</h2><div id="library" class="library"></div></section>
-      <section><h2>On this page</h2><div id="layers" class="layers"></div></section>
-      <section id="imgLibSec"><h2>Images</h2><div id="imgLib"></div></section>
+      </div>
+      <div class="lpanel" data-lpanel="components" hidden><p class="muted small">Click to add below the selected component, or drag onto the screen.</p><div id="library" class="library"></div></div>
+      <div class="lpanel" data-lpanel="layers" hidden><div id="layers" class="layers"></div><p class="muted small" style="margin-top:10px">Drag to reorder. The top bar and navigation are shared by every page.</p></div>
+      <div class="lpanel" data-lpanel="images" id="imgLibSec" hidden><div id="imgLib"></div></div>
     </aside>
     <main class="stage" id="stage">
       <div class="frame" id="frame"><div id="screen" class="screen"></div></div>
@@ -112,8 +113,8 @@
 <div class="help" id="dlg" hidden><div class="help-card" id="dlgCard"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="/studio/render.js?v=1.0.0"></script>
-<script src="/studio/catalog.js?v=1.0.0"></script>
-<script src="/studio/studio.js?v=1.0.0"></script>
+<script src="/studio/render.js?v=1.1.0"></script>
+<script src="/studio/catalog.js?v=1.1.0"></script>
+<script src="/studio/studio.js?v=1.1.0"></script>
 </body>
 </html>
