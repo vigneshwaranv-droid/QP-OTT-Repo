@@ -142,16 +142,18 @@
   function syncImages() { R.IMG.byId = { ...DEMO }; R.IMG.useDefaults = !D || D.brand.defaultArt !== "sample"; for (const [k, im] of Object.entries(D.images || {})) { R.IMG.byId[k] = { ...im, url: im.url || im.port || im.land }; if (!im.url) { probe(im.port); probe(im.land); } } R.IMG.library = D.library || []; }
   const probed = new Set(); let badT = 0;
   function probe(u) { if (!u || probed.has(u)) return; probed.add(u); const im = new Image(); im.referrerPolicy = "no-referrer"; im.onerror = () => { R.IMG.bad.add(u); clearTimeout(badT); badT = setTimeout(rerenderScreens, 400); }; im.src = u; }
+  // menu order: pages in D.chrome.nav.order first, then any others in page order
+  function navPages() { const o = (D.chrome && D.chrome.nav.order) || [], at = (p) => { const i = o.indexOf(p.id); return i < 0 ? 1000 + D.pages.indexOf(p) : i; }; return [...D.pages].sort((a, b) => at(a) - at(b)); }
   function paint(el, { pg, device, orientation, mode, selectable }) {
     const ori = orientationOf(device, orientation), [W, H] = device === "tablet" ? DEV.tablet.size[ori] : DEV[device].size.portrait || DEV[device].size.landscape;
     const tb = D.chrome.topbar, nv = D.chrome.nav;
     const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, top: { ...tb, style: styleFor("topbar", tb.styles, device).preset.top }, nav: { ...nv, style: styleFor("nav", nv.styles, device).preset.nav } };
     el.setAttribute("data-qp-theme", "quickplay-base-" + mode); el.setAttribute("data-qp-device", DEV[device].mode);
     for (const a of ["actions", "surfaces", "badges"]) el.setAttribute("data-qp-" + a, finishBase(D.brand));
-    el.setAttribute("style", `width:${W}px;height:${H}px;${themeVars(D.brand, mode)}`);
+    el.setAttribute("style", `width:${W}px;height:${H}px;--qs-logo-scale:${(Number(tb.logoScale) || 100) / 100};${themeVars(D.brand, mode)}`);
     el.className = `screen dev-${device} ori-${ori}`;
     const blocks = pg.blocks.map((b, i) => `<div class="blk${selectable && b.id === UI.selected ? " is-sel" : ""}" data-id="${b.id}">${renderBlock(b, { ...ctx, firstRail: K.COMPONENTS[b.kind]?.base === "rail" && pg.blocks.findIndex((x) => K.COMPONENTS[x.kind]?.base === "rail") === i })}</div>`).join("");
-    el.innerHTML = R.chrome(ctx, D.pages, pg.id, blocks || (selectable ? `<div class="empty-page"><b>Start building ${esc(pg.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "cw", "portrait", "heading", "form", "list", "buttons", "onboarding"].map((k) => `<button data-add="${k}">${icon(K.COMPONENTS[k].icon)}${esc(K.COMPONENTS[k].label)}</button>`).join("")}</div></div>` : ""));
+    el.innerHTML = R.chrome(ctx, D.pages.includes(pg) ? navPages() : [pg, ...navPages()].filter((x, i, a) => a.indexOf(x) === i), pg.id, blocks || (selectable ? `<div class="empty-page"><b>Start building ${esc(pg.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "cw", "portrait", "heading", "form", "list", "buttons", "onboarding"].map((k) => `<button data-add="${k}">${icon(K.COMPONENTS[k].icon)}${esc(K.COMPONENTS[k].label)}</button>`).join("")}</div></div>` : ""));
     restoreSlides(el);
     if (selectable && /^chrome:/.test(UI.selected || "")) { const c = el.querySelector(`[data-chrome="${UI.selected.slice(7)}"]`); if (c) c.classList.add("is-sel"); }
     return [W, H];
@@ -495,7 +497,13 @@
     else if (p.type === "select") input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
     else if (p.type === "textarea") input = `<textarea data-k="${p.key}" rows="${p.rows || 3}">${esc(val ?? "")}</textarea>`;
     else if (p.type === "text") input = `<input type="text" data-k="${p.key}" value="${esc(val ?? "")}" placeholder="${esc(p.placeholder || "")}">`;
-    else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" value="${val}"><output>${val}</output></div>`;
+    else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" step="${p.step || 1}" value="${val}" data-unit="${p.unit || ""}"><output>${val}${p.unit || ""}</output></div>`;
+    else if (p.type === "navitems") {
+      const items = navPages().filter((x) => x.inNav), others = D.pages.filter((x) => !x.inNav);
+      input = `<div class="nv-list">${items.map((x, i) => `<div class="nv-row${i >= 5 ? " over" : ""}"><span class="nv-ic">${icon(x.navIcon || R.NAV_ICONS[x.kind] || "grid")}</span><select data-nav-icon="${x.id}" title="Icon">${K.NAV_ICONS.map((n) => `<option ${n === (x.navIcon || R.NAV_ICONS[x.kind] || "grid") ? "selected" : ""}>${n}</option>`).join("")}</select><input type="text" data-nav-name="${x.id}" value="${esc(x.name)}" maxlength="24"><button class="btn icon sm" data-nav-mv="-1" data-pid="${x.id}" ${i ? "" : "disabled"} title="Move up">↑</button><button class="btn icon sm" data-nav-mv="1" data-pid="${x.id}" ${i < items.length - 1 ? "" : "disabled"} title="Move down">↓</button><button class="btn icon sm" data-nav-rm="${x.id}" title="Remove from the menu">×</button></div>`).join("") || `<p class="muted small">No menu items yet.</p>`}</div>
+        <select data-nav-add><option value="">+ Add menu item…</option>${others.length ? `<optgroup label="Existing pages">${others.map((x) => `<option value="page:${x.id}">${esc(x.name)}</option>`).join("")}</optgroup>` : ""}<optgroup label="New page">${[["home", "Home"], ["movies", "Movies"], ["shows", "Shows"], ["sports", "Sports"], ["kids", "Kids"], ["mylist", "My List"], ["search", "Search"], ["list", "Downloads"], ["settings", "Settings"], ["blank", "Blank page"]].map(([k, l]) => `<option value="tpl:${k}">${l}</option>`).join("")}</optgroup></select>
+        ${items.length > 5 ? `<small class="fl-h">Phones and tablets show the first 5. The rest appear on web and TV.</small>` : `<small class="fl-h">${items.length} of 5 on phones and tablets. Web and TV show them all.</small>`}`;
+    }
     else if (p.type === "images") {
       const K2 = p.key, ids = (b[K2] || []).filter((id) => R.IMG.byId[id]), lib = (D.library || []).filter((id) => R.IMG.byId[id]).length, a = (x) => `data-img-key="${K2}" ${x}`;
       input = (ids.length ? `<div class="im-grid${p.alpha ? " alpha" : ""}">${ids.map((id, i) => { const im = R.IMG.byId[id]; return `<div class="im-th" title="${esc(im.title || "Untitled")} · click to rename"><span ${a(`data-img-act="title" data-i="${i}"`)} class="${R.IMG.bad.has(im.url) ? "bad" : ""}" style="background-image:url('${esc(im.url)}')"></span><small>${i + 1}</small><button ${a(`data-img-act="del" data-i="${i}"`)} title="Remove">×</button>${i ? `<button class="mv l" ${a(`data-img-act="left" data-i="${i}"`)}>‹</button>` : ""}${i < ids.length - 1 ? `<button class="mv r" ${a(`data-img-act="right" data-i="${i}"`)}>›</button>` : ""}</div>`; }).join("")}</div>` : "")
@@ -762,6 +770,8 @@
       if (a === "del") ids.splice(i, 1); if (a === "left" && i > 0) [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; if (a === "right" && i < ids.length - 1) [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; if (a === "clear") ids.length = 0;
       b[key] = ids; commit(); refresh(); return;
     }
+    if (t.dataset.navMv) { const ids = navPages().filter((x) => x.inNav).map((x) => x.id), i = ids.indexOf(t.dataset.pid), j = i + Number(t.dataset.navMv); if (j >= 0 && j < ids.length) { [ids[i], ids[j]] = [ids[j], ids[i]]; D.chrome.nav.order = ids; commit(); refresh(); } return; }
+    if (t.dataset.navRm) { const pg = D.pages.find((x) => x.id === t.dataset.navRm); if (pg) { pg.inNav = false; commit(); refresh(); toast(`${pg.name} removed from the menu`); } return; }
     if (t.dataset.defaultArt) { D.brand.defaultArt = t.dataset.defaultArt; syncImages(); commit(); refresh(); return; }
     if (t.dataset.libAdd) { const b = sel(); if (!b || !K.COMPONENTS[b.kind].content.some((c) => c.type === "images")) return toast("Select a component with images first."); b.images = [...(b.images || []), t.dataset.libAdd]; commit(); refresh(); return; }
     if (t.dataset.libDel) { D.library = D.library.filter((x) => x !== t.dataset.libDel); syncImages(); commit(); refresh(); return; }
@@ -783,14 +793,24 @@
     if (t.dataset.col) { const v = t.value.trim(); if (!/^#[0-9a-f]{6}$/i.test(v)) return; D.brand.colors[t.dataset.col] = v; $$(`[data-col="${t.dataset.col}"]`).forEach((x) => { if (x !== t) x.value = v; }); scheduleSave(); renderSetupPreview(); return; }
     if (t.id === "clientSearch") return renderClients();
     const b = sel();
-    if (t.dataset.k && b && t.type === "range") { t.nextElementSibling.textContent = t.value; b[t.dataset.k] = Number(t.value); renderCanvas(); return; }
+    if (t.dataset.k && b && t.type === "range") { t.nextElementSibling.textContent = t.value + (t.dataset.unit || ""); b[t.dataset.k] = Number(t.value); renderCanvas(); return; }
     if (t.dataset.k && b && (t.type === "text" || t.tagName === "TEXTAREA")) { b[t.dataset.k] = t.value; renderCanvas(); renderLayers(); return; }
     if (t.dataset.pageK === "name") { page().name = t.value; renderPages(); renderCanvas(); return; }
+    if (t.dataset.navName) { const pg = D.pages.find((x) => x.id === t.dataset.navName); if (pg) { pg.name = t.value; scheduleSave(); renderCanvas(); renderPages(); } return; }
   });
   document.addEventListener("change", (e) => {
     const t = e.target, b = sel();
     if (t.dataset.ciRole != null) { ciFound[Number(t.dataset.ciRole)].role = t.value; return; }
     if (t.id === "ciFile" && t.files[0]) { t.files[0].text().then((x) => { $("#ciText").value = x.slice(0, 200000); findColours(x); }); return; }
+    if (t.dataset.navIcon) { const pg = D.pages.find((x) => x.id === t.dataset.navIcon); if (pg) { pg.navIcon = t.value; commit(); refresh(); } return; }
+    if (t.dataset.navName) { commit(); refresh(); return; }
+    if (t.dataset.navAdd != null && t.value) {
+      const [kind, v] = t.value.split(":"); let pg;
+      if (kind === "page") pg = D.pages.find((x) => x.id === v);
+      else { const tp = v !== "blank" && K.TEMPLATES[v]; pg = tp ? { id: "p" + uid(), kind: v, name: uniqueName(tp.name), chrome: tp.chrome, blocks: tp.blocks.map(({ kind: k2, ...c2 }) => newBlock(k2, c2)) } : { id: "p" + uid(), kind: "custom", name: uniqueName("New page"), blocks: [] }; D.pages.push(pg); }
+      pg.inNav = true; D.chrome.nav.order = [...navPages().filter((x) => x.inNav && x.id !== pg.id).map((x) => x.id), pg.id];
+      commit(); refresh(); toast(`${pg.name} added to the menu`); return;
+    }
     if (t.dataset.styleDev) { const tgt = sel(); if (tgt) { tgt.styles = { ...(tgt.styles || {}), [t.dataset.styleDev]: t.value }; UI.device = t.dataset.styleDev; renderCanvas.key = ""; commit(); refresh(); } return; }
     if (t.dataset.colPal) { if (t.value) { D.brand.colors[t.dataset.colPal] = t.value; commit(); renderSetup(); } return; }
     if (t.dataset.numGrp || t.dataset.palVal != null || t.dataset.palName != null) { commit(); return; }

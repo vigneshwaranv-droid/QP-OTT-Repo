@@ -78,12 +78,13 @@
   };
   // app-wide components: one of each per client, shown on every page that has app bars
   C.topbar = { label: "Top bar", hint: "Logo and actions at the top of every page", icon: "tv", app: true, figma: "Top Bar · Brand Logo",
-    defaults: { logo: true, search: true, cast: true, bell: false, profile: true },
-    content: [{ key: "logo", label: "Logo", type: "toggle" }, { key: "search", label: "Search", type: "toggle" }, { key: "cast", label: "Cast", type: "toggle" }, { key: "bell", label: "Notifications", type: "toggle" }, { key: "profile", label: "Profile", type: "toggle" }] };
+    defaults: { logo: true, logoScale: 100, search: true, cast: true, bell: false, profile: true },
+    content: [{ key: "logo", label: "Logo", type: "toggle" }, { key: "logoScale", label: "Logo size", type: "range", min: 50, max: 250, step: 5, unit: "%", when: (b) => b.logo !== false, help: "100% is the standard size for each device. Also applies to the logo in the side nav." }, { key: "search", label: "Search", type: "toggle" }, { key: "cast", label: "Cast", type: "toggle" }, { key: "bell", label: "Notifications", type: "toggle" }, { key: "profile", label: "Profile", type: "toggle" }] };
   C.nav = { label: "Navigation", hint: "Bottom bar on phones and tablets; side nav or menu on web and TV", icon: "home", app: true, figma: "Bottom Nav · Side Nav · Tab Bar",
-    defaults: { labels: true, subscribe: true },
-    content: [{ key: "labels", label: "Labels under icons", type: "toggle" }, { key: "subscribe", label: "Subscribe button (side nav)", type: "toggle" }],
-    note: "Pages appear here when Show in navigation is on for them." };
+    defaults: { labels: true, subscribe: true, order: [] },
+    content: [{ key: "menu", label: "Menu items", type: "navitems" }, { key: "labels", label: "Labels under icons", type: "toggle" }, { key: "subscribe", label: "Subscribe button (side nav)", type: "toggle" }],
+    note: "Add, remove and reorder menu items here. Phones show up to 5." };
+  const NAV_ICONS = ["home", "film", "tv", "trophy", "kids", "live", "shorts", "star", "list", "download", "search", "user", "crown", "settings", "grid", "flame"];
   function rail(label, hint, icon, fixed, defaults) {
     return { label, hint, icon, group: "Rails", base: "rail", fixed, figma: "Rail · " + fixed.type + " card",
       defaults: { title: "Rail", seeAll: true, count: 8, tagText: "None", entitlement: "None", ...defaults },
@@ -101,7 +102,36 @@
   const S1 = (preset) => ({ mobile: [{ id: "s1", name: "Style 1", preset: preset.mobile || preset.all || {} }], tablet: [{ id: "s1", name: "Style 1", preset: preset.tablet || preset.all || {} }], web: [{ id: "s1", name: "Style 1", preset: preset.web || preset.all || {} }], tv: [{ id: "s1", name: "Style 1", preset: preset.tv || preset.all || {} }] });
   const railStyle = (o) => S1({ all: { size: "S", titlePos: "None", header: "Default", tagPos: "top-right", tagEvery: "Some", top10Style: "Outline", play: false, progress: false, ...o } });
   const STYLES = {
-    hero: S1({ mobile: { layout: "Full Bleed", glow: true, description: false, mute: true }, tablet: { layout: "Full Bleed", glow: true, description: true, mute: true }, web: { layout: "Billboard", glow: false, description: true, mute: true }, tv: { layout: "Billboard", glow: false, description: true, mute: false } }),
+    hero: {
+      mobile: [
+        { id: "s1", name: "Style 1", note: "Full bleed", preset: { layout: "Full Bleed", glow: true, description: false, mute: true } },
+        { id: "s2", name: "Style 2", note: "Card stack", preset: { layout: "Card Stack", glow: true, description: false, mute: false } },
+        { id: "s3", name: "Style 3", note: "Poster with colour wash", preset: { layout: "Poster", glow: true, description: false, mute: false } },
+        { id: "s4", name: "Style 4", note: "Peeking cards", preset: { layout: "Card Carousel", glow: true, description: false, mute: false } },
+        { id: "s5", name: "Style 5", note: "Artwork on top, text below", preset: { layout: "Split", glow: true, description: true, mute: false } },
+      ],
+      tablet: [
+        { id: "s1", name: "Style 1", note: "Full bleed", preset: { layout: "Full Bleed", glow: true, description: true, mute: true } },
+        { id: "s2", name: "Style 2", note: "Peeking cards", preset: { layout: "Card Carousel", glow: true, description: true, mute: false } },
+        { id: "s3", name: "Style 3", note: "Card stack", preset: { layout: "Card Stack", glow: true, description: false, mute: false } },
+        { id: "s4", name: "Style 4", note: "Split: text beside artwork", preset: { layout: "Split", glow: true, description: true, mute: false } },
+        { id: "s5", name: "Style 5", note: "Spotlight with thumbnails", preset: { layout: "Spotlight", glow: false, description: true, mute: true } },
+      ],
+      web: [
+        { id: "s1", name: "Style 1", note: "Billboard", preset: { layout: "Billboard", glow: false, description: true, mute: true } },
+        { id: "s2", name: "Style 2", note: "Spotlight with thumbnails", preset: { layout: "Spotlight", glow: false, description: true, mute: true } },
+        { id: "s3", name: "Style 3", note: "Peeking cards", preset: { layout: "Card Carousel", glow: true, description: true, mute: false } },
+        { id: "s4", name: "Style 4", note: "Cinematic, centred text", preset: { layout: "Billboard", align: "center", glow: true, description: true, mute: true } },
+        { id: "s5", name: "Style 5", note: "Split: text beside artwork", preset: { layout: "Split", glow: true, description: true, mute: true } },
+      ],
+      tv: [
+        { id: "s1", name: "Style 1", note: "Billboard", preset: { layout: "Billboard", glow: false, description: true, mute: false } },
+        { id: "s2", name: "Style 2", note: "Spotlight with thumbnails", preset: { layout: "Spotlight", glow: false, description: true, mute: false } },
+        { id: "s3", name: "Style 3", note: "Cinematic, centred text", preset: { layout: "Billboard", align: "center", glow: true, description: true, mute: false } },
+        { id: "s4", name: "Style 4", note: "Split: text beside artwork", preset: { layout: "Split", glow: true, description: true, mute: false } },
+        { id: "s5", name: "Style 5", note: "Peeking cards", preset: { layout: "Card Carousel", glow: true, description: true, mute: false } },
+      ],
+    },
     cw: railStyle({ size: "R", titlePos: "Below", progress: true, play: true }),
     portrait: railStyle({}),
     landscape: railStyle({ size: "R", titlePos: "Below" }),
@@ -170,5 +200,5 @@
   // a curated set of Google Fonts that suit streaming brands; any other Google font name can be typed
   const GOOGLE_FONTS = ["Inter", "Manrope", "Poppins", "Montserrat", "Plus Jakarta Sans", "DM Sans", "Outfit", "Sora", "Urbanist", "Figtree", "Lexend", "Rubik", "Work Sans", "Nunito Sans", "Nunito", "Mulish", "Roboto", "Roboto Condensed", "Open Sans", "Lato", "Source Sans 3", "IBM Plex Sans", "Noto Sans", "Barlow", "Barlow Condensed", "Archivo", "Archivo Black", "Space Grotesk", "Red Hat Display", "Lexend Deca", "Kanit", "Prompt", "Oswald", "Bebas Neue", "Anton", "League Spartan", "Raleway", "Josefin Sans", "Exo 2", "Titillium Web", "Saira", "Chakra Petch", "Playfair Display", "DM Serif Display", "Fraunces", "Libre Baskerville", "Merriweather", "Hind", "Mukta", "Baloo 2", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic"];
 
-  window.QPCatalog = { DEVICES, COMPONENTS: C, STYLES, GROUPS, TEMPLATES, TEMPLATE_GROUPS, PAGE_ICONS, GOOGLE_FONTS };
+  window.QPCatalog = { NAV_ICONS, DEVICES, COMPONENTS: C, STYLES, GROUPS, TEMPLATES, TEMPLATE_GROUPS, PAGE_ICONS, GOOGLE_FONTS };
 })();

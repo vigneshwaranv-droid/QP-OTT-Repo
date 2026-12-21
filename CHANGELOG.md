@@ -2,6 +2,20 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.4.0 — 21 Dec 2026
+
+- **Hero carousel: 5 styles on every device.**
+  - Mobile: full bleed, card stack, poster with colour wash, peeking cards, and artwork on top with text below.
+  - Tablet: full bleed, peeking cards, card stack, split, and spotlight with thumbnails.
+  - Web: billboard, spotlight with thumbnails, peeking cards, cinematic with centred text, and split.
+  - TV: billboard, spotlight, cinematic with centred text, split, and peeking cards.
+  - Two new layouts make this possible: **Split**, with text beside the artwork (stacked on phones), and a centred **Cinematic** billboard.
+- **Top bar → Logo size:** 50–250% of each device's standard logo size. It also applies to the side-nav logo.
+- **Navigation → Menu items:**
+  - Add a menu item from an existing page, or create a new page (Home, Movies, Shows, Sports, Kids, My List, Search, Downloads, Settings or blank).
+  - Remove, reorder, rename and pick an icon for each item.
+  - Phones and tablets show the first 5. Web and TV show them all.
+
 ## 1.3.0 — 21 Dec 2026
 
 - **Real default artwork.** The Quickplay demo catalogue (19 titles) replaces the abstract gradient samples in the Client Studio and the App Builder.
