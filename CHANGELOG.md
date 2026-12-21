@@ -2,6 +2,31 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 0.13.0 — 21 Dec 2026
+
+- **App Builder starts empty.** There are no default pages. The empty screen offers a blank page or a template, and **Clear all pages** in the left panel removes every page while keeping the images library and brand settings. Undo brings the pages back.
+- **New page menu** with 19 templates:
+  - Browse: Home, Movies, Shows, Sports, Kids
+  - Content: Title details, Search, My List, List (downloads)
+  - Account: Settings, Edit profile, Profiles ("Who's watching?"), Plans
+  - Onboarding and sign-in: Onboarding, Sign in, Create account, Verify code (OTP), Genre picker, Language picker
+- **New components:**
+  - **Heading:** title, supporting text and eyebrow.
+  - **Text fields:**
+    - One field per line. Password, email, phone (with country code), OTP boxes, date, dropdown, search and message fields are recognised from the label.
+    - Outlined, Filled or Underlined style; labels above, inside or hidden; placeholder or typed values.
+    - First-field state Default, Focused, Filled or Error, plus helper text, a link, a checkbox, buttons, Google/Apple sign-in and terms.
+  - **Buttons:** primary, secondary and link, stacked or side by side, with a destructive option.
+  - **List:** settings and menu rows.
+    - Leading item: icon, avatar, thumbnail or poster. Trailing item: chevron, toggle, value, checkbox, radio, download progress or more.
+    - Grouped, Plain or Divided style.
+  - **Profile header:** avatar, name, plan badge and edit button.
+  - **Onboarding:** poster wall, full-bleed image, image on top, or icon, with slide dots and buttons.
+  - **Choice picker:** chips, tiles, posters or profile avatars.
+  - **Spacer.**
+- **Screen setting for each page:** with app bars, back bar, or full screen (no bars) for onboarding, sign-in and profile pickers.
+- On web, tablet and TV, forms and lists sit in a centred column.
+
 ## 0.12.0 — 21 Dec 2026
 
 - **App Builder: your own images.**

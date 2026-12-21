@@ -78,7 +78,49 @@
     episodes: { label: "Episode list", hint: "Seasons and episodes", icon: "list", figma: "Episode Card · Tab Bar", defaults: { count: 4, seasonTabs: true }, props: [{ key: "seasonTabs", label: "Season tabs", type: "toggle" }, { key: "count", label: "Episodes", type: "range", min: 1, max: 8 }, { key: "images", label: "Images", type: "images" }] },
     plans: { label: "Plans", hint: "Subscription plan picker", icon: "crown", figma: "Plan Card · List / Tier · Pay Bar",
       defaults: { style: "Tier", count: 3, highlight: 1 }, props: [{ key: "style", label: "Style", type: "seg", options: ["Tier", "List"] }, { key: "count", label: "Plans", type: "seg", options: [2, 3] }, { key: "highlight", label: "Recommended plan", type: "seg", options: [0, 1, 2], labels: ["1st", "2nd", "3rd"] }] },
+    heading: { label: "Heading", hint: "Title and supporting text", icon: "edit", group: "Text & forms", figma: "Typography styles · Headline / Body",
+      defaults: { title: "Sign in", subtitle: "Watch on any device. Cancel anytime.", eyebrow: "", align: "Left", size: "Large" },
+      props: [{ key: "title", label: "Title", type: "text" }, { key: "subtitle", label: "Supporting text", type: "textarea" }, { key: "eyebrow", label: "Eyebrow", type: "text", placeholder: "Optional small text above the title" }, { key: "align", label: "Alignment", type: "seg", options: ["Left", "Centre"] }, { key: "size", label: "Size", type: "seg", options: ["Large", "Medium", "Small"] }] },
+    form: { label: "Text fields", hint: "Form: sign-in, sign-up, profile, OTP", icon: "mail", group: "Text & forms", figma: "Text Field · Button · Checkbox",
+      defaults: { fields: "Email | name@example.com\nPassword | Enter your password", style: "Outlined", labels: "Above", values: "Empty", state: "Default", helper: false, icons: true, link: "Forgot password?", check: "", button: "Sign in", secondary: "New here? Create an account", social: false, terms: false },
+      props: [
+        { key: "fields", label: "Fields", type: "textarea", rows: 5, help: "One field per line: Label | placeholder. Password, email, phone, OTP or code, date, country or language, search and message fields are recognised from the label." },
+        { key: "style", label: "Field style", type: "seg", options: ["Outlined", "Filled", "Underlined"] },
+        { key: "labels", label: "Labels", type: "seg", options: ["Above", "Inside", "Hidden"] },
+        { key: "values", label: "Show", type: "seg", options: ["Empty", "Filled"], labels: ["Placeholders", "Typed values"] },
+        { key: "state", label: "First field state", type: "seg", options: ["Default", "Focused", "Filled", "Error"] },
+        { key: "helper", label: "Helper text", type: "toggle" }, { key: "icons", label: "Field icons", type: "toggle" },
+        { key: "link", label: "Link under fields", type: "text", placeholder: "e.g. Forgot password?" },
+        { key: "check", label: "Checkbox", type: "text", placeholder: "e.g. Remember me" },
+        { key: "button", label: "Button", type: "text", placeholder: "Leave empty for no button" },
+        { key: "secondary", label: "Text under button", type: "text" },
+        { key: "social", label: "Continue with Google / Apple", type: "toggle" }, { key: "terms", label: "Terms text", type: "toggle" }] },
+    buttons: { label: "Buttons", hint: "Primary, secondary and link", icon: "play", group: "Text & forms", figma: "Button · Link",
+      defaults: { primary: "Continue", secondary: "", link: "", layout: "Stacked", align: "Stretch", danger: false },
+      props: [{ key: "primary", label: "Primary button", type: "text" }, { key: "secondary", label: "Secondary button", type: "text" }, { key: "link", label: "Link", type: "text" }, { key: "layout", label: "Layout", type: "seg", options: ["Stacked", "Side by side"] }, { key: "align", label: "Alignment", type: "seg", options: ["Stretch", "Left", "Centre"] }, { key: "danger", label: "Destructive (red) primary", type: "toggle" }] },
+    spacer: { label: "Spacer", hint: "Empty space between components", icon: "grid", group: "Text & forms", figma: "Spacing tokens",
+      defaults: { height: 32 }, props: [{ key: "height", label: "Height", type: "range", min: 8, max: 160 }] },
+    list: { label: "List", hint: "Settings, menus, downloads", icon: "list", group: "Account & settings", figma: "List Item · Toggle · Checkbox · Radio",
+      defaults: { header: "Account", items: "Profile | Name, email and phone\nSubscription | Premium · renews 12 Jan\nPayment methods\nDevices | 3 of 4 in use", style: "Grouped", leading: "Icon", trailing: "Chevron", footer: "" },
+      props: [
+        { key: "header", label: "Section title", type: "text" },
+        { key: "items", label: "Rows", type: "textarea", rows: 6, help: "One row per line: Title | subtitle | value. For toggles and checkboxes, a value of On or Off sets them." },
+        { key: "style", label: "Style", type: "seg", options: ["Grouped", "Plain", "Divided"] },
+        { key: "leading", label: "Leading", type: "seg", options: ["None", "Icon", "Avatar", "Thumbnail", "Poster"], labels: ["None", "Icon", "Avatar", "Thumb", "Poster"] },
+        { key: "trailing", label: "Trailing", type: "select", options: ["Chevron", "Toggle", "Value", "Checkbox", "Radio", "Download", "More", "None"] },
+        { key: "footer", label: "Footnote", type: "text" },
+        { key: "images", label: "Images", type: "images", when: (b) => b.leading === "Thumbnail" || b.leading === "Poster" }] },
+    profile: { label: "Profile header", hint: "Avatar, name and plan", icon: "user", group: "Account & settings", figma: "Avatar · Badge",
+      defaults: { name: "Aarav Sharma", detail: "aarav@example.com", plan: "Premium", layout: "Row", edit: true },
+      props: [{ key: "name", label: "Name", type: "text" }, { key: "detail", label: "Email or phone", type: "text" }, { key: "plan", label: "Plan badge", type: "text", placeholder: "Leave empty to hide" }, { key: "layout", label: "Layout", type: "seg", options: ["Row", "Centred"] }, { key: "edit", label: "Edit button", type: "toggle" }, { key: "images", label: "Avatar image", type: "images" }] },
+    onboarding: { label: "Onboarding", hint: "Welcome screen with image and buttons", icon: "flame", group: "Onboarding", figma: "Onboarding · Page Indicator · Button",
+      defaults: { layout: "Poster wall", title: "Unlimited movies, shows and live sport", body: "Watch anywhere. Cancel anytime.", dots: 3, active: 0, primary: "Get started", secondary: "Sign in", skip: false },
+      props: [{ key: "layout", label: "Layout", type: "seg", options: ["Poster wall", "Full bleed", "Image top", "Illustration"], labels: ["Posters", "Full bleed", "Image top", "Icon"] }, { key: "title", label: "Title", type: "text" }, { key: "body", label: "Body", type: "textarea" }, { key: "dots", label: "Number of slides", type: "range", min: 1, max: 5 }, { key: "active", label: "Current slide", type: "range", min: 0, max: 4 }, { key: "primary", label: "Primary button", type: "text" }, { key: "secondary", label: "Secondary button", type: "text" }, { key: "skip", label: "Skip link", type: "toggle" }, { key: "images", label: "Images", type: "images", when: (b) => b.layout !== "Illustration" }] },
+    choices: { label: "Choice picker", hint: "Genres, languages, profiles", icon: "check", group: "Onboarding", figma: "Chip · Selection Tile · Avatar",
+      defaults: { style: "Tiles", items: "Action\nComedy\nDrama\nThriller\nRomance\nSci-fi\nKids\nDocumentary", selected: 3, columns: 2, add: true },
+      props: [{ key: "style", label: "Style", type: "seg", options: ["Chips", "Tiles", "Posters", "Avatars"] }, { key: "items", label: "Options", type: "textarea", rows: 6, help: "One option per line." }, { key: "selected", label: "Selected", type: "range", min: 0, max: 10, when: (b) => b.style !== "Avatars" }, { key: "columns", label: "Columns", type: "seg", options: [2, 3, 4], when: (b) => b.style === "Tiles" || b.style === "Posters" }, { key: "add", label: "Add profile tile", type: "toggle", when: (b) => b.style === "Avatars" }, { key: "images", label: "Images", type: "images", when: (b) => b.style === "Posters" }] },
   };
+  const GROUPS = [["Browse", ["hero", "rail", "chips", "banner", "grid", "search"]], ["Title", ["detail", "episodes"]], ["Text & forms", ["heading", "form", "buttons", "spacer"]], ["Account & settings", ["profile", "list", "plans"]], ["Onboarding", ["onboarding", "choices"]]];
   const block = (type, over = {}) => ({ id: uid(), kind: type, seed: Math.floor(Math.random() * 24), ...clone(BLOCKS[type].defaults), ...over });
   const rail = (title, type, over = {}) => block("rail", { title, type, ...over });
 
@@ -93,7 +135,19 @@
     mylist: () => ({ name: "My List", inNav: true, blocks: [block("chips", { items: "My List, Downloads, History", style: "Filled" }), block("grid", { heading: "", count: 6, titlePos: "Below" }), rail("Because you added Monsoon Kings", "Portrait", { tags: false })] }),
     detail: () => ({ name: "Title details", inNav: false, blocks: [block("detail"), block("episodes"), rail("More like this", "Portrait", { tags: false, seeAll: false })] }),
     plans: () => ({ name: "Plans", inNav: false, blocks: [block("banner", { headline: "Choose your plan", body: "Cancel anytime. Prices include taxes.", button: false }), block("plans")] }),
+    list: () => ({ name: "Downloads", inNav: false, blocks: [block("heading", { title: "Downloads", subtitle: "5 titles · 3.4 GB of 64 GB used", size: "Medium" }), block("chips", { items: "All, Movies, Shows", style: "Filled" }), block("list", { header: "", style: "Plain", leading: "Thumbnail", trailing: "Download", items: "Monsoon Kings | S1 E3 · 420 MB\nOrbit Nine | Movie · 1.4 GB\nThe Glass House | S1 E1 · Downloading\nNeon Bazaar | Movie · 1.1 GB\nLittle Comets | S4 E2 · 210 MB" }), block("list", { header: "", style: "Plain", leading: "Icon", trailing: "Chevron", items: "Download settings | Quality, Wi-Fi only" })] }),
+    settings: () => ({ name: "Settings", inNav: false, chrome: "back", blocks: [block("profile"), block("list"), block("list", { header: "Playback", trailing: "Toggle", items: "Autoplay next episode | | On\nAutoplay previews | | On\nDownload on Wi-Fi only | | On\nData saver | Lower quality on mobile data | Off" }), block("list", { header: "App", trailing: "Chevron", items: "Language | | English\nSubtitles and audio | | English\nVideo quality | | Auto\nTheme | | Dark\nNotifications" }), block("list", { header: "Help", items: "Help centre\nPrivacy policy\nTerms of use\nAbout | Version 4.12.0" }), block("buttons", { primary: "", secondary: "Sign out", align: "Stretch" })] }),
+    editprofile: () => ({ name: "Edit profile", inNav: false, chrome: "back", blocks: [block("profile", { layout: "Centred", plan: "", edit: false }), block("form", { fields: "Full name | Aarav Sharma\nEmail | aarav@example.com\nMobile number | 98765 43210\nDate of birth | 12 / 08 / 1994\nLanguage | English", values: "Filled", link: "", button: "Save changes", secondary: "", icons: false }), block("buttons", { primary: "", secondary: "", link: "Delete account" })] }),
+    profiles: () => ({ name: "Profiles", inNav: false, chrome: "none", blocks: [block("spacer", { height: 96 }), block("heading", { title: "Who's watching?", subtitle: "", align: "Centre" }), block("choices", { style: "Avatars", items: "Aarav\nPriya\nKids\nDadi" }), block("buttons", { primary: "", secondary: "Manage profiles", align: "Centre" })] }),
+    onboarding: () => ({ name: "Onboarding", inNav: false, chrome: "none", blocks: [block("onboarding")] }),
+    signin: () => ({ name: "Sign in", inNav: false, chrome: "back", blocks: [block("heading", { title: "Sign in", subtitle: "Use your email, or your mobile number to get a code." }), block("form", { terms: true, social: true })] }),
+    signup: () => ({ name: "Create account", inNav: false, chrome: "back", blocks: [block("heading", { title: "Create your account", subtitle: "Step 1 of 3" }), block("form", { fields: "Full name | Your name\nEmail | name@example.com\nPassword | At least 8 characters\nCountry | India", helper: true, link: "", check: "Email me about new releases and offers", button: "Continue", secondary: "Already have an account? Sign in", terms: true })] }),
+    otp: () => ({ name: "Verify code", inNav: false, chrome: "back", blocks: [block("heading", { title: "Enter the code", subtitle: "We sent a 6-digit code to +91 98765 43210." }), block("form", { fields: "Verification code", state: "Focused", values: "Filled", helper: true, link: "", button: "Verify", secondary: "Change number" })] }),
+    preferences: () => ({ name: "Preferences", inNav: false, chrome: "back", blocks: [block("heading", { title: "Pick 3 or more genres", subtitle: "We'll use them to recommend things you'll like." }), block("choices"), block("buttons", { primary: "Continue", link: "Skip for now", align: "Stretch" })] }),
+    languages: () => ({ name: "Languages", inNav: false, chrome: "back", blocks: [block("heading", { title: "Choose your languages", subtitle: "You can change these anytime in Settings." }), block("choices", { style: "Chips", items: "English\nहिन्दी Hindi\nதமிழ் Tamil\nతెలుగు Telugu\nമലയാളം Malayalam\nಕನ್ನಡ Kannada\nবাংলা Bengali\nमराठी Marathi\nਪੰਜਾਬੀ Punjabi", selected: 2 }), block("buttons", { primary: "Continue" })] }),
   };
+  const TEMPLATE_GROUPS = [["Browse", [["home", "Home"], ["movies", "Movies"], ["shows", "Shows"], ["sports", "Sports"], ["kids", "Kids"]]], ["Content", [["detail", "Title details"], ["search", "Search"], ["mylist", "My List"], ["list", "List (downloads)"]]], ["Account & settings", [["settings", "Settings"], ["editprofile", "Edit profile"], ["profiles", "Profiles"], ["plans", "Plans"]]], ["Onboarding & sign-in", [["onboarding", "Onboarding"], ["signin", "Sign in"], ["signup", "Create account"], ["otp", "Verify code"], ["preferences", "Genre picker"], ["languages", "Language picker"]]]];
+  const PAGE_ICONS = { home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", search: "search", mylist: "list", detail: "film", plans: "crown", list: "download", settings: "settings", editprofile: "user", profiles: "user", onboarding: "flame", signin: "lock", signup: "user", otp: "lock", preferences: "check", languages: "globe" };
   const PAGE_KIND = { home: "home", movies: "movies", shows: "shows", sports: "sports", kids: "kids", search: "search", mylist: "mylist", detail: "detail", plans: "plans" };
   const BRANDS = {
     quickplay: { name: "Quickplay", theme: "quickplay-base", color: "#5b5bf6", mark: "flame" },
@@ -103,12 +157,11 @@
 
   // ------------------------------------------------------------------ state
   const fresh = () => {
-    const pages = Object.keys(TEMPLATES).map((k) => ({ id: k, kind: PAGE_KIND[k], ...TEMPLATES[k]() }));
-    return { v: 1, library: [], brand: { preset: "quickplay", ...clone(BRANDS.quickplay), logo: null }, appearance: "dark", treatment: "static", device: "mobile", orientation: "portrait", zoom: "fit", nav: { bottomNav: "Solid", topBar: "Transparent", webNav: "Side nav (collapsed)" }, pages, pageId: "home", selected: null, preview: false };
+    return { v: 1, library: [], brand: { preset: "quickplay", ...clone(BRANDS.quickplay), logo: null }, appearance: "dark", treatment: "static", device: "mobile", orientation: "portrait", zoom: "fit", nav: { bottomNav: "Solid", topBar: "Transparent", webNav: "Side nav (collapsed)" }, pages: [], pageId: null, selected: null, preview: false };
   };
   let S = null;
-  const page = () => S.pages.find((p) => p.id === S.pageId) || S.pages[0];
-  const sel = () => page().blocks.find((b) => b.id === S.selected);
+  const page = () => S.pages.find((p) => p.id === S.pageId) || S.pages[0] || null;
+  const sel = () => (page() ? page().blocks.find((b) => b.id === S.selected) : undefined);
   const ctx = () => ({ device: S.device, orientation: S.device === "tablet" ? S.orientation : DEVICES[S.device].size.portrait ? "portrait" : "landscape", brand: S.brand, page: page(), bottomNav: S.nav.bottomNav, topBar: S.nav.topBar, webNav: S.nav.webNav });
 
   // ------------------------------------------------------------------ uploaded images (IndexedDB, downscaled in the browser)
@@ -284,12 +337,12 @@
   function screenSize() { const d = DEVICES[S.device]; return S.device === "tablet" ? d.size[S.orientation] : (d.size.portrait || d.size.landscape); }
   function renderCanvas() {
     R.IMG.library = S.library || [];
-    const c = ctx(), p = page(), [W, H] = screenSize();
-    const blocks = p.blocks.map((b, i) => {
+    const c = ctx(), p = page() || { id: "_none", name: "", blocks: [], chrome: "none", none: true }, [W, H] = screenSize();
+    const blocks = p.none ? `<div class="start-app"><div class="sa-head">${icon("flame")}<b>Start your app</b><span>Pick a starting point. You can change everything afterwards.</span></div>${newPageMenu(true)}</div>` : p.blocks.map((b, i) => {
       const def = BLOCKS[b.kind]; if (!def) return "";
       const html = R.RENDER[b.kind](b, { ...c, firstRail: b.kind === "rail" && p.blocks.findIndex((x) => x.kind === "rail") === i });
       return `<div class="blk${b.id === S.selected ? " is-sel" : ""}" data-id="${b.id}" data-label="${esc(def.label)}">${html}</div>`;
-    }).join("") || `<div class="empty-page"><b>Start building ${esc(p.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "rail", "chips", "banner", "grid", "detail", "plans"].map((k) => `<button data-add="${k}">${icon(BLOCKS[k].icon)}${esc(BLOCKS[k].label)}</button>`).join("")}</div></div>`;
+    }).join("") || `<div class="empty-page"><b>Start building ${esc(p.name)}</b><span>Add your first component, or drag one from the left panel.</span><div class="ep-add">${["hero", "rail", "heading", "form", "list", "buttons", "onboarding", "choices"].map((k) => `<button data-add="${k}">${icon(BLOCKS[k].icon)}${esc(BLOCKS[k].label)}</button>`).join("")}</div></div>`;
     const theme = (S.brand.preset === "sony" ? "sony-liv" : "quickplay-base") + "-" + S.appearance;
     const tr = S.treatment;
     const screen = $("#screen");
@@ -299,7 +352,7 @@
     screen.className = `screen dev-${S.device} ori-${c.orientation}`;
     const key = p.id + S.device + c.orientation, prev = $("#screen .app-main"), st = prev && renderCanvas.key === key ? prev.scrollTop : 0;
     const tracks = renderCanvas.key === key ? $$("#screen .blk").map((el) => [el.dataset.id, $(".rail-track", el)?.scrollLeft || 0]) : [];
-    screen.innerHTML = R.chrome(c, S.pages, p.id, blocks);
+    screen.innerHTML = p.none ? `<div class="app is-bare"><main class="app-main">${blocks}</main></div>` : R.chrome(c, S.pages, p.id, blocks);
     renderCanvas.key = key;
     const main = $("#screen .app-main");
     if (main) { main.scrollTop = st; main.addEventListener("scroll", onAppScroll, { passive: true }); onAppScroll.call(main); }
@@ -345,13 +398,17 @@
     $("#previewBtn").textContent = S.preview ? "Exit preview" : "Preview";
   }
   function renderPages() {
-    $("#pageList").innerHTML = S.pages.map((p) => `<button class="pg${p.id === S.pageId ? " on" : ""}" data-page="${p.id}">${icon({ home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", search: "search", mylist: "list", detail: "film", plans: "crown" }[p.kind] || "grid")}<span>${esc(p.name)}</span>${p.inNav ? '<i class="nav-dot" title="In navigation"></i>' : ""}<small>${p.blocks.length}</small></button>`).join("");
+    $("#newMenu").innerHTML = menuOpen ? newPageMenu() : ""; $("#newMenu").hidden = !menuOpen;
+    $("#pageList").innerHTML = (S.pages.length ? "" : `<p class="muted small">No pages yet. Use + New page to start from a blank page or a template.</p>`) + S.pages.map((p) => `<button class="pg${p.id === S.pageId ? " on" : ""}" data-page="${p.id}">${icon(PAGE_ICONS[p.kind] || "grid")}<span>${esc(p.name)}</span>${p.inNav ? '<i class="nav-dot" title="In navigation"></i>' : ""}<small>${p.blocks.length}</small></button>`).join("");
   }
+  let menuOpen = false;
+  const newPageMenu = (big) => `<button class="np-blank" data-newpage="blank">${icon("plus")}<span><b>Blank page</b><small>Start from scratch and add components</small></span></button>` + TEMPLATE_GROUPS.map(([g, items]) => `<div class="np-g">${esc(g)}</div><div class="np-items${big ? " big" : ""}">${items.map(([k, l]) => `<button data-newpage="${k}">${icon(PAGE_ICONS[k] || "grid")}<span>${esc(l)}</span></button>`).join("")}</div>`).join("");
   function renderLibrary() {
-    $("#library").innerHTML = Object.entries(BLOCKS).map(([k, d]) => `<button class="lib" data-add="${k}" draggable="true" title="Add ${esc(d.label)}">${icon(d.icon)}<span><b>${esc(d.label)}</b><small>${esc(d.hint)}</small></span>${icon("plus", "add")}</button>`).join("");
+    $("#library").innerHTML = GROUPS.map(([g, keys]) => `<div class="lib-g">${esc(g)}</div>` + keys.map((k) => { const d = BLOCKS[k]; return `<button class="lib" data-add="${k}" draggable="true" title="Add ${esc(d.label)}">${icon(d.icon)}<span><b>${esc(d.label)}</b><small>${esc(d.hint)}</small></span>${icon("plus", "add")}</button>`; }).join("")).join("");
   }
   function renderLayers() {
     const p = page();
+    if (!p) { $("#layers").innerHTML = `<p class="muted">No page yet.</p>`; return; }
     $("#layers").innerHTML = p.blocks.map((b, i) => `<div class="ly${b.id === S.selected ? " on" : ""}" data-sel="${b.id}" draggable="true" data-idx="${i}"><span class="grip">⋮⋮</span>${icon(BLOCKS[b.kind].icon)}<span class="ly-name">${esc(b.kind === "rail" ? b.title : BLOCKS[b.kind].label)}</span><small>${esc(b.kind === "rail" ? b.type : b.kind === "hero" ? b.content : "")}</small></div>`).join("") || `<p class="muted">No components yet.</p>`;
   }
   function field(p, b, c) {
@@ -362,6 +419,7 @@
     if (p.type === "toggle") input = `<label class="sw"><input type="checkbox" data-k="${p.key}" ${val ? "checked" : ""}><i></i></label>`;
     else if (p.type === "seg") input = `<div class="seg">${opts.map((o, i) => `<button class="${String(o) === String(val) ? "on" : ""}" data-k="${p.key}" data-v="${esc(o)}">${esc(lab(o, i))}</button>`).join("")}</div>`;
     else if (p.type === "select") input = `<select data-k="${p.key}">${opts.map((o, i) => `<option value="${esc(o)}" ${String(o) === String(val) ? "selected" : ""}>${esc(lab(o, i))}</option>`).join("")}</select>`;
+    else if (p.type === "textarea") input = `<textarea data-k="${p.key}" rows="${p.rows || 3}" placeholder="${esc(p.placeholder || "")}">${esc(val ?? "")}</textarea>`;
     else if (p.type === "text") input = `<input type="text" data-k="${p.key}" value="${esc(val ?? "")}" placeholder="${esc(p.placeholder || "")}">`;
     else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" value="${val}"><output>${val}</output></div>`;
     else if (p.type === "images") {
@@ -374,17 +432,8 @@
     const inline = p.type === "toggle";
     return `<div class="fld${inline ? " inline" : ""}"><span class="fl-l">${esc(p.label)}</span>${input}${p.help ? `<small class="fl-h">${esc(p.help)}</small>` : ""}</div>`;
   }
-  function renderProps() {
-    const b = sel(), c = ctx(), el = $("#props");
-    if (!b) {
-      const p = page();
-      el.innerHTML = `<div class="ph"><h2>Page</h2><span class="muted">${esc(p.name)}</span></div>
-        <div class="fld"><span class="fl-l">Page name</span><input type="text" data-page-k="name" value="${esc(p.name)}"></div>
-        <div class="fld inline"><span class="fl-l">Show in navigation</span><label class="sw"><input type="checkbox" data-page-k="inNav" ${p.inNav ? "checked" : ""}><i></i></label></div>
-        <div class="fld inline"><span class="fl-l">Page order</span><div class="row"><button class="btn icon" id="pageUp" title="Move page up" ${S.pages.indexOf(p) === 0 ? "disabled" : ""}>↑</button><button class="btn icon" id="pageDown" title="Move page down" ${S.pages.indexOf(p) === S.pages.length - 1 ? "disabled" : ""}>↓</button></div></div>
-        <div class="row wrap">${TEMPLATES[p.kind] ? '<button class="btn ghost sm" id="resetPage">Reset to template</button>' : ""}<button class="btn ghost sm" id="clearPage" ${p.blocks.length ? "" : "disabled"}>Clear page</button><button class="btn ghost sm" id="dupPage">Duplicate page</button><button class="btn danger sm" id="delPage" ${S.pages.length < 2 ? "disabled" : ""}>Delete page</button></div>
-        ${p.inNav ? (S.pages.filter((x) => x.inNav).indexOf(p) >= 5 && (S.device === "mobile" || S.device === "tablet") ? `<p class="muted small">The bottom bar fits 5 tabs, so this page only shows there while it is open. Move it up to keep it as a main tab.</p>` : "") : `<p class="muted small">${S.device === "mobile" || (S.device === "tablet" && S.orientation === "portrait") ? "Not in navigation, so it opens as a pushed screen with a back button." : "Not in navigation."} Turn on Show in navigation to make it a main tab.</p>`}
-        <div class="ph"><h2>Navigation</h2></div>
+  function appSettings() {
+    return `        <div class="ph"><h2>Navigation</h2></div>
         ${S.device === "mobile" || (S.device === "tablet" && S.orientation === "portrait") ? `<div class="fld"><span class="fl-l">Bottom navigation</span><div class="seg">${["Solid", "Floating", "Centre action"].map((o) => `<button class="${S.nav.bottomNav === o ? "on" : ""}" data-nav="bottomNav" data-v="${o}">${o}</button>`).join("")}</div></div><div class="fld"><span class="fl-l">Top bar on home</span><div class="seg">${["Transparent", "Solid"].map((o) => `<button class="${S.nav.topBar === o ? "on" : ""}" data-nav="topBar" data-v="${o}">${o}</button>`).join("")}</div></div>` : ""}
         ${S.device === "web" ? `<div class="fld"><span class="fl-l">Web navigation</span><div class="seg col">${["Side nav (collapsed)", "Side nav (expanded)", "Header"].map((o) => `<button class="${S.nav.webNav === o ? "on" : ""}" data-nav="webNav" data-v="${o}">${o}</button>`).join("")}</div></div>` : ""}
         ${S.device === "tv" || (S.device === "tablet" && S.orientation === "landscape") ? `<p class="muted small">${S.device === "tv" ? "TV uses the Side Nav rail; it expands when focus moves left." : "Tablet landscape swaps the bottom bar for the collapsed Side Nav rail."}</p>` : ""}
@@ -392,7 +441,21 @@
         <div class="fld"><span class="fl-l">Brand</span><div class="seg">${[["quickplay", "Quickplay"], ["sony", "Sony LIV"], ["custom", "Custom"]].map(([k, l]) => `<button class="${S.brand.preset === k ? "on" : ""}" data-brand="${k}">${l}</button>`).join("")}</div></div>
         ${S.brand.preset === "custom" ? `<div class="fld"><span class="fl-l">Brand name</span><input type="text" data-brand-k="name" value="${esc(S.brand.name)}"></div>
         <div class="fld"><span class="fl-l">Brand colour</span><div class="color"><input type="color" data-brand-k="color" value="${esc(S.brand.color)}"><input type="text" data-brand-k="color" value="${esc(S.brand.color)}" maxlength="7"></div></div>
-        <div class="fld"><span class="fl-l">Logo</span><div class="row"><label class="btn ghost">Upload logo<input type="file" accept="image/*" id="logoIn" hidden></label>${S.brand.logo ? '<button class="btn ghost" id="logoClear">Remove</button>' : ""}</div><small class="fl-h">PNG or SVG with a transparent background. Kept in this browser only.</small></div>` : `<p class="muted small">Pick Custom to try your own name, colour and logo on every component.</p>`}
+        <div class="fld"><span class="fl-l">Logo</span><div class="row"><label class="btn ghost">Upload logo<input type="file" accept="image/*" id="logoIn" hidden></label>${S.brand.logo ? '<button class="btn ghost" id="logoClear">Remove</button>' : ""}</div><small class="fl-h">PNG or SVG with a transparent background. Kept in this browser only.</small></div>` : `<p class="muted small">Pick Custom to try your own name, colour and logo on every component.</p>`}`;
+  }
+  function renderProps() {
+    const b = sel(), c = ctx(), el = $("#props");
+    if (!b) {
+      const p = page();
+      if (!p) { el.innerHTML = `<div class="ph"><h2>Start your app</h2><span class="muted">Add a page to begin</span></div><p class="muted small">Pick <b>+ New page</b> on the left, or a starting point on the screen. You can start from a blank page or from a template such as Home, Settings, Sign in or Onboarding.</p>` + appSettings(); return; }
+      el.innerHTML = `<div class="ph"><h2>Page</h2><span class="muted">${esc(p.name)}</span></div>
+        <div class="fld"><span class="fl-l">Page name</span><input type="text" data-page-k="name" value="${esc(p.name)}"></div>
+        <div class="fld inline"><span class="fl-l">Show in navigation</span><label class="sw"><input type="checkbox" data-page-k="inNav" ${p.inNav ? "checked" : ""}><i></i></label></div>
+        <div class="fld"><span class="fl-l">Screen</span><div class="seg">${[["auto", "With app bars"], ["back", "Back bar"], ["none", "Full screen"]].map(([k, l]) => `<button class="${(p.chrome || "auto") === k ? "on" : ""}" data-page-chrome="${k}">${l}</button>`).join("")}</div><small class="fl-h">Full screen hides the top bar and navigation, for onboarding, sign-in and profile pickers.</small></div>
+        <div class="fld inline"><span class="fl-l">Page order</span><div class="row"><button class="btn icon" id="pageUp" title="Move page up" ${S.pages.indexOf(p) === 0 ? "disabled" : ""}>↑</button><button class="btn icon" id="pageDown" title="Move page down" ${S.pages.indexOf(p) === S.pages.length - 1 ? "disabled" : ""}>↓</button></div></div>
+        <div class="row wrap">${TEMPLATES[p.kind] ? '<button class="btn ghost sm" id="resetPage">Reset to template</button>' : ""}<button class="btn ghost sm" id="clearPage" ${p.blocks.length ? "" : "disabled"}>Clear page</button><button class="btn ghost sm" id="dupPage">Duplicate page</button><button class="btn danger sm" id="delPage">Delete page</button></div>
+        ${p.inNav ? (S.pages.filter((x) => x.inNav).indexOf(p) >= 5 && (S.device === "mobile" || S.device === "tablet") ? `<p class="muted small">The bottom bar fits 5 tabs, so this page only shows there while it is open. Move it up to keep it as a main tab.</p>` : "") : `<p class="muted small">${S.device === "mobile" || (S.device === "tablet" && S.orientation === "portrait") ? "Not in navigation, so it opens as a pushed screen with a back button." : "Not in navigation."} Turn on Show in navigation to make it a main tab.</p>`}
+        ${appSettings()}
         <div class="tip">${icon("grid")}<span>Click any part of the screen to change its style, or add components from the left.</span></div>`;
       return;
     }
@@ -416,6 +479,7 @@
     commit(); refresh();
   }
   function addBlock(kind, at) {
+    if (!page()) { const np = { id: "p" + uid(), kind: "custom", name: uniqueName("Page 1"), inNav: false, blocks: [] }; S.pages.push(np); S.pageId = np.id; }
     const p = page(), b = block(kind);
     if (kind === "rail") b.title = ["Trending now", "Recommended for you", "New this week", "Because you watched Orbit Nine"][p.blocks.length % 4];
     const i = at != null ? at : (S.selected ? p.blocks.findIndex((x) => x.id === S.selected) + 1 : p.blocks.length);
@@ -424,11 +488,15 @@
     toast(`${BLOCKS[kind].label} added`);
   }
   function uniqueName(base) { let n = base, k = 2; while (S.pages.some((p) => p.name === n)) n = `${base} ${k++}`; return n; }
-  function addPage() {
-    const p = { id: "p" + uid(), kind: "custom", name: uniqueName("New page"), inNav: false, blocks: [] };
+  function addPage(kind = "blank") {
+    menuOpen = false;
+    const tpl = kind !== "blank" && TEMPLATES[kind] ? TEMPLATES[kind]() : null;
+    const p = tpl ? { id: "p" + uid(), kind, ...tpl, name: uniqueName(tpl.name) } : { id: "p" + uid(), kind: "custom", name: uniqueName(S.pages.length ? "New page" : "Page 1"), inNav: false, blocks: [] };
+    if (S.pages.length === 0 && tpl && /^(home|movies|shows|sports|mylist)$/.test(kind)) p.inNav = true;
     S.pages.push(p); S.pageId = p.id; S.selected = null; commit(); renderAll();
-    const inp = $('#props input[data-page-k="name"]'); if (inp) { inp.focus(); inp.select(); }
-    toast("Blank page added — name it, then add components");
+    $("#screen .app-main") && ($("#screen .app-main").scrollTop = 0);
+    if (!tpl) { const inp = $('#props input[data-page-k="name"]'); if (inp) { inp.focus(); inp.select(); } }
+    toast(tpl ? `${p.name} page added` : "Blank page added · name it, then add components");
   }
   function act(a) {
     const p = page(), i = p.blocks.findIndex((x) => x.id === S.selected); if (i < 0) return;
@@ -502,7 +570,10 @@
       if (t.dataset.nav) { S.nav[t.dataset.nav] = t.dataset.v; commit(); refresh(); return; }
       if (t.dataset.brand) { const k = t.dataset.brand; S.brand = { ...S.brand, preset: k, ...(k === "custom" ? { theme: "quickplay-base", name: S.brand.preset === "custom" ? S.brand.name : BRANDS.custom.name, color: S.brand.preset === "custom" ? S.brand.color : BRANDS.custom.color, mark: "letter" } : clone(BRANDS[k])) }; commit(); renderAll(); return; }
       if (t.dataset.k && t.closest(".seg")) { const b = sel(); const p = b && BLOCKS[b.kind].props.find((x) => x.key === t.dataset.k); const opts = p && (typeof p.options === "function" ? p.options(ctx()) : p.options); const raw = t.dataset.v; const v = opts && typeof opts[0] === "number" ? Number(raw) : raw; setProp(t.dataset.k, v); return; }
-      if (t.id === "newPage") return addPage();
+      if (t.id === "newPage") { menuOpen = !menuOpen; renderPages(); return; }
+      if (t.dataset.newpage) return addPage(t.dataset.newpage);
+      if (menuOpen && !e.target.closest("#newMenu")) { menuOpen = false; renderPages(); }
+      if (t.dataset.pageChrome) { page().chrome = t.dataset.pageChrome === "auto" ? undefined : t.dataset.pageChrome; commit(); refresh(); return; }
       if (t.dataset.imgAct) {
         const b = sel(); if (!b) return; const ids = (b.images || []).filter((id) => R.IMG.byId[id]), i = Number(t.dataset.i), a = t.dataset.imgAct;
         if (a === "del") ids.splice(i, 1);
@@ -521,7 +592,7 @@
       if (t.id === "sheetGo") { importSheet($("#sheetUrl").value.trim()); return; }
       if (t.id === "pageUp" || t.id === "pageDown") { const i = S.pages.indexOf(page()), j = i + (t.id === "pageUp" ? -1 : 1); if (j < 0 || j >= S.pages.length) return; [S.pages[i], S.pages[j]] = [S.pages[j], S.pages[i]]; commit(); refresh(); return; }
       if (t.id === "dupPage") { const p = page(), c2 = { ...clone(p), id: "p" + uid(), name: uniqueName(p.name + " copy") }; c2.blocks.forEach((b) => (b.id = uid())); S.pages.splice(S.pages.indexOf(p) + 1, 0, c2); S.pageId = c2.id; S.selected = null; commit(); renderAll(); toast("Page duplicated"); return; }
-      if (t.id === "delPage") { const p = page(); if (S.pages.length < 2 || !confirm(`Delete the page "${p.name}"? You can undo this.`)) return; const i = S.pages.indexOf(p); S.pages.splice(i, 1); S.pageId = (S.pages[i] || S.pages[i - 1]).id; S.selected = null; commit(); renderAll(); toast("Page deleted · Ctrl+Z to undo"); return; }
+      if (t.id === "delPage") { const p = page(); if (!p) return; const i = S.pages.indexOf(p); S.pages.splice(i, 1); S.pageId = (S.pages[i] || S.pages[i - 1] || {}).id || null; S.selected = null; commit(); renderAll(); toast("Page deleted · Ctrl+Z to undo"); return; }
       if (t.id === "clearPage") { page().blocks = []; S.selected = null; commit(); refresh(); toast("Page cleared · Ctrl+Z to undo"); return; }
       if (t.id === "resetPage") { const p = page(); if (TEMPLATES[p.kind]) { const tpl = TEMPLATES[p.kind](); p.blocks = tpl.blocks; S.selected = null; commit(); refresh(); toast("Page reset"); } return; }
       if (t.id === "logoClear") { S.brand.logo = null; commit(); refresh(); return; }
@@ -531,7 +602,7 @@
       if (t.id === "shareBtn") return share();
       if (t.id === "exportBtn") return exportJson();
       if (t.id === "zoomBtn") { const z = ["fit", "0.5", "0.75", "1"]; S.zoom = z[(z.indexOf(S.zoom) + 1) % z.length]; fit(); positionOverlay(); return; }
-      if (t.id === "resetAll") { if (confirm("Start over? This clears every page you changed.")) { S = fresh(); hist.past = []; hist.future = []; lastSnap = snapshot(); save(); renderAll(); } return; }
+      if (t.id === "resetAll") { if (!S.pages.length) return; S.pages = []; S.pageId = null; S.selected = null; commit(); renderAll(); toast("All pages cleared · Ctrl+Z to undo"); return; }
       if (t.id === "helpBtn" || t.id === "helpClose") { $("#help").hidden = !$("#help").hidden; return; }
       // canvas selection
       const blk = e.target.closest("#screen .blk");
@@ -541,7 +612,7 @@
     document.addEventListener("input", (e) => {
       const t = e.target;
       if (t.dataset.k && t.type === "range") { t.nextElementSibling.textContent = t.value; const b = sel(); if (b) { b[t.dataset.k] = Number(t.value); renderCanvas(); renderLayers(); } return; }
-      if (t.dataset.k && t.type === "text") { const b = sel(); if (b) { b[t.dataset.k] = t.value; renderCanvas(); renderLayers(); } return; }
+      if (t.dataset.k && (t.type === "text" || t.tagName === "TEXTAREA")) { const b = sel(); if (b) { b[t.dataset.k] = t.value; renderCanvas(); renderLayers(); } return; }
       if (t.dataset.pageK === "name") { page().name = t.value; renderPages(); renderCanvas(); return; }
       if (t.dataset.brandK) { let v = t.value; if (t.dataset.brandK === "color" && !/^#[0-9a-f]{6}$/i.test(v)) return; S.brand[t.dataset.brandK] = v; if (t.type === "color") { const tx = t.parentNode.querySelector('input[type="text"]'); if (tx) tx.value = v; } renderCanvas(); return; }
     });
@@ -549,7 +620,7 @@
       const t = e.target;
       if (t.dataset.k && t.type === "checkbox") return setProp(t.dataset.k, t.checked);
       if (t.dataset.k && t.tagName === "SELECT") return setProp(t.dataset.k, t.value);
-      if (t.dataset.k && (t.type === "range" || t.type === "text")) { commit(); refresh(); return; }
+      if (t.dataset.k && (t.type === "range" || t.type === "text" || t.tagName === "TEXTAREA")) { commit(); refresh(); return; }
       if (t.dataset.pageK === "inNav") { page().inNav = t.checked; commit(); refresh(); return; }
       if (t.dataset.pageK === "name" || t.dataset.brandK) { commit(); refresh(); return; }
       if (t.id === "brandSel") { $(`[data-brand="${t.value}"]`) ? $(`[data-brand="${t.value}"]`).click() : (() => { S.brand = { ...S.brand, preset: t.value, ...clone(BRANDS[t.value]) }; commit(); renderAll(); })(); return; }
@@ -565,6 +636,7 @@
     document.addEventListener("dragover", (e) => { if (!drag) return; const ly = e.target.closest(".ly"), blk = e.target.closest("#screen .blk"); if (ly || blk || e.target.closest("#layers") || e.target.closest("#stage")) { e.preventDefault(); $$(".drop-before").forEach((x) => x.classList.remove("drop-before")); (ly || blk) && (ly || blk).classList.add("drop-before"); } });
     document.addEventListener("drop", (e) => {
       if (!drag) return; e.preventDefault(); $$(".drop-before").forEach((x) => x.classList.remove("drop-before"));
+      if (!page()) { if (drag.add) addBlock(drag.add); drag = null; return; }
       const p = page(), ly = e.target.closest(".ly"), blk = e.target.closest("#screen .blk");
       let at = ly ? Number(ly.dataset.idx) : blk ? p.blocks.findIndex((b) => b.id === blk.dataset.id) : p.blocks.length;
       if (drag.add) addBlock(drag.add, at);

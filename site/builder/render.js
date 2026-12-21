@@ -33,6 +33,24 @@
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2 2 3 1-2 1-5 1-7z" fill="currentColor"/>',
     shorts: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
+    logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+    shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    sub: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/>',
+    hd: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M7 12h3M10 9v6M14 9v6h1.5a3 3 0 0 0 0-6z"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+    child: '<circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-4 6 1 6-1-2 4v6"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
     dots: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
   };
   const icon = (name, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ""}</svg>`;
@@ -240,7 +258,103 @@
     return `<section class="b-plans st-tier">${list.map(([n, p, per, f], i) => `<div class="pl-tier${i === b.highlight ? " on" : ""}">${i === b.highlight ? '<span class="pl-ribbon">MOST POPULAR</span>' : ""}<b class="pl-name">${n}</b><div class="pl-price"><b>${p}</b><span>${per}</span></div><ul>${f.map((x) => `<li>${icon("check")}${esc(x)}</li>`).join("")}</ul>${btn(i === b.highlight ? "Subscribe" : "Choose", i === b.highlight ? "primary" : "secondary", null)}</div>`).join("")}</section>`;
   }
 
-  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, plans };
+
+  // ------------------------------------------------------------------ text, forms, lists, account and onboarding
+  const lines = (txt) => String(txt || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.split("|").map((x) => x.trim()));
+  const ICON_GUESS = [[/account|profile|name|user/, "user"], [/subscri|plan|premium|billing/, "crown"], [/payment|card|purchase|transaction/, "card"], [/notif|alert|remind/, "bell"], [/download/, "download"], [/language|region|country/, "globe"], [/subtitle|caption|audio/, "sub"], [/quality|stream|hd|resolution/, "hd"], [/password|pin|lock|parental|security/, "lock"], [/kid|child|parent/, "child"], [/privacy|terms|legal|policy/, "shield"], [/help|support|faq|contact/, "help"], [/theme|dark|appearance|display/, "moon"], [/device|tv|cast|screen/, "tv"], [/wi-?fi|data|network|cellular/, "wifi"], [/sign out|log ?out/, "logout"], [/about|version|info/, "info"], [/mail|email/, "mail"], [/phone|mobile/, "phone"], [/watch|history|continue/, "play"], [/list|watchlist|saved/, "list"], [/delete|remove|clear/, "trash"]];
+  const guessIcon = (t) => (ICON_GUESS.find(([re]) => re.test(t.toLowerCase())) || [0, "settings"])[1];
+
+  function heading(b) {
+    return `<section class="b-heading a-${(b.align || "Left").toLowerCase()} sz-${(b.size || "Large").toLowerCase()}">${b.eyebrow ? `<span class="hd-eyebrow">${esc(b.eyebrow)}</span>` : ""}<h1>${esc(b.title)}</h1>${b.subtitle ? `<p>${esc(b.subtitle)}</p>` : ""}</section>`;
+  }
+
+  function fieldKind(label) {
+    const l = label.toLowerCase();
+    if (/otp|code|verification/.test(l)) return "otp";
+    if (/password|pin/.test(l)) return "password";
+    if (/phone|mobile/.test(l)) return "phone";
+    if (/e-?mail/.test(l)) return "email";
+    if (/date|birth|dob/.test(l)) return "date";
+    if (/country|language|gender|state|select|choose/.test(l)) return "select";
+    if (/search/.test(l)) return "search";
+    if (/message|comment|feedback|about|bio/.test(l)) return "area";
+    return "text";
+  }
+  function textField(label, ph, i, b) {
+    const kind = fieldKind(label), st = i === 0 ? b.state : "Default", filled = b.values === "Filled" || st === "Filled" || st === "Error";
+    const val = filled ? (ph || label) : "";
+    const lab = b.labels === "Hidden" ? "" : b.labels === "Inside" ? "" : `<label class="tf-label">${esc(label)}</label>`;
+    if (kind === "otp") return `<div class="tf tf-otp st-${st.toLowerCase()}">${lab}<div class="otp">${[...Array(6)].map((_, k) => `<span class="${filled && k < 4 ? "f" : ""}${st === "Focused" && k === (filled ? 4 : 0) ? " cur" : ""}">${filled && k < 4 ? "•" : ""}</span>`).join("")}</div>${b.helper && i === 0 ? `<small class="tf-help">Didn't get it? <b>Resend in 0:28</b></small>` : ""}</div>`;
+    const lead = kind === "search" ? icon("search") : kind === "phone" ? `<span class="tf-prefix">+91 ▾</span>` : kind === "email" && b.icons ? icon("mail") : kind === "password" && b.icons ? icon("lock") : "";
+    const trail = kind === "password" ? icon("eye") : kind === "select" ? icon("chevronDown") : kind === "date" ? icon("calendar") : st === "Error" ? `<span class="tf-err-ic">!</span>` : "";
+    const shown = kind === "password" && val ? "••••••••••" : val;
+    const inside = b.labels === "Inside" ? `<span class="tf-float${shown ? " up" : ""}">${esc(label)}</span>` : "";
+    const msg = st === "Error" ? `<small class="tf-help err">${esc(kind === "email" ? "Enter a valid email address" : kind === "password" ? "Password must have at least 8 characters" : kind === "phone" ? "Enter a 10-digit mobile number" : "This field is required")}</small>` : b.helper && i === 0 ? `<small class="tf-help">${esc(kind === "password" ? "At least 8 characters, with a number" : kind === "phone" ? "We'll send you a one-time code" : "We'll never share it")}</small>` : "";
+    return `<div class="tf st-${st.toLowerCase()} k-${kind}">${lab}<div class="tf-box${kind === "area" ? " area" : ""}">${lead}<span class="tf-in">${inside}${shown ? `<span class="tf-val">${esc(shown)}</span>` : b.labels === "Inside" ? "" : `<span class="tf-ph">${esc(ph || label)}</span>`}${st === "Focused" ? '<i class="caret"></i>' : ""}</span>${trail}</div>${msg}</div>`;
+  }
+  function form(b, ctx) {
+    const fs = lines(b.fields);
+    const social = b.social ? `<div class="f-or"><span>or</span></div><div class="f-social">${btn("Continue with Google", "secondary", null, "lg")}${btn("Continue with Apple", "secondary", null, "lg")}</div>` : "";
+    return `<section class="b-form fs-${(b.style || "Outlined").toLowerCase()}">${fs.map(([l, ph], i) => textField(l, ph, i, b)).join("")}${b.link ? `<div class="f-link"><span>${esc(b.link)}</span></div>` : ""}${b.check ? `<label class="f-check"><span class="cb on">${icon("check")}</span>${esc(b.check)}</label>` : ""}${b.button ? `<div class="f-cta">${btn(b.button, "primary", null, "lg")}</div>` : ""}${b.secondary ? `<div class="f-alt">${esc(b.secondary)}</div>` : ""}${social}${b.terms ? `<p class="f-terms">By continuing, you agree to our <b>Terms of Use</b> and <b>Privacy Policy</b>.</p>` : ""}</section>`;
+  }
+
+  function list(b, ctx) {
+    const it = lines(b.items), lead = b.leading || "Icon", trail = b.trailing || "Chevron";
+    const rows = it.map(([t, sub, val], i) => {
+      let L = "";
+      if (lead === "Icon") L = `<span class="li-ic">${icon(guessIcon(t))}</span>`;
+      else if (lead === "Avatar") L = `<span class="li-av" style="background:linear-gradient(135deg,${PAL[(b.seed + i) % PAL.length][0]},${PAL[(b.seed + i) % PAL.length][1]})">${esc(t.charAt(0))}</span>`;
+      else if (lead === "Thumbnail") L = `<span class="li-th">${art(b.seed + i, "16:9")}</span>`;
+      else if (lead === "Poster") L = `<span class="li-po">${art(b.seed + i, "2:3")}</span>`;
+      let T = "";
+      const on = val ? /^(on|yes|true|1)$/i.test(val) : i % 3 !== 2;
+      if (trail === "Chevron") T = `${val ? `<span class="li-val">${esc(val)}</span>` : ""}${icon("chevron", "li-chev")}`;
+      else if (trail === "Toggle") T = `<span class="q-sw${on ? " on" : ""}"><i></i></span>`;
+      else if (trail === "Value") T = `<span class="li-val">${esc(val || "")}</span>`;
+      else if (trail === "Checkbox") T = `<span class="cb${on ? " on" : ""}">${on ? icon("check") : ""}</span>`;
+      else if (trail === "Radio") T = `<span class="rb${i === 0 ? " on" : ""}"></span>`;
+      else if (trail === "Download") T = `<span class="li-dl">${i === 1 ? `<i style="--p:${62}%"></i>` : icon(i === 0 ? "check" : "download")}</span>`;
+      else if (trail === "More") T = icon("dots", "li-chev");
+      const danger = /sign out|log ?out|delete/i.test(t) ? " danger" : "";
+      return `<div class="li${danger}">${L}<div class="li-txt"><b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>${T}</div>`;
+    }).join("");
+    return `<section class="b-list ls-${(b.style || "Grouped").toLowerCase()}">${b.header ? `<div class="ls-h">${esc(b.header)}</div>` : ""}<div class="ls-body">${rows}</div>${b.footer ? `<div class="ls-f">${esc(b.footer)}</div>` : ""}</section>`;
+  }
+
+  function profile(b) {
+    const im = CUR && pickImg(CUR, 0, "1:1");
+    const av = im ? `<span class="pf-av" style="background-image:url('${im.url}')"></span>` : `<span class="pf-av">${esc((b.name || "A").trim().charAt(0))}</span>`;
+    const plan = b.plan ? `<span class="pf-plan">${icon("crown")}${esc(b.plan)}</span>` : "";
+    return `<section class="b-profile pl-${(b.layout || "Row").toLowerCase()}">${av}<div class="pf-txt"><b>${esc(b.name)}</b><span>${esc(b.detail)}</span>${plan}</div>${b.edit ? (b.layout === "Centred" ? btn("Edit profile", "secondary", "edit", "sm") : iconBtn("edit", "glass")) : ""}</section>`;
+  }
+
+  function onboarding(b, ctx) {
+    const dots = b.dots > 1 ? `<div class="ob-dots">${Array.from({ length: b.dots }, (_, k) => `<i class="${k === (b.active || 0) ? "on" : ""}"></i>`).join("")}</div>` : "";
+    const acts = `<div class="ob-acts">${b.primary ? btn(b.primary, "primary", null, "lg") : ""}${b.secondary ? btn(b.secondary, b.layout === "Full bleed" || b.layout === "Poster wall" ? "glass" : "secondary", null, "lg") : ""}</div>`;
+    const top = `<div class="ob-top">${logo(ctx.brand)}${b.skip ? `<span class="ob-skip">Skip</span>` : ""}</div>`;
+    const text = `<div class="ob-text"><h1>${esc(b.title)}</h1>${b.body ? `<p>${esc(b.body)}</p>` : ""}</div>`;
+    let visual = "";
+    if (b.layout === "Poster wall") visual = `<div class="ob-wall">${Array.from({ length: ctx.device === "mobile" ? 20 : 36 }, (_, k) => `<div class="ob-wp">${art(b.seed + k, "2:3")}</div>`).join("")}</div><div class="ob-scrim"></div>`;
+    else if (b.layout === "Full bleed") visual = `${art(b.seed, ctx.device === "mobile" || ctx.orientation === "portrait" ? "2:3" : "16:9", "ob-full")}<div class="ob-scrim"></div>`;
+    else if (b.layout === "Illustration") visual = `<div class="ob-ill"><div class="ob-orb" style="--a:${palOf(b.seed)[0]};--b:${palOf(b.seed)[1]}"></div>${icon(["play", "download", "tv", "crown", "kids"][b.seed % 5], "ob-ic")}</div>`;
+    else visual = `<div class="ob-img">${art(b.seed, "3:4")}<div class="ob-fade"></div></div>`;
+    return `<section class="b-onboard ob-${b.layout.toLowerCase().replace(/ /g, "-")}">${visual}${top}<div class="ob-body">${text}${dots}${acts}</div></section>`;
+  }
+
+  function choices(b, ctx) {
+    const it = lines(b.items).map((x) => x[0]), n = Number(b.selected) || 0, st = b.style || "Chips";
+    if (st === "Avatars") return `<section class="b-choices cs-avatars">${it.map((t, i) => `<div class="ch-av${i === 0 && n ? " on" : ""}"><span style="background:linear-gradient(135deg,${palOf(b.seed + i)[0]},${palOf(b.seed + i)[1]})">${/kid/i.test(t) ? icon("kids") : esc(t.charAt(0))}</span><b>${esc(t)}</b>${/kid/i.test(t) ? "" : ""}</div>`).join("")}${b.add ? `<div class="ch-av add"><span>${icon("plus")}</span><b>Add profile</b></div>` : ""}</section>`;
+    if (st === "Posters") return `<section class="b-choices cs-posters" style="--cols:${b.columns || 3}">${it.map((t, i) => `<div class="ch-po${i < n ? " on" : ""}">${art(b.seed + i, "2:3")}${i < n ? `<span class="ch-ck">${icon("check")}</span>` : ""}<b>${esc(t)}</b></div>`).join("")}</section>`;
+    if (st === "Tiles") return `<section class="b-choices cs-tiles" style="--cols:${b.columns || 2}">${it.map((t, i) => `<div class="ch-tile${i < n ? " on" : ""}" style="--a:${palOf(b.seed + i)[0]};--b:${palOf(b.seed + i)[1]}"><b>${esc(t)}</b>${i < n ? `<span class="ch-ck">${icon("check")}</span>` : ""}</div>`).join("")}</section>`;
+    return `<section class="b-choices cs-chips">${it.map((t, i) => `<span class="q-chip${i < n ? " on" : ""}">${i < n ? icon("check") : ""}${esc(t)}</span>`).join("")}</section>`;
+  }
+
+  function buttons(b) {
+    const items = [b.primary && btn(b.primary, b.danger ? "danger" : "primary", null, "lg"), b.secondary && btn(b.secondary, "secondary", null, "lg"), b.link && `<span class="bt-link">${esc(b.link)}</span>`].filter(Boolean).join("");
+    return `<section class="b-buttons bl-${(b.layout || "Stacked").toLowerCase().replace(/ /g, "-")} ba-${(b.align || "Centre").toLowerCase()}">${items}</section>`;
+  }
+  function spacer(b) { return `<div class="b-spacer" style="height:${Number(b.height) || 24}px"></div>`; }
+  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, plans, heading, form, list, profile, onboarding, choices, buttons, spacer };
   const RENDER = Object.fromEntries(Object.entries(RAW).map(([k, fn]) => [k, (b, ctx) => { CUR = b; try { return fn(b, ctx); } finally { CUR = null; } }]));
 
   // ------------------------------------------------------------------ app chrome
@@ -250,7 +364,8 @@
   }
   function chrome(ctx, pages, activeId, html) {
     const d = ctx.device, nav = pages.filter((p) => p.inNav), brand = ctx.brand;
-    const isRoot = ctx.page.inNav;
+    if (ctx.page.chrome === "none") return `<div class="app is-bare"><main class="app-main">${html}</main></div>`;
+    const isRoot = ctx.page.inNav && ctx.page.chrome !== "back";
     const topIcons = `<span class="tb-icons">${icon("cast")}${icon("search")}<span class="tb-avatar"></span></span>`;
     if (d === "mobile" || (d === "tablet" && ctx.orientation === "portrait")) {
       const top = isRoot ? `<header class="app-top ${ctx.topBar === "Solid" ? "solid" : ""}">${logo(brand)}${topIcons}</header>` : `<header class="app-top solid">${iconBtn("chevronLeft", "plain")}<span class="tb-title">${esc(ctx.page.name)}</span>${icon("share")}</header>`;
