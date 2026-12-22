@@ -2,6 +2,10 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.11.1 — 22 Dec 2026
+
+- **Client Studio:** on web and TV, the side navigation's menu (Subscribe, Search and the page items) is now centred vertically. This covers the web icon rail, the web side nav with labels and the TV side rail. The logo stays at the top and the profile at the bottom.
+
 ## 1.11.0 — 22 Dec 2026
 
 - **More styles for the Client Studio**, the same on every device. Pick them from each component's style dropdown.

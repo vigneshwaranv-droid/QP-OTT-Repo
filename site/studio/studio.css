@@ -653,3 +653,8 @@ body.resizing .screen { pointer-events: none; }
 .bs-link { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--qp-color-text-link, var(--qp-color-brand-primary-default)); font-size: 13px; font-weight: 600; }
 .bs-link .ic { width: 14px; height: 14px; }
 .bs-grad .bs-body { flex: 1; }
+
+/* side nav: logo at the top, profile at the bottom, menu in between; centred vertically on web and TV */
+.sn-menu { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: inherit; gap: inherit; justify-content: flex-start; }
+.dev-web .sn-menu, .dev-tv .sn-menu { justify-content: center; }
+.side-open .sn-menu { align-items: stretch; }

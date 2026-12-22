@@ -518,7 +518,7 @@
     }
     const expanded = d === "web" && ns === "Side nav (expanded)";
     const items = nav.map((p) => `<span class="sn-item${p.id === activeId ? " on" : ""}" data-go="${p.id}">${icon(p.navIcon || NAV_ICONS[p.kind] || "grid")}${expanded ? `<small>${esc(p.name)}</small>` : ""}</span>`).join("");
-    return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side" data-chrome="nav">${T.logo !== false ? logo(brand, !expanded) : ""}${N.subscribe !== false ? `<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span>` : ""}<span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}<span class="sn-flex"></span>${T.profile !== false ? '<span class="tb-avatar"></span>' : ""}</nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
+    return `<div class="app has-side ${expanded ? "side-open" : ""}"><nav class="app-side" data-chrome="nav">${T.logo !== false ? logo(brand, !expanded) : ""}<div class="sn-menu">${N.subscribe !== false ? `<span class="sn-sub">${icon("crown")}${expanded ? "<small>Subscribe</small>" : ""}</span>` : ""}<span class="sn-item">${icon("search")}${expanded ? "<small>Search</small>" : ""}</span>${items}</div>${T.profile !== false ? '<span class="tb-avatar"></span>' : ""}</nav><main class="app-main">${html}<div class="app-endpad"></div></main></div>`;
   }
 
   window.QPRender = { NAV_ICONS, IMG, pickImg, RENDER, HERO_LAYOUTS, chrome, icon, esc, TITLES, PAL, artSvg };
