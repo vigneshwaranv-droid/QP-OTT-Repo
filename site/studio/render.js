@@ -178,7 +178,7 @@
     const i = b.seed + k, [t] = titleOf(i, ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
     const im = CUR && pickImg(CUR, i - (CUR.seed || 0), ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait") ? "2:3" : "16:9");
     const imMeta = im && (im.genres || im.rating) ? [im.rating, (im.genres || []).slice(0, 3).join(", ")].filter(Boolean).join(" · ") : "";
-    const eyebrow = { Default: tag("New Season", "inline"), Upcoming: tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
+    const eyebrow = { Default: tag("New Season", "inline"), Upcoming: b.hx === "glass" ? `<span class="h-pair">${tag("Coming Soon", "inline")}<span class="h-date">16 May</span></span>` : tag("Coming Soon", "inline"), Live: `<span class="h-live"><i class="dot"></i>LIVE</span><span class="h-eyebrow-t">India vs Australia · 2nd ODI</span>`, Premium: `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>`, Ad: `<span class="h-ad">Sponsored</span>` }[b.content];
     const meta = { Default: imMeta || "2026 · U/A 13+ · Drama, Family · 5 languages", Upcoming: "Premieres 24 Dec · 8 PM · Thriller", Live: "Cricket · English, Hindi, Tamil", Premium: "2026 · U/A 16+ · Political drama · 4 seasons", Ad: "Offer ends Sunday · T&C apply" }[b.content];
     const cta = { Default: btn(b.cta || "Watch now", "primary", "play"), Upcoming: btn("Remind me", "secondary", "bell"), Live: btn(b.cta || "Watch live", "primary", "play"), Premium: btn("Subscribe to watch", "premium", "crown"), Ad: btn("Learn more", "secondary", null) }[b.content];
     const on = (k2, d) => (b[k2] === undefined ? d : !!b[k2]);
@@ -195,14 +195,32 @@
 
   // sports fixtures for the Match hero (demo data, not real results)
   const FIXTURES = [
-    { comp: "Champions Trophy · Final", sport: "cricket", a: ["IND", "India", "#1f6fd1"], b: ["AUS", "Australia", "#f2b705"], sa: "245/6", xa: "42.3 ov", sb: "287/8", xb: "50 ov", live: "India need 43 runs in 45 balls", up: "Today · 2:30 PM", done: "Australia won by 42 runs" },
-    { comp: "Premier League · Matchweek 18", sport: "football", a: ["MCI", "Manchester City", "#6cabdd"], b: ["ARS", "Arsenal", "#ef0107"], sa: "2", xa: "", sb: "1", xb: "", live: "67'  ·  Second half", up: "Sat · 11:00 PM", done: "Full time" },
-    { comp: "Pro Kabaddi · Qualifier 1", sport: "kabaddi", a: ["PAT", "Patna Pirates", "#2bb24c"], b: ["BEN", "Bengaluru Bulls", "#e3262f"], sa: "31", xa: "", sb: "28", xb: "", live: "2nd half · 6 min left", up: "Tomorrow · 8:00 PM", done: "Patna won by 3 points" },
-    { comp: "Indian Super League", sport: "football", a: ["KER", "Kerala Blasters", "#f9c80e"], b: ["BFC", "Bengaluru FC", "#0d4c92"], sa: "1", xa: "", sb: "1", xb: "", live: "38'  ·  First half", up: "Sun · 7:30 PM", done: "Full time · Draw" },
-    { comp: "Hockey Pro League", sport: "hockey", a: ["IND", "India", "#1f6fd1"], b: ["NED", "Netherlands", "#f36c21"], sa: "3", xa: "", sb: "2", xb: "", live: "Q3 · 08:12", up: "Fri · 9:30 PM", done: "India won 3–2" },
-    { comp: "T20 League · Match 34", sport: "cricket", a: ["MUM", "Mumbai", "#004ba0"], b: ["CHE", "Chennai", "#f9cd05"], sa: "178/4", xa: "18.2 ov", sb: "176/7", xb: "20 ov", live: "Mumbai need 0 runs · 10 balls left", up: "Today · 7:30 PM", done: "Mumbai won by 6 wickets" },
-    { comp: "Basketball · Regular season", sport: "basketball", a: ["LAL", "Los Angeles", "#552583"], b: ["BOS", "Boston", "#007a33"], sa: "98", xa: "", sb: "102", xb: "", live: "Q4 · 03:41", up: "Wed · 6:00 AM", done: "Boston won 112–104" },
+    { comp: "Champions Trophy · Final", short: "ICC", desc: "Two old rivals meet in the final, with a semi-final hundred still fresh in the memory.", sport: "cricket", a: ["IND", "India", "#1f6fd1"], b: ["AUS", "Australia", "#f2b705"], sa: "245/6", xa: "42.3 ov", sb: "287/8", xb: "50 ov", live: "India need 43 runs in 45 balls", up: "Today · 2:30 PM", done: "Australia won by 42 runs" },
+    { comp: "Premier League · Matchweek 18", short: "EPL", desc: "Top two meet with the title race tightening at the halfway mark.", sport: "football", a: ["MCI", "Manchester City", "#6cabdd"], b: ["ARS", "Arsenal", "#ef0107"], sa: "2", xa: "", sb: "1", xb: "", live: "67'  ·  Second half", up: "Sat · 11:00 PM", done: "Full time" },
+    { comp: "Pro Kabaddi · Qualifier 1", short: "PKL", desc: "The two best raiding sides of the season fight for a direct place in the final.", sport: "kabaddi", a: ["PAT", "Patna Pirates", "#2bb24c"], b: ["BEN", "Bengaluru Bulls", "#e3262f"], sa: "31", xa: "", sb: "28", xb: "", live: "2nd half · 6 min left", up: "Tomorrow · 8:00 PM", done: "Patna won by 3 points" },
+    { comp: "Indian Super League", short: "ISL", desc: "A southern derby under the lights with both sides chasing a top-two finish.", sport: "football", a: ["KER", "Kerala Blasters", "#f9c80e"], b: ["BFC", "Bengaluru FC", "#0d4c92"], sa: "1", xa: "", sb: "1", xb: "", live: "38'  ·  First half", up: "Sun · 7:30 PM", done: "Full time · Draw" },
+    { comp: "Hockey Pro League", short: "FIH", desc: "The Olympic medallists face the world champions in a rematch of last year.", sport: "hockey", a: ["IND", "India", "#1f6fd1"], b: ["NED", "Netherlands", "#f36c21"], sa: "3", xa: "", sb: "2", xb: "", live: "Q3 · 08:12", up: "Fri · 9:30 PM", done: "India won 3–2" },
+    { comp: "T20 League · Match 34", short: "T20", desc: "A last-over finish looks likely as the defending champions chase down 177.", sport: "cricket", a: ["MUM", "Mumbai", "#004ba0"], b: ["CHE", "Chennai", "#f9cd05"], sa: "178/4", xa: "18.2 ov", sb: "176/7", xb: "20 ov", live: "Mumbai need 0 runs · 10 balls left", up: "Today · 7:30 PM", done: "Mumbai won by 6 wickets" },
+    { comp: "Basketball · Regular season", short: "NBA", desc: "Two of the best records in the league go head to head in a coast-to-coast classic.", sport: "basketball", a: ["LAL", "Los Angeles", "#552583"], b: ["BOS", "Boston", "#007a33"], sa: "98", xa: "", sb: "102", xb: "", live: "Q4 · 03:41", up: "Wed · 6:00 AM", done: "Boston won 112–104" },
   ];
+  // match card (phones): full artwork card, league badge, LIVE, team rows with scores, status, short line and a glass button
+  function matchCard(b, ctx, k) {
+    const f = FIXTURES[(((b.seed || 0) + k) % FIXTURES.length + FIXTURES.length) % FIXTURES.length], n = b.slides, car = b.carousel;
+    const on = (k2, d) => (b[k2] === undefined ? d : !!b[k2]);
+    const st = b.content === "Upcoming" ? "up" : b.content === "Live" || b.content === "Default" ? "live" : "done";
+    const own = (b.images || []).filter((id) => IMG.byId[id]).length; // the client's own match artwork, if uploaded
+    const bg = own ? art(b.seed + k, "4:5", "h-art") : `<div class="mc-art"><i></i></div>`;
+    const badge = st === "live" ? `<span class="mc-live"><i></i>LIVE</span>` : st === "up" ? tag("Coming Soon", "inline") : b.content === "Premium" ? `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>` : b.content === "Ad" ? `<span class="h-ad">Sponsored</span>` : `<span class="mc-ft">FULL TIME</span>`;
+    const row = (t, sc) => `<div class="mc-team"><span class="mc-crest" style="--c:${t[2]}">${esc(t[0])}</span><b>${esc(t[1])}</b>${st === "up" ? "" : `<span class="mc-sc">${esc(sc)}</span>`}</div>`;
+    const cta = st === "up" ? ["Remind me", "bell"] : b.content === "Premium" ? ["Subscribe to watch", "crown"] : st === "live" ? [b.cta || "Watch live", "play"] : ["Watch highlights", "play"];
+    return `<section class="b-hero hero-mcard" style="--ta:${f.a[2]};--tb:${f.b[2]}"><div class="mc-card">${bg}<div class="mc-top"></div><div class="mc-scrim"></div>`
+      + (on("showTitle", true) ? `<span class="mc-league">${esc(f.short || f.comp.split(" · ")[0])}</span>` : "")
+      + `<div class="mc-body">${on("showTag", true) ? `<div>${badge}</div>` : ""}${row(f.a, f.sa)}${row(f.b, f.sb)}`
+      + (on("showMeta", true) ? `<div class="mc-status">${esc(st === "live" ? f.live : st === "up" ? f.up : f.done)}</div>` : "")
+      + (on("showDesc", true) ? `<p class="mc-desc">${esc(f.desc || f.comp)}</p>` : "")
+      + (on("showCta", true) ? `<span class="mc-btn">${icon(cta[1])}<span>${esc(cta[0])}</span></span>` : "")
+      + `</div></div>${car && b.ind ? `<div class="mc-dots">${Array.from({ length: n }, (_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>` : ""}</section>`;
+  }
   function matchHero(b, ctx, k, portrait) {
     const f = FIXTURES[(((b.seed || 0) + k) % FIXTURES.length + FIXTURES.length) % FIXTURES.length], n = b.slides, car = b.carousel;
     const on = (k2, d) => (b[k2] === undefined ? d : !!b[k2]);
@@ -223,12 +241,12 @@
   }
 
   // every hero layout works on every device; each device's styles pick the ones that suit it
-  const ALL_HERO = ["Full Bleed", "Card Stack", "Poster", "Card Carousel", "Billboard", "Spotlight", "Split", "Thumb Strip", "Match", "Cinematic"];
+  const ALL_HERO = ["Full Bleed", "Card Stack", "Poster", "Card Carousel", "Billboard", "Spotlight", "Split", "Thumb Strip", "Match", "Cinematic", "Glass Stack", "Match Card"];
   const HERO_LAYOUTS = { mobile: ALL_HERO, tablet: ALL_HERO, web: ALL_HERO, tv: ALL_HERO };
   // blend: the slide's own artwork, blurred, glows behind the hero and down into the page so the hero melts into the background
   function heroSlide(b, ctx, k) {
     if (b.blend === false) return heroSlideInner(b, ctx, k);
-    if (b.layout === "Match") return heroSlideInner({ ...b, glow: false }, ctx, k).replace('class="b-hero ', 'class="b-hero is-blend ');
+    if (b.layout === "Match" || b.layout === "Match Card") return heroSlideInner({ ...b, glow: false }, ctx, k).replace('class="b-hero ', 'class="b-hero is-blend ');
     const html = heroSlideInner({ ...b, glow: false }, ctx, k); // the artwork's own glow replaces the generic colour glow
     return `<div class="h-amb" aria-hidden="true">${art(b.seed + k, "16:9")}</div>` + html.replace('class="b-hero ', 'class="b-hero is-blend ');
   }
@@ -264,6 +282,11 @@
       return `<section class="b-hero hero-strip ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? "2:3" : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}<div class="hst-body">${heroInfo(b, portrait ? "center" : "left", ctx, false, k)}${strip}</div>${mute}</section>`;
     }
     if (layout === "Match") return matchHero(b, ctx, k, portrait);
+    if (layout === "Match Card") return matchCard(b, ctx, k);
+    if (layout === "Glass Stack") { // stacked cards fanned to the right, info inside the front card, frosted-glass buttons
+      const back = [2, 1].map((j) => `<div class="gs-card gs-back b${j}">${art(s + j, "4:5", "h-art")}</div>`).join("");
+      return `<section class="b-hero hero-glass"><div class="gs-glow">${art(s, "1:1")}</div><div class="gs-stage">${back}<div class="gs-card gs-front">${art(s, "4:5", "h-art")}<div class="gs-scrim"></div>${heroInfo({ ...b, hx: "glass" }, "left", ctx, false, k)}</div></div>${car && b.ind ? progress(n, "center", k) : ""}${mute}</section>`;
+    }
     if (layout === "Cinematic") { // edge-to-edge artwork, quiet left-aligned text, white pill button, dots in the middle
       return `<section class="b-hero hero-cine ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? "2:3" : "16:9", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "left", ctx, false, k)}${car && b.ind ? dots(n, k) : ""}${mute}</section>`;
     }

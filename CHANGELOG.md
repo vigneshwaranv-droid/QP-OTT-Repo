@@ -2,6 +2,20 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.9.0 — 22 Dec 2026
+
+- **Mobile hero Styles 6 and 7 rebuilt from the Figma style catalogue** (*QP OTT Screens → Mobile → Hero Carousel*). Tablet, web and TV keep their versions of these styles.
+  - **Style 6 · Card stack with glass buttons (Hotstar-like).**
+    - A rounded 4:5 card with two cards fanned out behind it to the right.
+    - A soft glow from the artwork's colours sits behind the stack.
+    - Left-aligned info inside the card: tag (Coming soon gets a date chip), title or title art, and metadata.
+    - Frosted-glass Watch now and watchlist buttons, with progress bars under the card.
+  - **Style 7 · Match card with artwork (FanCode-like).**
+    - A tall card with the league badge at the top left, a LIVE badge, and a row per team with crest, name and score.
+    - Below the teams: the match status, a one-line description and a full-width glass Watch live button. Dots sit under the card.
+    - The card uses the client's uploaded match artwork. Until there is some, it shows artwork drawn in the two team colours.
+    - The demo fixtures now also have a short league name and a description line.
+
 ## 1.8.1 — 22 Dec 2026
 
 - **Hero style catalogue in Figma.** The *QP OTT Screens* file now holds a *Hero Carousel* section on each device page (Mobile, Tablet, Web, TV) with all 8 hero styles as editable screens. The Studio's hero styles will be updated from those frames.

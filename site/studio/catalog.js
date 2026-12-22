@@ -118,8 +118,8 @@
         { id: "s3", name: "Style 3", note: "Poster with colour wash", preset: { layout: "Poster", glow: true, description: false, mute: false } },
         { id: "s4", name: "Style 4", note: "Peeking cards", preset: { layout: "Card Carousel", glow: true, description: false, mute: false } },
         { id: "s5", name: "Style 5", note: "Artwork on top, text below", preset: { layout: "Split", glow: true, description: true, mute: false } },
-        { id: "s6", name: "Style 6", note: "Thumbnail strip (Hotstar-like)", preset: { layout: "Thumb Strip", glow: false, description: false, mute: false } },
-        { id: "s7", name: "Style 7", note: "Match card (FanCode-like)", preset: { layout: "Match", glow: false, description: false, mute: false } },
+        { id: "s6", name: "Style 6", note: "Card stack, glass buttons (Hotstar-like)", preset: { layout: "Glass Stack", glow: false, description: false, mute: false } },
+        { id: "s7", name: "Style 7", note: "Match card with artwork (FanCode-like)", preset: { layout: "Match Card", glow: false, description: true, mute: false } },
         { id: "s8", name: "Style 8", note: "Cinematic (Apple TV-like)", preset: { layout: "Cinematic", glow: false, description: false, mute: false } },
       ],
       tablet: [

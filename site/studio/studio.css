@@ -501,3 +501,60 @@ body.resizing .screen { pointer-events: none; }
 /* card stack and poster on landscape screens: keep the 2:3 card a sensible size */
 .screen:not(.dev-mobile):not(.ori-portrait) .hero-stack .h-card, .screen:not(.dev-mobile):not(.ori-portrait) .hero-poster .h-card { width: 30%; }
 .screen:not(.dev-mobile):not(.ori-portrait) .hero-stack, .screen:not(.dev-mobile):not(.ori-portrait) .hero-poster { padding-top: var(--qp-space-xl); }
+
+/* ================= hero: Glass Stack (mobile Style 6, from the Figma style catalogue) */
+.hero-glass { position: relative; padding: calc(var(--qp-size-nav-top) + 39px) var(--qp-layout-margin) 0; }
+.hero-glass .gs-glow { position: absolute; left: 0; top: 0; width: 75%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; opacity: .5; filter: blur(70px); pointer-events: none; z-index: 0; }
+.hero-glass .gs-glow .art { position: absolute; inset: 0; background-size: cover; }
+.hero-glass .gs-stage { position: relative; z-index: 1; aspect-ratio: 380 / 440; }
+.gs-card { position: absolute; overflow: hidden; border-radius: 24px; background: #14161b; }
+.gs-card .h-art { position: absolute; inset: 0; }
+.gs-front { left: 0; top: 0; width: 92.63%; height: 100%; box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
+.gs-back.b1 { left: 6.05%; top: 0.9%; width: 90.79%; height: 97.95%; border-radius: 23.5px; }
+.gs-back.b2 { left: 12.9%; top: 2.95%; width: 87.1%; height: 94.1%; border-radius: 22.5px; }
+.gs-back::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+.gs-scrim { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.45) 35%, rgba(0,0,0,0) 70%); }
+.hero-glass .h-info { position: absolute; left: 16px; right: 16px; bottom: 16px; gap: 12px; }
+.hero-glass .h-eyebrow { min-height: 20px; }
+.h-pair { display: inline-flex; align-items: stretch; border-radius: 4px; overflow: hidden; }
+.h-pair .c-tag { border-radius: 0; text-transform: uppercase; }
+.h-date { display: inline-flex; align-items: center; padding: 0 8px; background: #f5f6f8; color: #0c0d11; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+.hero-glass .h-title { font-size: calc(var(--qp-type-display-md-size) * 1.05); }
+.hero-glass .h-title-art img { max-width: 220px; max-height: 84px; object-position: left bottom; }
+.hero-glass .h-meta { font-size: 12px; font-weight: 500; color: #b4b9c4; }
+.hero-glass .h-desc { font-size: 12px; color: #b4b9c4; }
+.hero-glass .h-actions { width: 100%; gap: 12px; margin-top: 0; }
+.hero-glass .h-actions .q-btn { flex: 1; justify-content: center; height: 48px; border-radius: 12px; }
+.hero-glass .h-actions .q-btn, .hero-glass .h-actions .q-ibtn { background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; border: 0 !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.hero-glass .h-actions .q-ibtn { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.08)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important; }
+.hero-glass .h-actions .q-btn .ic, .hero-glass .h-actions .q-ibtn .ic { color: #fff; }
+.hero-glass .h-actions .q-btn span { font-size: 16px; font-weight: 600; }
+.hero-glass .h-progress { margin-top: 10px; }
+.hero-glass .h-mute { top: calc(var(--qp-size-nav-top) + 56px); right: calc(var(--qp-layout-margin) + 40px); bottom: auto; }
+
+/* ================= hero: Match Card (mobile Style 7, from the Figma style catalogue) */
+.hero-mcard { position: relative; padding: calc(var(--qp-size-nav-top) + 44px) var(--qp-layout-margin) 0; }
+.mc-card { position: relative; overflow: hidden; aspect-ratio: 380 / 520; border-radius: 20px; background: #1c1e25; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); isolation: isolate; color: #fff; }
+.mc-card > .h-art { position: absolute; inset: 0; z-index: -2; }
+.mc-art { position: absolute; inset: 0; z-index: -2; background: radial-gradient(90% 60% at 15% 10%, color-mix(in srgb, var(--ta) 75%, transparent), transparent 70%), radial-gradient(90% 60% at 90% 45%, color-mix(in srgb, var(--tb) 65%, transparent), transparent 70%), linear-gradient(160deg, #161a2a, #0d0f16); }
+.mc-art::before { content: ""; position: absolute; inset: 0; opacity: .12; background: repeating-linear-gradient(115deg, #fff 0 1px, transparent 1px 20px); }
+.mc-art i { position: absolute; left: 50%; top: 12%; width: 62%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; border: 2px solid rgba(255,255,255,.12); box-shadow: 0 0 0 28px rgba(255,255,255,.03), 0 0 0 56px rgba(255,255,255,.02); }
+.mc-top { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,.29) 25%, rgba(0,0,0,0) 50%); }
+.mc-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 65.4%; z-index: -1; background: linear-gradient(0deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.48) 50%, rgba(0,0,0,0) 100%); }
+.mc-league { position: absolute; left: 16px; top: 16px; display: grid; place-items: center; min-width: 84px; height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.32); background: rgba(0,0,0,.25); font-weight: 800; font-size: 13px; letter-spacing: .08em; }
+.mc-body { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.mc-live { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 6px 0 5px; border-radius: 6px; background: #b21e28; font-size: 12px; font-weight: 600; }
+.mc-live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.mc-ft { display: inline-flex; align-items: center; height: 21px; padding: 0 7px; border-radius: 6px; background: rgba(255,255,255,.16); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.mc-team { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 10px; height: 36px; }
+.mc-crest { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%), var(--c); font-size: 10px; font-weight: 800; letter-spacing: .03em; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.mc-team b, .mc-sc { font-family: Manrope, var(--qp-type-display-md-family), sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -.25px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-sc { overflow: visible; font-variant-numeric: tabular-nums; }
+.mc-status { font-size: 12px; font-weight: 500; color: #b4b9c4; line-height: 22px; }
+.mc-desc { margin: 0; font-size: 12px; line-height: 18px; color: #b4b9c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 8px; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: 16px; font-weight: 600; }
+.mc-btn .ic { width: 20px; height: 20px; }
+.mc-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.mc-dots i { width: 6px; height: 6px; border-radius: 3px; background: #8e93a0; }
+.mc-dots i.on { width: 20px; background: var(--qp-color-brand-primary-default); }
+.is-blend.hero-glass .gs-glow { opacity: .55; }
