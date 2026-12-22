@@ -2,6 +2,13 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.10.1 — 22 Dec 2026
+
+- **Fix:** changing a component's style no longer jumps the canvas back to the top.
+  - On the same device, the page keeps its scroll position.
+  - Picking a style for another device switches to that device and scrolls to the selected component.
+  - Rails, chips and thumbnail strips keep their sideways scroll position too.
+
 ## 1.10.0 — 22 Dec 2026
 
 - **Notes behave like Figma comments.** The yellow note counts on the canvas and in Layers show only while the Notes tab is open. The tab itself shows a small dot when there are open notes.

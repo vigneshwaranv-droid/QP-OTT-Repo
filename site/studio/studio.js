@@ -476,10 +476,21 @@
       screen.innerHTML = `<div class="app is-bare"><main class="app-main"><div class="start-app"><div class="sa-head">${icon("flame")}<b>Build ${esc(D.name)}'s app</b><span>Pick a starting point. Every component starts on Style 1 for each device.</span></div>${newPageMenu(true)}</div></main></div>`;
       UI.size = size; fitTo($("#stage"), $("#frame"), screen, size, UI.zoom); positionOverlay(); return;
     }
-    const key = p.id + UI.device + UI.orientation, prev = $("#screen .app-main"), st = prev && renderCanvas.key === key ? prev.scrollTop : 0;
+    const key = p.id + UI.device + UI.orientation, prev = $("#screen .app-main"), same = prev && renderCanvas.key === key, st = same ? prev.scrollTop : 0;
+    const samePage = prev && String(renderCanvas.key || "").startsWith(p.id);
+    // keep each block's sideways scroll (rails, chips, thumbnails) across re-renders
+    const side = {}; if (samePage) $$("#screen .blk[data-id]").forEach((el) => { const all = [...el.querySelectorAll("*")]; all.forEach((n, i) => { if (n.scrollLeft > 0) (side[el.dataset.id] ||= []).push([i, n.scrollLeft]); }); });
     const size = paint(screen, { pg: p, device: UI.device, orientation: UI.orientation, mode: UI.mode, selectable: true });
     renderCanvas.key = key; UI.size = size;
-    const main = $("#screen .app-main"); if (main) { main.scrollTop = st; main.addEventListener("scroll", onAppScroll, { passive: true }); onAppScroll.call(main); }
+    const main = $("#screen .app-main");
+    if (main) {
+      main.scrollTop = st;
+      // another device of the same page: bring the selected component into view instead of jumping to the top
+      const selEl = !same && samePage && UI.selected && !String(UI.selected).startsWith("chrome:") && $(`#screen .blk[data-id="${UI.selected}"]`);
+      if (selEl) { let y = 0, n = selEl; while (n && n !== main) { y += n.offsetTop; n = n.offsetParent; } main.scrollTop = Math.max(0, y - 72); }
+      for (const [id, list] of Object.entries(side)) { const el = $(`#screen .blk[data-id="${id}"]`); if (!el) continue; const all = el.querySelectorAll("*"); for (const [i, x] of list) if (all[i]) all[i].scrollLeft = x; }
+      main.addEventListener("scroll", onAppScroll, { passive: true }); onAppScroll.call(main);
+    }
     const s = fitTo($("#stage"), $("#frame"), screen, size, UI.zoom); $("#zoomLabel").textContent = Math.round(s * 100) + "%";
     positionOverlay();
   }
@@ -877,7 +888,7 @@
       pg.inNav = true; D.chrome.nav.order = [...navPages().filter((x) => x.inNav && x.id !== pg.id).map((x) => x.id), pg.id];
       commit(); refresh(); toast(`${pg.name} added to the menu`); return;
     }
-    if (t.dataset.styleDev) { const tgt = sel(); if (tgt) { tgt.styles = { ...(tgt.styles || {}), [t.dataset.styleDev]: t.value }; UI.device = t.dataset.styleDev; renderCanvas.key = ""; commit(); refresh(); } return; }
+    if (t.dataset.styleDev) { const tgt = sel(); if (tgt) { tgt.styles = { ...(tgt.styles || {}), [t.dataset.styleDev]: t.value }; UI.device = t.dataset.styleDev; commit(); refresh(); } return; }
     if (t.dataset.colPal) { if (t.value) { D.brand.colors[t.dataset.colPal] = t.value; commit(); renderSetup(); } return; }
     if (t.dataset.numGrp || t.dataset.palVal != null || t.dataset.palName != null) { commit(); return; }
     if (t.dataset.col || t.dataset.dname != null) { commit(); return; } // no re-render here, so the next click or field keeps focus
