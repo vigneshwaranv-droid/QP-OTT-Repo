@@ -229,8 +229,8 @@
     profile: S1({ all: { layout: "Row" } }),
     list: S1({ all: { style: "Grouped" } }),
     plans: S1({ all: { style: "Tier" } }),
-    onboarding: S1({ all: { layout: "Poster wall" } }),
-    choices: S1({ all: { columns: 2 } }),
+    onboarding: (() => { const l = [["Poster wall", "Poster wall"], ["Full-screen artwork", "Full bleed"], ["Picture card on top, text below", "Image top"], ["Artwork beside the text", "Split"], ["What you get: benefits list", "Benefits"], ["Illustration", "Illustration"]].map(([note, v], i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note, preset: { layout: v } })); return { mobile: l, tablet: l, web: l, tv: l }; })(),
+    choices: (() => { const l = [["Standard: filled chips, colour tiles, posters, avatars", "Standard"], ["Image tiles (genre images), rounded-square profiles", "Image tiles"], ["Checklist rows", "Checklist"], ["Outlined, filled when selected", "Outlined"]].map(([note, v], i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note, preset: { columns: 2, choiceStyle: v } })); return { mobile: l, tablet: l, web: l, tv: l }; })(),
     topbar: {
       mobile: [{ id: "s1", name: "Style 1", note: "Transparent over the hero", preset: { top: "Transparent" } }, { id: "s2", name: "Style 2", note: "Solid bar", preset: { top: "Solid" } }, { id: "s3", name: "Style 3", note: "Centred logo", preset: { top: "Centred" } }],
       tablet: [{ id: "s1", name: "Style 1", note: "Transparent over the hero", preset: { top: "Transparent" } }, { id: "s2", name: "Style 2", note: "Solid bar", preset: { top: "Solid" } }, { id: "s3", name: "Style 3", note: "Centred logo", preset: { top: "Centred" } }],

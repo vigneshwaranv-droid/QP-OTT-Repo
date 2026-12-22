@@ -482,13 +482,33 @@
     let visual = "";
     if (b.layout === "Poster wall") visual = `<div class="ob-wall">${Array.from({ length: ctx.device === "mobile" ? 20 : 36 }, (_, k) => `<div class="ob-wp">${art(b.seed + k, "2:3")}</div>`).join("")}</div><div class="ob-scrim"></div>`;
     else if (b.layout === "Full bleed") visual = `${art(b.seed, ctx.device === "mobile" || ctx.orientation === "portrait" ? "2:3" : "16:9", "ob-full")}<div class="ob-scrim"></div>`;
+    else if (b.layout === "Benefits") { // value list: what you get, with icons
+      const bens = [["download", "Download and watch offline"], ["tv", "Watch on TV, web and mobile"], ["live", "Live sports and news"], ["kids", "Safe profiles for kids"]];
+      return `<section class="b-onboard ob-benefits">${top}<div class="ob-body"><div class="ob-badge">${icon("flame")}</div>${text}<ul class="ob-list">${bens.map(([ic, t]) => `<li><span>${icon(ic)}</span>${esc(t)}</li>`).join("")}</ul>${acts}</div></section>`;
+    }
+    else if (b.layout === "Split") { // artwork on one side, text on the other (stacked on phones)
+      return `<section class="b-onboard ob-split"><div class="obs-art">${art(b.seed, "16:9")}<div class="obs-fade"></div></div>${top}<div class="ob-body">${text}${dots}${acts}</div></section>`;
+    }
     else if (b.layout === "Illustration") visual = `<div class="ob-ill"><div class="ob-orb" style="--a:${palOf(b.seed)[0]};--b:${palOf(b.seed)[1]}"></div>${icon(["play", "download", "tv", "crown", "kids"][b.seed % 5], "ob-ic")}</div>`;
     else visual = `<div class="ob-img">${art(b.seed, "3:4")}<div class="ob-fade"></div></div>`;
     return `<section class="b-onboard ob-${b.layout.toLowerCase().replace(/ /g, "-")}">${visual}${top}<div class="ob-body">${text}${dots}${acts}</div></section>`;
   }
 
   function choices(b, ctx) {
-    const it = lines(b.items).map((x) => x[0]), n = Number(b.selected) || 0, st = b.style || "Chips";
+    const it = lines(b.items).map((x) => x[0]), n = Number(b.selected) || 0, st = b.style || "Chips", cs = b.choiceStyle || "Standard";
+    const ck = `<span class="ch-ck">${icon("check")}</span>`;
+    if (cs === "Checklist") { // one option per row with a check circle; profiles become a list with a chevron
+      if (st === "Avatars") return `<section class="b-choices cs-rows">${it.map((t, i) => `<div class="ch-row"><span class="ch-mini" style="background:linear-gradient(135deg,${palOf(b.seed + i)[0]},${palOf(b.seed + i)[1]})">${/kid/i.test(t) ? icon("kids") : esc(t.charAt(0))}</span><b>${esc(t)}</b>${icon("chevron")}</div>`).join("")}${b.add ? `<div class="ch-row add"><span class="ch-mini">${icon("plus")}</span><b>Add profile</b></div>` : ""}</section>`;
+      return `<section class="b-choices cs-rows">${it.map((t, i) => `<div class="ch-row${i < n ? " on" : ""}"><b>${esc(t)}</b><span class="ch-radio">${i < n ? icon("check") : ""}</span></div>`).join("")}</section>`;
+    }
+    if (cs === "Image tiles") { // square image tiles (genre images where the names match); profiles become rounded squares
+      if (st === "Avatars") return `<section class="b-choices cs-avatars cs-sq">${it.map((t, i) => `<div class="ch-av${i === 0 && n ? " on" : ""}"><span style="background:linear-gradient(135deg,${palOf(b.seed + i)[0]},${palOf(b.seed + i)[1]})">${/kid/i.test(t) ? icon("kids") : esc(t.charAt(0))}</span><b>${esc(t)}</b></div>`).join("")}${b.add ? `<div class="ch-av add"><span>${icon("plus")}</span><b>Add profile</b></div>` : ""}</section>`;
+      return `<section class="b-choices cs-imgtiles" style="--cols:${ctx.device === "mobile" ? 3 : ctx.device === "tablet" ? 4 : 6}">${it.map((t, i) => `<div class="ch-img${i < n ? " on" : ""}">${genreArt(t, b.seed + i, "1:1")}<b>${esc(t)}</b>${i < n ? ck : ""}</div>`).join("")}</section>`;
+    }
+    if (cs === "Outlined") { // quiet outlines; the selected options fill with the brand colour
+      if (st === "Avatars") return `<section class="b-choices cs-avatars cs-ring">${it.map((t, i) => `<div class="ch-av${i === 0 ? " on" : ""}"><span style="background:linear-gradient(135deg,${palOf(b.seed + i)[0]},${palOf(b.seed + i)[1]})">${/kid/i.test(t) ? icon("kids") : esc(t.charAt(0))}</span><b>${esc(t)}</b></div>`).join("")}${b.add ? `<div class="ch-av add"><span>${icon("plus")}</span><b>Add profile</b></div>` : ""}</section>`;
+      return `<section class="b-choices cs-outline" style="--cols:${st === "Chips" ? "auto" : b.columns || 2}">${it.map((t, i) => `<span class="ch-ol${i < n ? " on" : ""}">${i < n ? icon("check") : icon("plus")}${esc(t)}</span>`).join("")}</section>`;
+    }
     if (st === "Avatars") return `<section class="b-choices cs-avatars">${it.map((t, i) => `<div class="ch-av${i === 0 && n ? " on" : ""}"><span style="background:linear-gradient(135deg,${palOf(b.seed + i)[0]},${palOf(b.seed + i)[1]})">${/kid/i.test(t) ? icon("kids") : esc(t.charAt(0))}</span><b>${esc(t)}</b>${/kid/i.test(t) ? "" : ""}</div>`).join("")}${b.add ? `<div class="ch-av add"><span>${icon("plus")}</span><b>Add profile</b></div>` : ""}</section>`;
     if (st === "Posters") return `<section class="b-choices cs-posters" style="--cols:${b.columns || 3}">${it.map((t, i) => `<div class="ch-po${i < n ? " on" : ""}">${art(b.seed + i, "2:3")}${i < n ? `<span class="ch-ck">${icon("check")}</span>` : ""}<b>${esc(t)}</b></div>`).join("")}</section>`;
     if (st === "Tiles") return `<section class="b-choices cs-tiles" style="--cols:${b.columns || 2}">${it.map((t, i) => `<div class="ch-tile${i < n ? " on" : ""}" style="--a:${palOf(b.seed + i)[0]};--b:${palOf(b.seed + i)[1]}"><b>${esc(t)}</b>${i < n ? `<span class="ch-ck">${icon("check")}</span>` : ""}</div>`).join("")}</section>`;

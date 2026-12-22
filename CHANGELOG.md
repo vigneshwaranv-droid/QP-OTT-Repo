@@ -2,6 +2,22 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.13.0 — 22 Dec 2026
+
+- **Onboarding styles**, the same on every device.
+  - **Welcome screen (6 styles):**
+    1. Poster wall
+    2. Full-screen artwork
+    3. Picture card on top, text below
+    4. Artwork beside the text (artwork on top on phones)
+    5. Benefits list: brand badge plus four "what you get" rows
+    6. Illustration
+  - **Choice picker (4 styles).** These work with each Type (Chips, Tiles, Posters, Avatars):
+    1. Standard
+    2. Image tiles: genre pickers show the Quickplay genre images, and profiles become big square tiles
+    3. Checklist rows: options with a check circle, and profiles as a list with a chevron
+    4. Outlined options that fill with the brand colour when selected, and round profiles with a ring on the selected one
+
 ## 1.12.0 — 22 Dec 2026
 
 - **Every Home page component now has styles.** The new styles are the same on every device.
