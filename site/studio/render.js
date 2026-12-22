@@ -10,6 +10,8 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
     cast: '<path d="M3 17a4 4 0 0 1 4 4M3 13a8 8 0 0 1 8 8M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>',
@@ -385,21 +387,34 @@
     return `<section class="b-grid">${b.heading ? `<div class="rh"><h3>${esc(b.heading)}</h3></div>` : ""}<div class="grid-wrap">${Array.from({ length: b.count }, (_, i) => card(rb, i, ctx)).join("")}</div></section>`;
   }
   function search(b) {
-    return `<section class="b-search"><div class="q-search">${icon("search")}<span>${esc(b.query || "")}</span>${b.query ? '<i class="x">×</i>' : ""}</div></section>`;
+    if (b.searchStyle === "Voice") return `<section class="b-search ss-voice"><div class="q-search">${icon("search")}<span${b.query ? "" : ' class="ph"'}>${esc(b.query || "Movies, shows, sports, people")}</span>${icon("mic")}</div><span class="ss-filter">${icon("sliders")}</span></section>`;
+    return `<section class="b-search ss-${(b.searchStyle || "Rounded").toLowerCase()}"><div class="q-search">${icon("search")}<span>${esc(b.query || "")}</span>${b.query ? '<i class="x">×</i>' : ""}</div></section>`;
   }
   function detail(b, ctx) {
     const s = b.seed, [t, sub] = titleOf(s, "16:9"), portrait = ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait");
     const cta = { Movie: btn("Watch now", "primary", "play", "lg"), Series: btn("Resume S1 E3", "primary", "play", "lg"), Upcoming: btn("Remind me", "secondary", "bell", "lg"), Premium: btn("Subscribe to watch", "premium", "crown", "lg") }[b.type];
     const acts = [["plus", "My List"], ["thumb", "Like"], ["download", "Download"], ["share", "Share"]].map(([ic, l]) => `<span class="d-act">${icon(ic)}<small>${l}</small></span>`).join("");
+    const ratings = `<div class="d-ratings"><span>${icon("star")} IMDb 8.4</span><span>${icon("thumb")} 92%</span><span class="pill">U/A 13+</span><span class="pill">4K</span><span class="pill">Dolby Atmos</span></div>`;
+    const meta = `<div class="h-meta">${esc(sub)} · English, Hindi · ${b.type === "Series" ? "2 Seasons" : "2h 14m"}</div>`;
+    const desc = `<p class="h-desc">A gripping story of ambition and loyalty across three generations of a family that runs the city's oldest cinema.</p>`;
+    if (b.detailStyle === "Poster") return `<section class="b-detail ds-poster ${portrait ? "is-portrait" : "is-landscape"}"><div class="dp-bg">${art(s, "16:9")}</div><div class="dp-row"><div class="dp-po">${art(s, "2:3")}</div><div class="d-body"><div class="h-title">${esc(t)}</div>${meta}${ratings}${portrait ? "" : `<div class="d-cta">${cta}</div>${desc}<div class="d-acts">${acts}</div>`}</div></div>${portrait ? `<div class="d-body dp-more"><div class="d-cta">${cta}</div>${desc}<div class="d-acts">${acts}</div></div>` : ""}</section>`;
+    if (b.detailStyle === "Centred") return `<section class="b-detail ds-centre ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? "2:3" : "16:9", "d-art")}<div class="h-scrim-b"></div><div class="d-body"><span class="dc-eye">${b.type === "Series" ? "New episodes every Friday" : b.type === "Upcoming" ? "Coming 16 May" : "Now streaming"}</span><div class="h-title">${esc(t)}</div>${meta}<div class="d-cta">${cta}${iconBtn("plus", "glass", "lg")}</div>${desc}</div></section>`;
     return `<section class="b-detail ${portrait ? "is-portrait" : "is-landscape"}">${art(s, "16:9", "d-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}<div class="d-body"><div class="h-title">${esc(t)}</div><div class="d-ratings"><span>${icon("star")} IMDb 8.4</span><span>${icon("thumb")} 92%</span><span class="pill">U/A 13+</span><span class="pill">4K</span><span class="pill">Dolby Atmos</span></div><div class="h-meta">${esc(sub)} · English, Hindi · ${b.type === "Series" ? "2 Seasons" : "2h 14m"}</div><div class="d-cta">${cta}</div><p class="h-desc">A gripping story of ambition and loyalty across three generations of a family that runs the city's oldest cinema.</p><div class="d-acts">${acts}</div></div></section>`;
   }
   function episodes(b) {
     const tabs = b.seasonTabs ? `<div class="ep-tabs"><span class="on">Season 1</span><span>Season 2</span><span>Extras</span></div>` : "";
+    const EPN = ["The Arrival", "Old Debts", "Crossroads", "Night Market", "The Offer", "Homecoming"], mins = [42, 38, 45, 40, 44, 51];
+    if (b.epStyle === "Cards") return `<section class="b-episodes es-cards"><div class="rh"><h3>Episodes</h3></div>${tabs}<div class="es-track">${Array.from({ length: b.count }, (_, i) => `<div class="es-card"><div class="ep-art">${art(b.seed + i, "16:9")}<span class="es-n">E${i + 1}</span>${i === 0 ? '<span class="c-progress"><i style="width:60%"></i></span>' : ""}</div><b>${esc(EPN[i % 6])}</b><span>${mins[i % 6]}m · ${i === 0 ? "Continue watching" : "Drama"}</span></div>`).join("")}</div></section>`;
+    if (b.epStyle === "Compact") return `<section class="b-episodes es-compact"><div class="rh"><h3>Episodes</h3></div>${tabs}${Array.from({ length: b.count }, (_, i) => `<div class="es-row${i === 0 ? " on" : ""}"><span class="es-num">${i + 1}</span><div class="es-txt"><b>${esc(EPN[i % 6])}</b><span>${mins[i % 6]}m${i === 0 ? " · 18m left" : ""}</span>${i === 0 ? '<span class="cw-bar sm"><i style="width:60%"></i></span>' : ""}</div>${icon(i === 0 ? "play" : "download")}</div>`).join("")}</section>`;
     return `<section class="b-episodes"><div class="rh"><h3>Episodes</h3></div>${tabs}${Array.from({ length: b.count }, (_, i) => `<div class="ep"><div class="ep-art">${art(b.seed + i, "16:9")}<span class="c-play">${icon("play")}</span>${i === 0 ? '<span class="c-progress"><i style="width:60%"></i></span>' : ""}</div><div class="ep-txt"><b>${i + 1}. ${esc(["The Arrival", "Old Debts", "Crossroads", "Night Market", "The Offer", "Homecoming"][i % 6])}</b><span>${[42, 38, 45, 40, 44, 51][i % 6]}m · ${i === 0 ? "Continue watching" : "Drama"}</span><p>Things change fast when an old friend returns with a proposal nobody can refuse.</p></div>${icon("download")}</div>`).join("")}</section>`;
   }
   function plans(b, ctx) {
     const P2 = [["Mobile", "₹149", "/3 months", ["1 mobile screen", "HD (720p)", "With ads"]], ["Premium", "₹399", "/month", ["4 screens · TV & web", "4K + Dolby Atmos", "Ad-free", "Downloads"]], ["Super", "₹899", "/year", ["2 screens", "Full HD", "With ads", "Live sports"]]];
     const list = P2.slice(0, b.count);
+    if (b.style === "Table") { // comparison table: plans as columns, features as rows
+      const feats = [["Price", (x) => `<b>${x[1]}</b><small>${x[2]}</small>`], ["Screens", (x, i) => ["1", "4", "2"][i]], ["Video quality", (x, i) => ["720p", "4K", "1080p"][i]], ["Ads", (x, i) => (i === 1 ? icon("check") : "With ads")], ["Downloads", (x, i) => (i === 0 ? "—" : icon("check"))], ["Live sports", (x, i) => (i === 2 || i === 1 ? icon("check") : "—")]];
+      return `<section class="b-plans st-table" style="--n:${list.length}"><div class="pt-grid"><span></span>${list.map((x, i) => `<b class="pt-h${i === b.highlight ? " on" : ""}">${x[0]}</b>`).join("")}${feats.map(([f, fn]) => `<span class="pt-f">${f}</span>${list.map((x, i) => `<span class="pt-c${i === b.highlight ? " on" : ""}">${fn(x, i)}</span>`).join("")}`).join("")}</div><div class="pl-pay">${btn("Continue with " + (list[b.highlight] || list[0])[0], "primary", null, "lg")}</div></section>`;
+    }
     if (b.style === "List") return `<section class="b-plans st-list">${list.map(([n, p, per, f], i) => `<div class="pl-row${i === b.highlight ? " on" : ""}"><span class="pl-radio"></span><div><b>${n}</b><span>${f.slice(0, 2).join(" · ")}</span></div><div class="pl-price"><b>${p}</b><span>${per}</span></div></div>`).join("")}<div class="pl-pay">${btn("Continue", "primary", null, "lg")}</div></section>`;
     return `<section class="b-plans st-tier">${list.map(([n, p, per, f], i) => `<div class="pl-tier${i === b.highlight ? " on" : ""}">${i === b.highlight ? '<span class="pl-ribbon">MOST POPULAR</span>' : ""}<b class="pl-name">${n}</b><div class="pl-price"><b>${p}</b><span>${per}</span></div><ul>${f.map((x) => `<li>${icon("check")}${esc(x)}</li>`).join("")}</ul>${btn(i === b.highlight ? "Subscribe" : "Choose", i === b.highlight ? "primary" : "secondary", null)}</div>`).join("")}</section>`;
   }

@@ -119,6 +119,8 @@
   const railStyle = (o) => S1({ all: { ...RAIL_BASE, ...o } });
   // the same numbered styles on every device
   const everyDevice = (list) => { const l = list.map((x, i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note: x[0], preset: { ...RAIL_BASE, ...x[1] } })); return { mobile: l, tablet: l, web: l, tv: l }; };
+  // numbered styles from [note, preset] pairs, the same on every device
+  const same = (list) => { const l = list.map(([note, preset], i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note, preset })); return { mobile: l, tablet: l, web: l, tv: l }; };
   const STYLES = {
     hero: {
       mobile: [
@@ -207,7 +209,11 @@
       ["Channel tiles with what's on now", { size: "R", liveStyle: "Channels" }],
       ["Now and next, with time left", { size: "R", liveStyle: "Now and next" }],
     ]),
-    matches: railStyle({ size: "R", titlePos: "Below", tagPos: "top-left" }),
+    matches: everyDevice([
+      ["Title below", { size: "R", titlePos: "Below", tagPos: "top-left" }],
+      ["Title on the card", { size: "R", titlePos: "On card", tagPos: "top-left", tagEvery: "All" }],
+      ["Large cards", { size: "L", titlePos: "Below", tagPos: "top-left" }],
+    ]),
     shorts: everyDevice([
       ["Small clips", {}],
       ["Larger clips", { size: "R" }],
@@ -221,18 +227,30 @@
       ["Trailer preview with buttons below", { size: "L", featStyle: "Preview" }],
       ["Large square tiles", { size: "L", featStyle: "Square" }],
     ]),
-    branded: railStyle({ size: "R" }),
-    chips: S1({ all: { style: "Outline" } }),
+    branded: everyDevice([["Medium tiles", { size: "R" }], ["Large tiles", { size: "L" }], ["Small tiles", { size: "S" }]]),
+    chips: same([["Outlined", { style: "Outline" }], ["Filled, brand colour when selected", { style: "Filled" }], ["Glass", { style: "Glass" }], ["Text tabs with an underline", { style: "Tabs" }]]),
     banner: (() => { const l = [["Strip: icon, text and button in a row", "Strip"], ["Artwork card", "Artwork"], ["Brand gradient card", "Gradient"], ["Text beside a picture", "Split"], ["Slim notice with a link", "Slim"]].map(([note, v], i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note, preset: { bannerStyle: v } })); return { mobile: l, tablet: l, web: l, tv: l }; })(),
-    grid: S1({ all: { ratio: "2:3", size: "S", titlePos: "None", tags: false } }),
-    search: S1({ all: {} }), detail: S1({ all: {} }), episodes: S1({ all: {} }),
-    heading: S1({ all: { align: "Left", size: "Large" } }),
-    form: S1({ all: { style: "Outlined", labels: "Above", icons: true } }),
-    buttons: S1({ all: { layout: "Stacked", align: "Stretch" } }),
+    grid: same([
+      ["Posters", { ratio: "2:3", size: "S", titlePos: "None", tags: false }],
+      ["Posters with titles", { ratio: "2:3", size: "S", titlePos: "Below", tags: false }],
+      ["Landscape cards with titles", { ratio: "16:9", size: "R", titlePos: "Below", tags: false }],
+      ["Large posters with tags", { ratio: "2:3", size: "R", titlePos: "None", tags: true }],
+    ]),
+    search: same([["Rounded box", { searchStyle: "Rounded" }], ["Pill", { searchStyle: "Pill" }], ["Underline", { searchStyle: "Underline" }], ["Voice search and filters", { searchStyle: "Voice" }]]),
+    detail: same([["Artwork with details below or beside", { detailStyle: "Classic" }], ["Poster beside the title", { detailStyle: "Poster" }], ["Centred over the artwork", { detailStyle: "Centred" }]]),
+    episodes: same([["List with thumbnails", { epStyle: "List" }], ["Cards in a row", { epStyle: "Cards" }], ["Compact list, no pictures", { epStyle: "Compact" }]]),
+    heading: same([["Left, large", { align: "Left", size: "Large" }], ["Left, medium", { align: "Left", size: "Medium" }], ["Centred, large", { align: "Centre", size: "Large" }], ["Centred, small", { align: "Centre", size: "Small" }]]),
+    form: same([
+      ["Outlined, labels above, icons", { style: "Outlined", labels: "Above", icons: true }],
+      ["Filled, labels inside", { style: "Filled", labels: "Inside", icons: true }],
+      ["Underlined, labels above", { style: "Underlined", labels: "Above", icons: false }],
+      ["Outlined, no labels", { style: "Outlined", labels: "Hidden", icons: true }],
+    ]),
+    buttons: same([["Stacked, full width", { layout: "Stacked", align: "Stretch" }], ["Side by side", { layout: "Side by side", align: "Stretch" }], ["Stacked, centred", { layout: "Stacked", align: "Centre" }], ["Left-aligned", { layout: "Side by side", align: "Left" }]]),
     spacer: S1({ all: {} }),
-    profile: S1({ all: { layout: "Row" } }),
-    list: S1({ all: { style: "Grouped" } }),
-    plans: S1({ all: { style: "Tier" } }),
+    profile: same([["Row", { layout: "Row" }], ["Centred", { layout: "Centred" }], ["Card", { layout: "Card" }]]),
+    list: same([["Grouped", { style: "Grouped" }], ["Divided", { style: "Divided" }], ["Separate cards", { style: "Cards" }]]),
+    plans: same([["Plan cards", { style: "Tier" }], ["List with a radio", { style: "List" }], ["Comparison table", { style: "Table" }]]),
     onboarding: (() => { const l = [["Poster wall", "Poster wall"], ["Full-screen artwork", "Full bleed"], ["Picture card on top, text below", "Image top"], ["Artwork beside the text", "Split"], ["What you get: benefits list", "Benefits"], ["Illustration", "Illustration"]].map(([note, v], i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note, preset: { layout: v } })); return { mobile: l, tablet: l, web: l, tv: l }; })(),
     choices: (() => { const l = [["Standard: filled chips, colour tiles, posters, avatars", "Standard"], ["Image tiles (genre images), rounded-square profiles", "Image tiles"], ["Checklist rows", "Checklist"], ["Outlined, filled when selected", "Outlined"]].map(([note, v], i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note, preset: { columns: 2, choiceStyle: v } })); return { mobile: l, tablet: l, web: l, tv: l }; })(),
     topbar: {

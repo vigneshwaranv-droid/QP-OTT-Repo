@@ -2,6 +2,41 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.15.0 — 22 Dec 2026
+
+- **Every component now has styles** (except Spacer), the same on every device.
+  - **Search bar:** rounded box, pill, underline, or voice search with a filter button.
+  - **Category chips:** outlined, filled, glass, or text tabs with an underline.
+  - **Grid:**
+    1. Posters
+    2. Posters with titles
+    3. Landscape cards with titles
+    4. Large posters with tags
+  - **Title details:**
+    1. Artwork with details below or beside
+    2. Poster beside the title, over a blurred backdrop
+    3. Centred over the artwork, with an eyebrow line
+  - **Episode list:**
+    1. List with thumbnails
+    2. Cards in a row
+    3. Compact numbered list with no pictures, showing progress on the current episode
+  - **Heading:** left large, left medium, centred large, centred small.
+  - **Text fields:**
+    1. Outlined, labels above
+    2. Filled, labels inside
+    3. Underlined
+    4. Outlined, no labels
+  - **Buttons:** stacked full width, side by side, stacked centred, left-aligned.
+  - **Profile header:** row, centred, card.
+  - **List:** grouped, divided, separate cards.
+  - **Plans:**
+    1. Plan cards
+    2. List with a radio
+    3. Comparison table, with plans as columns and features as rows
+  - **Matches:** title below, title on the card, large cards.
+  - **Channels and studios:** medium, large, small tiles.
+- **Fix:** the Premium badge on the profile header was unreadable in the row layout.
+
 ## 1.14.0 — 22 Dec 2026
 
 - **Text fields: ready-made types.** The new *Type* dropdown on Text fields offers four options.
