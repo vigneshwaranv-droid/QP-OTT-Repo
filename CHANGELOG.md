@@ -2,6 +2,29 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.11.0 — 22 Dec 2026
+
+- **More styles for the Client Studio**, the same on every device. Pick them from each component's style dropdown.
+  - **Continue watching:**
+    1. Play button and progress on the card
+    2. Progress bar under the card, with a more menu
+    3. Posters with an episode label, plus info and more buttons
+    4. Large cards with the details and a play button on the artwork
+    5. Tiles with the thumbnail beside the title, episode, progress and time left
+  - **Promo banner:**
+    1. Strip
+    2. Artwork card
+    3. Brand gradient card
+    4. Text beside a picture (picture on top on phones)
+    5. Slim notice with a link
+    - The banner's Type (Subscribe, Ad, Reminder) still sets the badge, icon and button.
+    - Its Images field now works for every type.
+  - **Poster rail:** small, title below, large, title on the poster.
+  - **Landscape rail:** title below, title on the card, large, small without titles.
+  - **Square rail:** title below, no titles, large tiles.
+  - **Live rail:** title below, title on the card, large cards.
+  - **Shorts:** small, larger, with titles below.
+
 ## 1.10.1 — 22 Dec 2026
 
 - **Fix:** changing a component's style no longer jumps the canvas back to the top.

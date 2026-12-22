@@ -148,7 +148,19 @@
     if (b.genreStyle === "On image") return `<div class="c-item"><div class="c-card r-1x1 g-on" style="${dims}">${genreArt(name, k, "1:1")}<b class="g-name">${esc(name)}</b></div></div>`;
     return `<div class="c-item"><div class="c-card r-1x1" style="${dims}">${genreArt(name, k, "1:1")}</div><div class="c-below g-below"><b>${esc(name)}</b></div></div>`;
   }
+  // continue watching: the classic card lives in card(); these are the other styles
+  function cwCard(b, i) {
+    const k = b.seed + i, [t] = titleOf(k, "16:9"), pct = [72, 35, 55, 18, 88, 40][i % 6], ep = `S1 E${(i % 8) + 1}`, left = `${[12, 24, 40, 8][i % 4]}m left`;
+    const bar = (cls = "") => `<span class="cw-bar ${cls}"><i style="width:${pct}%"></i></span>`;
+    const cs = b.cwStyle;
+    if (cs === "Bar below") return `<div class="c-item cw-s2"><div class="c-card r-16x9" style="${cardSize("Landscape", b.size)}">${art(k, "16:9")}</div>${bar()}<div class="cw-row"><div class="c-below"><b>${esc(t)}</b><span>${ep} · ${left}</span></div>${icon("dots")}</div></div>`;
+    if (cs === "Poster") return `<div class="c-item cw-s3"><div class="c-card r-2x3" style="${cardSize("Portrait", b.size === "R" ? "S" : b.size)}">${art(k, "2:3", "", `<span class="art-title">${esc(t)}</span>`)}<span class="cw-ep">${ep}</span><span class="c-progress"><i style="width:${pct}%"></i></span></div><div class="cw-acts">${icon("info")}${icon("dots")}</div></div>`;
+    if (cs === "On artwork") return `<div class="c-item cw-s4"><div class="c-card r-16x9" style="${cardSize("Landscape", b.size === "R" ? "L" : b.size)}">${art(k, "16:9")}<div class="cw-on"><div><b>${esc(t)}</b><span>${ep} · ${left}</span></div><span class="cw-play">${icon("play")}</span></div><span class="c-progress"><i style="width:${pct}%"></i></span></div></div>`;
+    if (cs === "Tile") return `<div class="c-item cw-s5"><div class="cw-tile"><div class="c-card r-16x9 cw-th">${art(k, "16:9")}<span class="c-play">${icon("play")}</span></div><div class="cw-txt"><b>${esc(t)}</b><span>${ep}</span>${bar("sm")}<small>${left}</small></div></div></div>`;
+    return "";
+  }
   function card(b, i, ctx) {
+    if (b.type === "Continue Watching" && b.cwStyle && b.cwStyle !== "Classic") return cwCard(b, i);
     if (b.type === "Circle" && b.genreStyle && b.genreStyle !== "Circle") return genreCard(b, i);
     if (b.type === "Top 10" && b.top10Style === "Wide") { // 16:9 card with the rank set into the artwork
       const k = b.seed + i, [t, sub] = titleOf(k, "16:9"), sz = b.size === "S" ? "R" : b.size;
@@ -336,7 +348,18 @@
     return `<section class="b-chips st-${(b.style || "Outline").toLowerCase()}">${items.map((x, i) => `<span class="q-chip${i === (b.selected || 0) ? " on" : ""}">${esc(x)}</span>`).join("")}</section>`;
   }
   function banner(b, ctx) {
-    const k = b.variant || "Subscribe";
+    const k = b.variant || "Subscribe", bs = b.bannerStyle || "Strip";
+    if (bs !== "Strip") {
+      const kl = k.toLowerCase(), cta0 = b.cta || (k === "Subscribe" ? "See plans" : k === "Ad" ? "Learn more" : "Remind me");
+      const kind = k === "Subscribe" ? "premium" : k === "Ad" ? "secondary" : "glass";
+      const btnHtml = b.button === false ? "" : btn(cta0, kind, k === "Reminder" ? "bell" : k === "Subscribe" ? "crown" : null);
+      const eyebrow = k === "Subscribe" ? `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>` : k === "Ad" ? '<span class="h-ad">Sponsored</span>' : tag("Coming Soon", "inline");
+      const text = `<b class="bs-h">${esc(b.headline)}</b><span class="bs-p">${esc(b.body)}</span>`;
+      if (bs === "Artwork") return `<section class="b-banner bs-art k-${kl}">${art(b.seed + 5, "16:9", "bn-art")}<div class="bs-body">${eyebrow}${text}${btnHtml}</div></section>`;
+      if (bs === "Gradient") return `<section class="b-banner bs-grad k-${kl}"><span class="bs-orb a"></span><span class="bs-orb b"></span><span class="bs-big">${icon(k === "Ad" ? "star" : k === "Reminder" ? "bell" : "crown")}</span><div class="bs-body">${text}${btnHtml}</div></section>`;
+      if (bs === "Split") return `<section class="b-banner bs-split k-${kl}"><div class="bs-body">${eyebrow}${text}${btnHtml}</div><div class="bs-pic">${art(b.seed + 5, "16:9", "bn-art")}</div></section>`;
+      if (bs === "Slim") return `<section class="b-banner bs-slim k-${kl}"><span class="bs-ic">${icon(k === "Ad" ? "star" : k === "Reminder" ? "bell" : "crown")}</span><div class="bs-txt">${text}</div>${b.button === false ? "" : `<span class="bs-link">${esc(cta0)}${icon("chevron")}</span>`}</section>`;
+    }
     const ic = k === "Subscribe" ? icon("crown") : k === "Ad" ? "" : icon("bell");
     const cta = k === "Subscribe" ? btn(b.cta || "See plans", "premium", null) : k === "Ad" ? btn(b.cta || "Learn more", "secondary", null) : btn(b.cta || "Remind me", "glass", "bell");
     return `<section class="b-banner k-${k.toLowerCase()}">${k === "Ad" ? art(b.seed + 5, "16:9", "bn-art") : ""}<div class="bn-body">${k === "Ad" ? '<span class="h-ad">Sponsored</span>' : `<span class="bn-ic">${ic}</span>`}<div><b>${esc(b.headline)}</b><span>${esc(b.body)}</span></div></div>${b.button === false ? "" : cta}</section>`;
