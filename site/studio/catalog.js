@@ -54,6 +54,18 @@
     search: { label: "Search bar", hint: "Search field", icon: "search", group: "Browse", base: "search", figma: "Search Field", defaults: { query: "Cricket" }, content: [{ key: "query", label: "Query", type: "text" }] },
     detail: { label: "Title details", hint: "Artwork, metadata, actions", icon: "film", group: "Title", base: "detail", figma: "Detail Info · Title Block",
       defaults: { type: "Series" }, content: [{ key: "type", label: "Title type", type: "seg", options: ["Movie", "Series", "Upcoming", "Premium"] }, { key: "images", label: "Images", type: "images" }] },
+    player: { label: "Video player", hint: "Playback screen with controls", icon: "play", group: "Title", base: "player", figma: "Player · Controls · Seek Bar",
+      defaults: { title: "", episode: "", state: "Playing", progress: 32, controls: true, subtitles: true, skipIntro: false, upNext: false },
+      content: [
+        { key: "title", label: "Title", type: "text", placeholder: "From the demo catalogue" },
+        { key: "episode", label: "Episode line", type: "text", placeholder: "S1 E3 · Crossroads" },
+        { key: "state", label: "State", type: "seg", options: ["Playing", "Paused"] },
+        { key: "progress", label: "Watched", type: "range", min: 0, max: 100 },
+        { key: "controls", label: "Controls", type: "toggle", help: "Off shows the clean picture, as when controls fade away." },
+        { key: "subtitles", label: "Subtitles", type: "toggle" },
+        { key: "skipIntro", label: "Skip intro", type: "toggle" },
+        { key: "upNext", label: "Next episode card", type: "toggle" },
+        { key: "images", label: "Images", type: "images" }] },
     episodes: { label: "Episode list", hint: "Seasons and episodes", icon: "list", group: "Title", base: "episodes", figma: "Episode Card · Tab Bar",
       defaults: { count: 4, seasonTabs: true }, content: [{ key: "seasonTabs", label: "Season tabs", type: "toggle" }, { key: "count", label: "Episodes", type: "range", min: 1, max: 8 }, { key: "images", label: "Images", type: "images" }] },
     heading: { label: "Heading", hint: "Title and supporting text", icon: "edit", group: "Text & forms", base: "heading", figma: "Headline / Body",
@@ -236,6 +248,13 @@
       ["Landscape cards with titles", { ratio: "16:9", size: "R", titlePos: "Below", tags: false }],
       ["Large posters with tags", { ratio: "2:3", size: "R", titlePos: "None", tags: true }],
     ]),
+    player: (() => {
+      const P = (note, ps) => ({ note, preset: { playerStyle: ps } });
+      const small = [P("Classic: full controls", "Classic"), P("Minimal: play and seek bar only", "Minimal"), P("Episodes panel (list below when upright)", "Episodes"), P("Live sports: score, key moments, Go live", "Live"), P("Vertical video, actions down the side (upright)", "Vertical")];
+      const big = small.slice(0, 4);
+      const num = (l) => l.map((x, i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), ...x }));
+      return { mobile: num(small), tablet: num(small), web: num(big), tv: num(big) };
+    })(),
     search: same([["Rounded box", { searchStyle: "Rounded" }], ["Pill", { searchStyle: "Pill" }], ["Underline", { searchStyle: "Underline" }], ["Voice search and filters", { searchStyle: "Voice" }]]),
     detail: same([["Artwork with details below or beside", { detailStyle: "Classic" }], ["Poster beside the title", { detailStyle: "Poster" }], ["Centred over the artwork", { detailStyle: "Centred" }]]),
     episodes: same([["List with thumbnails", { epStyle: "List" }], ["Cards in a row", { epStyle: "Cards" }], ["Compact list, no pictures", { epStyle: "Compact" }]]),
@@ -266,7 +285,7 @@
       tv: [{ id: "s1", name: "Style 1", note: "Side rail", preset: { nav: "Side rail" } }, { id: "s2", name: "Style 2", note: "Top menu", preset: { nav: "Top menu" } }],
     },
   };
-  const GROUPS = [["Browse", ["hero", "chips", "banner", "grid", "search"]], ["Rails", ["cw", "portrait", "landscape", "top10", "square", "circle", "live", "matches", "shorts", "feature", "branded"]], ["Title", ["detail", "episodes"]], ["Text & forms", ["heading", "form", "buttons", "spacer"]], ["Account & settings", ["profile", "list", "plans"]], ["Onboarding", ["onboarding", "choices"]]];
+  const GROUPS = [["Browse", ["hero", "chips", "banner", "grid", "search"]], ["Rails", ["cw", "portrait", "landscape", "top10", "square", "circle", "live", "matches", "shorts", "feature", "branded"]], ["Title", ["detail", "player", "episodes"]], ["Text & forms", ["heading", "form", "buttons", "spacer"]], ["Account & settings", ["profile", "list", "plans"]], ["Onboarding", ["onboarding", "choices"]]];
 
   // ---------------------------------------------------------------- page templates (content only; every component starts on Style 1)
   const T = (kind, content = {}) => ({ kind, ...content });
@@ -276,6 +295,7 @@
     shows: { name: "Shows", inNav: true, blocks: [T("hero", { content: "Upcoming" }), T("landscape", { title: "New episodes", tagText: "New Episodes" }), T("portrait", { title: "Binge-worthy series", tagText: "New Season" }), T("branded"), T("top10", { title: "Top 10 shows" })] },
     sports: { name: "Sports", inNav: true, blocks: [T("hero", { content: "Live" }), T("live"), T("matches"), T("shorts", { title: "Highlights" }), T("circle", { title: "Sports" })] },
     kids: { name: "Kids", inNav: false, blocks: [T("hero"), T("circle", { title: "Favourite characters" }), T("square"), T("portrait", { title: "Movie night" })] },
+    player: { name: "Player", inNav: false, chrome: "none", blocks: [T("player")] },
     detail: { name: "Title details", inNav: false, blocks: [T("detail"), T("episodes"), T("portrait", { title: "More like this", seeAll: false })] },
     search: { name: "Search", inNav: false, blocks: [T("search"), T("chips", { items: "All, Movies, Shows, Sports, Live, Clips" }), T("grid")] },
     mylist: { name: "My List", inNav: true, blocks: [T("chips", { items: "My List, Downloads, History" }), T("grid", { heading: "", count: 6 }), T("portrait", { title: "Because you added Monsoon Kings" })] },
@@ -293,8 +313,8 @@
     preferences: { name: "Preferences", inNav: false, chrome: "back", blocks: [T("heading", { title: "Pick 3 or more genres", subtitle: "We'll use them to recommend things you'll like." }), T("choices"), T("buttons", { primary: "Continue", link: "Skip for now" })] },
     languages: { name: "Languages", inNav: false, chrome: "back", blocks: [T("heading", { title: "Choose your languages", subtitle: "You can change these anytime in Settings." }), T("choices", { style: "Chips", items: "English\nहिन्दी Hindi\nதமிழ் Tamil\nతెలుగు Telugu\nമലയാളം Malayalam\nಕನ್ನಡ Kannada\nবাংলা Bengali", selected: 2 }), T("buttons", { primary: "Continue" })] },
   };
-  const TEMPLATE_GROUPS = [["Browse", [["home", "Home"], ["movies", "Movies"], ["shows", "Shows"], ["sports", "Sports"], ["kids", "Kids"]]], ["Content", [["detail", "Title details"], ["search", "Search"], ["mylist", "My List"], ["list", "List (downloads)"]]], ["Account & settings", [["settings", "Settings"], ["editprofile", "Edit profile"], ["profiles", "Profiles"], ["plans", "Plans"]]], ["Onboarding & sign-in", [["onboarding", "Onboarding"], ["signin", "Sign in"], ["mobile", "Mobile sign in"], ["signup", "Create account"], ["otp", "Verify code"], ["pin", "Parental PIN"], ["preferences", "Genre picker"], ["languages", "Language picker"]]]];
-  const PAGE_ICONS = { home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", search: "search", mylist: "list", detail: "film", plans: "crown", list: "download", settings: "settings", editprofile: "user", profiles: "user", onboarding: "flame", signin: "lock", signup: "user", otp: "lock", mobile: "phone", pin: "lock", preferences: "check", languages: "globe" };
+  const TEMPLATE_GROUPS = [["Browse", [["home", "Home"], ["movies", "Movies"], ["shows", "Shows"], ["sports", "Sports"], ["kids", "Kids"]]], ["Content", [["detail", "Title details"], ["player", "Player"], ["search", "Search"], ["mylist", "My List"], ["list", "List (downloads)"]]], ["Account & settings", [["settings", "Settings"], ["editprofile", "Edit profile"], ["profiles", "Profiles"], ["plans", "Plans"]]], ["Onboarding & sign-in", [["onboarding", "Onboarding"], ["signin", "Sign in"], ["mobile", "Mobile sign in"], ["signup", "Create account"], ["otp", "Verify code"], ["pin", "Parental PIN"], ["preferences", "Genre picker"], ["languages", "Language picker"]]]];
+  const PAGE_ICONS = { home: "home", movies: "film", shows: "tv", sports: "trophy", kids: "kids", search: "search", mylist: "list", detail: "film", player: "play", plans: "crown", list: "download", settings: "settings", editprofile: "user", profiles: "user", onboarding: "flame", signin: "lock", signup: "user", otp: "lock", mobile: "phone", pin: "lock", preferences: "check", languages: "globe" };
 
   // a curated set of Google Fonts that suit streaming brands; any other Google font name can be typed
   const GOOGLE_FONTS = ["Inter", "Manrope", "Poppins", "Montserrat", "Plus Jakarta Sans", "DM Sans", "Outfit", "Sora", "Urbanist", "Figtree", "Lexend", "Rubik", "Work Sans", "Nunito Sans", "Nunito", "Mulish", "Roboto", "Roboto Condensed", "Open Sans", "Lato", "Source Sans 3", "IBM Plex Sans", "Noto Sans", "Barlow", "Barlow Condensed", "Archivo", "Archivo Black", "Space Grotesk", "Red Hat Display", "Lexend Deca", "Kanit", "Prompt", "Oswald", "Bebas Neue", "Anton", "League Spartan", "Raleway", "Josefin Sans", "Exo 2", "Titillium Web", "Saira", "Chakra Petch", "Playfair Display", "DM Serif Display", "Fraunces", "Libre Baskerville", "Merriweather", "Hind", "Mukta", "Baloo 2", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic"];

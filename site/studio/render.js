@@ -10,6 +10,13 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    pause: '<path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor" stroke="none"/>',
+    rew: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5v4h4"/>',
+    fwd: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 3.5v4h-4"/>',
+    next: '<path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+    pip: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
     sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -310,7 +317,7 @@
     b = { ...b, mute: b.showMute === undefined ? b.mute : b.showMute, carousel: b.carousel, ind: b.showProgress !== false, rate: b.showRating !== false };
     const d = ctx.device, layouts = HERO_LAYOUTS[d];
     const layout = layouts.includes(b.layout) ? b.layout : (b.layoutByDevice && b.layoutByDevice[d]) || layouts[0];
-    const n = b.slides, car = b.carousel, s = b.seed + k, s0 = b.seed, portrait = d === "mobile" || (d === "tablet" && ctx.orientation === "portrait");
+    const n = b.slides, car = b.carousel, s = b.seed + k, s0 = b.seed, portrait = (d === "mobile" || d === "tablet") && ctx.orientation !== "landscape";
     const mute = b.mute ? `<span class="h-mute">${iconBtn("mute", "glass", d === "tv" ? "lg" : "md")}</span>` : "";
     if (layout === "Full Bleed") {
       const align = portrait ? "center" : "left";
@@ -391,7 +398,7 @@
     return `<section class="b-search ss-${(b.searchStyle || "Rounded").toLowerCase()}"><div class="q-search">${icon("search")}<span>${esc(b.query || "")}</span>${b.query ? '<i class="x">×</i>' : ""}</div></section>`;
   }
   function detail(b, ctx) {
-    const s = b.seed, [t, sub] = titleOf(s, "16:9"), portrait = ctx.device === "mobile" || (ctx.device === "tablet" && ctx.orientation === "portrait");
+    const s = b.seed, [t, sub] = titleOf(s, "16:9"), portrait = (ctx.device === "mobile" || ctx.device === "tablet") && ctx.orientation !== "landscape";
     const cta = { Movie: btn("Watch now", "primary", "play", "lg"), Series: btn("Resume S1 E3", "primary", "play", "lg"), Upcoming: btn("Remind me", "secondary", "bell", "lg"), Premium: btn("Subscribe to watch", "premium", "crown", "lg") }[b.type];
     const acts = [["plus", "My List"], ["thumb", "Like"], ["download", "Download"], ["share", "Share"]].map(([ic, l]) => `<span class="d-act">${icon(ic)}<small>${l}</small></span>`).join("");
     const ratings = `<div class="d-ratings"><span>${icon("star")} IMDb 8.4</span><span>${icon("thumb")} 92%</span><span class="pill">U/A 13+</span><span class="pill">4K</span><span class="pill">Dolby Atmos</span></div>`;
@@ -408,6 +415,38 @@
     if (b.epStyle === "Compact") return `<section class="b-episodes es-compact"><div class="rh"><h3>Episodes</h3></div>${tabs}${Array.from({ length: b.count }, (_, i) => `<div class="es-row${i === 0 ? " on" : ""}"><span class="es-num">${i + 1}</span><div class="es-txt"><b>${esc(EPN[i % 6])}</b><span>${mins[i % 6]}m${i === 0 ? " · 18m left" : ""}</span>${i === 0 ? '<span class="cw-bar sm"><i style="width:60%"></i></span>' : ""}</div>${icon(i === 0 ? "play" : "download")}</div>`).join("")}</section>`;
     return `<section class="b-episodes"><div class="rh"><h3>Episodes</h3></div>${tabs}${Array.from({ length: b.count }, (_, i) => `<div class="ep"><div class="ep-art">${art(b.seed + i, "16:9")}<span class="c-play">${icon("play")}</span>${i === 0 ? '<span class="c-progress"><i style="width:60%"></i></span>' : ""}</div><div class="ep-txt"><b>${i + 1}. ${esc(["The Arrival", "Old Debts", "Crossroads", "Night Market", "The Offer", "Homecoming"][i % 6])}</b><span>${[42, 38, 45, 40, 44, 51][i % 6]}m · ${i === 0 ? "Continue watching" : "Drama"}</span><p>Things change fast when an old friend returns with a proposal nobody can refuse.</p></div>${icon("download")}</div>`).join("")}</section>`;
   }
+  // ------------------------------------------------------------------ video player
+  // phones and tablets: inline (portrait) or full screen (landscape); web and TV: full screen
+  function player(b, ctx) {
+    const d = ctx.device, small = d === "mobile" || d === "tablet", portrait = small && ctx.orientation !== "landscape", tv = d === "tv";
+    const ps = b.playerStyle || "Classic", live = ps === "Live", vertical = ps === "Vertical" && portrait, panel = ps === "Episodes";
+    const [t, sub] = titleOf(b.seed, "16:9"), title = b.title || t, epLine = b.episode || (live ? "India vs Australia · 2nd ODI" : "S1 E3 · Crossroads");
+    const pos = Math.max(0, Math.min(100, Number(b.progress) || 0)), playing = b.state !== "Paused", ctrls = b.controls !== false;
+    const tm = (p) => { const tot = 2530, x = Math.round(tot * p / 100); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; };
+    const marks = live ? [18, 41, 63, 77].map((m) => `<i class="pk" style="left:${m}%"></i>`).join("") : "";
+    const seek = `<div class="pl-seek">${live ? "" : `<span class="pl-t">${tm(pos)}</span>`}<div class="pl-bar"><i class="pl-buf" style="width:${Math.min(100, pos + 18)}%"></i><i class="pl-pos" style="width:${live ? 96 : pos}%"></i><b class="pl-knob" style="left:${live ? 96 : pos}%"></b>${marks}</div>${live ? `<span class="pl-golive"><i></i>LIVE</span>` : `<span class="pl-t">${tm(100)}</span>`}</div>`;
+    const transport = `<div class="pl-mid">${live ? "" : `<span class="pl-skip">${icon("rew")}<small>10</small></span>`}<span class="pl-pp">${icon(playing ? "pause" : "play")}</span>${live ? "" : `<span class="pl-skip">${icon("fwd")}<small>10</small></span>`}</div>`;
+    const top = `<div class="pl-top">${icon("chevronLeft", "pl-back")}<div class="pl-ttl"><b>${esc(title)}</b><span>${esc(epLine)}</span></div><div class="pl-ic">${tv ? "" : icon("cast")}${small ? "" : icon("pip")}${icon("settings")}</div></div>`;
+    const row = `<div class="plr-row">${small ? `<span>${icon("hd")}Speed (1x)</span><span>${icon("lock")}Lock</span>` : `<span class="pl-pp-s">${icon(playing ? "pause" : "play")}</span>${live ? "" : `${icon("rew")}${icon("fwd")}`}${tv ? "" : icon("volume")}<span class="pl-time">${live ? "" : `${tm(pos)} / ${tm(100)}`}</span><span class="pl-sp"></span>`}${live ? "" : `<span>${icon("list")}Episodes</span>`}<span>${icon("sub")}Audio &amp; subtitles</span>${live ? "" : `<span>${icon("next")}Next episode</span>`}${small ? "" : icon("full")}</div>`;
+    const subs = b.subtitles ? `<div class="pl-subs"><span>${live ? "And that's a magnificent shot over long-on!" : "I never said it would be easy. I said it would be worth it."}</span></div>` : "";
+    const skip = b.skipIntro && !live ? `<span class="pl-skipintro">Skip intro</span>` : "";
+    const [nt] = titleOf(b.seed + 1, "16:9");
+    const upnext = b.upNext && !live ? `<div class="pl-next"><div class="pl-next-art">${art(b.seed + 1, "16:9")}<span class="c-progress"><i style="width:35%"></i></span></div><div><small>Next episode in 8s</small><b>S1 E4 · ${esc(nt)}</b></div></div>` : "";
+    const bug = live ? `<div class="pl-bug"><span class="mc-live"><i></i>LIVE</span><b>IND 245/6</b><small>42.3 ov</small><span class="pl-bug-v">AUS 287/8</span></div>` : "";
+    const art0 = art(b.seed, vertical ? "9:16" : "16:9", "pl-art");
+    if (vertical) // portrait full-height video with actions down the side, like a shorts player
+      return `<section class="b-player pp-vertical">${art0}<div class="pl-shade"></div>${ctrls ? `<div class="pl-top">${icon("chevronLeft", "pl-back")}<span class="pl-sp"></span>${icon("cast")}${icon("dots")}</div><div class="pl-side">${[["thumb", "12K"], ["plus", "My List"], ["share", "Share"], ["sub", "CC"]].map(([ic, l]) => `<span>${icon(ic)}<small>${l}</small></span>`).join("")}</div><div class="pl-vinfo"><b>${esc(title)}</b><span>${esc(epLine)}</span>${seek}</div>${playing ? "" : `<div class="pl-mid">${`<span class="pl-pp">${icon("play")}</span>`}</div>`}` : ""}${subs}</section>`;
+    if (portrait) { // inline player at the top, details and up-next below
+      const list = panel ? `<div class="pl-list"><div class="rh"><h3>Up next</h3></div>${[1, 2, 3].map((j) => { const [tt] = titleOf(b.seed + j, "16:9"); return `<div class="ep"><div class="ep-art">${art(b.seed + j, "16:9")}</div><div class="ep-txt"><b>${j + 3}. ${esc(tt)}</b><span>${[42, 38, 45][j - 1]}m</span></div>${icon("download")}</div>`; }).join("")}</div>` : "";
+      const minimal = ps === "Minimal";
+      return `<section class="b-player pp-inline ps-${ps.toLowerCase()}"><div class="pl-video">${art0}${ctrls ? `<div class="pl-shade"></div>${minimal ? "" : `<div class="pl-top">${icon("chevronDown", "pl-back")}<span class="pl-sp"></span>${icon("cast")}${icon("settings")}</div>`}${bug}${transport}<div class="pl-bot">${seek}${minimal ? "" : `<span class="pl-fs">${icon("full")}</span>`}</div>` : ""}${subs}${skip}</div><div class="pl-info"><b>${esc(title)}</b><span>${esc(epLine)}${live ? "" : " · 42m"}</span><div class="pl-acts">${[["download", "Download"], ["plus", "My List"], ["share", "Share"], [live ? "trophy" : "list", live ? "Scorecard" : "Episodes"]].map(([ic, l]) => `<span>${icon(ic)}<small>${l}</small></span>`).join("")}</div></div>${list}${upnext ? `<div class="pl-info">${upnext}</div>` : ""}</section>`;
+    }
+    // full screen: landscape phones and tablets, web and TV
+    const side = panel ? `<aside class="pl-panel"><b>Episodes</b><div class="ep-tabs"><span class="on">Season 1</span><span>Season 2</span></div>${[0, 1, 2, 3, 4].map((j) => { const [tt] = titleOf(b.seed + j, "16:9"); return `<div class="pl-pe${j === 2 ? " on" : ""}"><div class="pl-pe-art">${art(b.seed + j, "16:9")}${j === 2 ? '<span class="c-progress"><i style="width:30%"></i></span>' : ""}</div><div><b>${j + 1}. ${esc(tt)}</b><span>${[42, 38, 45, 40, 44][j]}m</span></div></div>`; }).join("")}</aside>` : "";
+    const minimal = ps === "Minimal";
+    return `<section class="b-player pp-full ps-${ps.toLowerCase()}${tv ? " is-tv" : ""}">${art0}${ctrls ? `<div class="pl-shade"></div>${top}${bug}${small || minimal ? transport : ""}<div class="pl-bot">${seek}${minimal ? "" : row}</div>${side}` : ""}${subs}${skip}${upnext}${tv && ctrls ? `<span class="pl-hint">${icon("chevronDown")}More episodes</span>` : ""}</section>`;
+  }
+
   function plans(b, ctx) {
     const P2 = [["Mobile", "₹149", "/3 months", ["1 mobile screen", "HD (720p)", "With ads"]], ["Premium", "₹399", "/month", ["4 screens · TV & web", "4K + Dolby Atmos", "Ad-free", "Downloads"]], ["Super", "₹899", "/year", ["2 screens", "Full HD", "With ads", "Live sports"]]];
     const list = P2.slice(0, b.count);
@@ -558,7 +597,7 @@
     return `<section class="b-buttons bl-${(b.layout || "Stacked").toLowerCase().replace(/ /g, "-")} ba-${(b.align || "Centre").toLowerCase()}">${items}</section>`;
   }
   function spacer(b) { return `<div class="b-spacer" style="height:${Number(b.height) || 24}px"></div>`; }
-  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, plans, heading, form, list, profile, onboarding, choices, buttons, spacer };
+  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, player, plans, heading, form, list, profile, onboarding, choices, buttons, spacer };
   const RENDER = Object.fromEntries(Object.entries(RAW).map(([k, fn]) => [k, (b, ctx) => { CUR = b; try { return fn(b, ctx); } finally { CUR = null; } }]));
 
   // ------------------------------------------------------------------ app chrome

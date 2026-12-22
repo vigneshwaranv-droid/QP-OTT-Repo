@@ -7,7 +7,7 @@
   const uid = () => Math.random().toString(36).slice(2, 9);
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const DEV = {
-    mobile: { label: "Mobile", mode: "mobile", size: { portrait: [412, 917] }, path: "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2" },
+    mobile: { label: "Mobile", mode: "mobile", size: { portrait: [412, 917], landscape: [917, 412] }, path: "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2" },
     tablet: { label: "Tablet", mode: "tablet", size: { portrait: [834, 1194], landscape: [1194, 834] }, path: "M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2" },
     web: { label: "Web", mode: "web-1440", size: { landscape: [1440, 900] }, path: "M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 21h8M12 17v4" },
     tv: { label: "TV", mode: "tv", size: { landscape: [1920, 1080] }, path: "M3 5h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 21h8" },
@@ -30,7 +30,7 @@
   const page = () => (D && (D.pages.find((p) => p.id === UI.pageId) || D.pages[0])) || null;
   const sel = () => { if (!D) return undefined; if (/^chrome:/.test(UI.selected || "")) return D.chrome[UI.selected.slice(7)]; return page() ? page().blocks.find((b) => b.id === UI.selected) : undefined; };
   const isApp = (b) => !!(b && K.COMPONENTS[b.kind] && K.COMPONENTS[b.kind].app);
-  const orientationOf = (dev, o) => (dev === "tablet" ? o : DEV[dev].size.portrait ? "portrait" : "landscape");
+  const orientationOf = (dev, o) => (dev === "tablet" || dev === "mobile" ? o : DEV[dev].size.portrait ? "portrait" : "landscape");
   const modesAllowed = () => (D.brand.modes === "dark" ? ["dark"] : D.brand.modes === "light" ? ["light"] : ["dark", "light"]);
 
   // ================================================================== theme: the client's brand applied to every screen
@@ -155,7 +155,7 @@
   // menu order: pages in D.chrome.nav.order first, then any others in page order
   function navPages() { const o = (D.chrome && D.chrome.nav.order) || [], at = (p) => { const i = o.indexOf(p.id); return i < 0 ? 1000 + D.pages.indexOf(p) : i; }; return [...D.pages].sort((a, b) => at(a) - at(b)); }
   function paint(el, { pg, device, orientation, mode, selectable }) {
-    const ori = orientationOf(device, orientation), [W, H] = device === "tablet" ? DEV.tablet.size[ori] : DEV[device].size.portrait || DEV[device].size.landscape;
+    const ori = orientationOf(device, orientation), [W, H] = DEV[device].size[ori] || DEV[device].size.portrait || DEV[device].size.landscape;
     const tb = D.chrome.topbar, nv = D.chrome.nav;
     const ctx = { device, orientation: ori, brand: brandForRender(mode), page: pg, top: { ...eff(tb, device), style: styleFor("topbar", tb.styles, device).preset.top }, nav: { ...eff(nv, device), style: styleFor("nav", nv.styles, device).preset.nav } };
     el.setAttribute("data-qp-theme", "quickplay-base-" + mode); el.setAttribute("data-qp-device", DEV[device].mode);
@@ -450,7 +450,7 @@
     $("#clientChip").title = D.name;
     $("#clientChip").innerHTML = lg ? `<img class="cc-logo" src="${esc(lg)}" alt="${esc(D.name)}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))">` : `<img class="cc-qp" src="/logo.png" alt=""><b>${esc(D.name)}</b>`;
     $("#deviceSeg").innerHTML = Object.keys(DEV).map((k) => `<button class="${UI.device === k ? "on" : ""}" data-device="${k}">${devIcon(k)}<span>${DEV[k].label}</span></button>`).join("");
-    $("#oriBtn").hidden = UI.device !== "tablet"; $("#oriBtn").textContent = UI.orientation === "portrait" ? "Portrait" : "Landscape";
+    $("#oriBtn").hidden = UI.device !== "tablet" && UI.device !== "mobile"; $("#oriBtn").textContent = UI.orientation === "portrait" ? "Portrait" : "Landscape";
     const modes = modesAllowed(); $$("#appearSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.v === UI.mode); b.hidden = !modes.includes(b.dataset.v); });
     $("#undoBtn").disabled = !hist.past.length; $("#redoBtn").disabled = !hist.future.length;
   }

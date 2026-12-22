@@ -2,6 +2,24 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.16.0 — 22 Dec 2026
+
+- **Video player component** (in *Title*), with a new **Player** page template under *Content*.
+  - **Phones and tablets, upright:** an inline 16:9 player at the top with the title, Download, My List, Share and Episodes below.
+  - **Phones and tablets, sideways; web; TV:** a full-screen player.
+    - Top: back, title and episode, plus cast, picture-in-picture and settings.
+    - Centre: rewind 10, play/pause and forward 10 (phones and tablets only).
+    - Bottom: seek bar with times, speed, lock, episodes, audio & subtitles, next episode. Web adds volume and full screen; TV shows a focused button and a "More episodes" hint.
+  - **Styles:**
+    1. Classic
+    2. Minimal: play and seek bar only
+    3. Episodes panel: a side panel when sideways, an Up next list when upright
+    4. Live sports: score bug, key-moment markers on the seek bar, Go live
+    5. Vertical video: full-height clip with actions down the side, upright phones and tablets only
+    - Web and TV have Styles 1–4.
+  - **Settings:** title, episode line, Playing/Paused, how much is watched, controls on/off (the clean picture), subtitles, Skip intro, and a Next episode card.
+- **Phones can now be previewed sideways.** The Portrait/Landscape button in the top bar now works for Mobile as well as Tablet.
+
 ## 1.15.0 — 22 Dec 2026
 
 - **Every component now has styles** (except Spacer), the same on every device.
