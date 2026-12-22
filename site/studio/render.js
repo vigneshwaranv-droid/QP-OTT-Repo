@@ -438,7 +438,30 @@
     const msg = st === "Error" ? `<small class="tf-help err">${esc(kind === "email" ? "Enter a valid email address" : kind === "password" ? "Password must have at least 8 characters" : kind === "phone" ? "Enter a 10-digit mobile number" : "This field is required")}</small>` : b.helper && i === 0 ? `<small class="tf-help">${esc(kind === "password" ? "At least 8 characters, with a number" : kind === "phone" ? "We'll send you a one-time code" : "We'll never share it")}</small>` : "";
     return `<div class="tf st-${st.toLowerCase()} k-${kind}">${lab}<div class="tf-box${kind === "area" ? " area" : ""}">${lead}<span class="tf-in">${inside}${shown ? `<span class="tf-val">${esc(shown)}</span>` : b.labels === "Inside" ? "" : `<span class="tf-ph">${esc(ph || label)}</span>`}${st === "Focused" ? '<i class="caret"></i>' : ""}</span>${trail}</div>${msg}</div>`;
   }
+  // ready-made field types: mobile number only, OTP verification, parental PIN
+  const FORM_DEFAULTS = { button: "Sign in", link: "Forgot password?", secondary: "New here? Create an account" };
+  const KIND_DEFAULTS = { "Mobile number": { button: "Get OTP", link: "", secondary: "Use email instead" }, "OTP verification": { button: "Verify", link: "", secondary: "Change number" }, "Parental PIN": { button: "", link: "Forgot PIN?", secondary: "" } };
+  function keypad() { return `<div class="kp">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((d) => `<span class="${d ? "" : "kp-x"}">${d === "⌫" ? icon("chevronLeft") : d}</span>`).join("")}</div>`; }
+  function specialForm(b, ctx) {
+    const kind = b.fieldType, kd = KIND_DEFAULTS[kind] || {};
+    const pick = (k) => (b[k] === undefined || b[k] === FORM_DEFAULTS[k] ? kd[k] : b[k]); // the generic sign-in defaults give way to this type's own
+    const st = b.state || "Default", filled = b.values === "Filled" || st === "Filled" || st === "Error", err = st === "Error";
+    const button = pick("button"), link = pick("link"), secondary = pick("secondary");
+    let field = "";
+    if (kind === "Mobile number") {
+      const help = err ? `<small class="tf-help err">Enter a 10-digit mobile number</small>` : b.helper ? `<small class="tf-help">We'll send a 6-digit code by SMS.</small>` : "";
+      field = `<div class="tf st-${st.toLowerCase()} k-phone">${b.labels === "Hidden" ? "" : `<label class="tf-label">Mobile number</label>`}<div class="tf-box mob"><span class="mob-cc"><b>IN</b>+91${icon("chevronDown")}</span><span class="mob-sep"></span><span class="tf-in">${filled ? `<span class="tf-val">98765 43210</span>` : `<span class="tf-ph">Enter mobile number</span>`}${st === "Focused" ? '<i class="tf-cur"></i>' : ""}</span>${err ? `<span class="tf-err-ic">!</span>` : ""}</div>${help}</div>`;
+    } else {
+      const pin = kind === "Parental PIN", n = pin ? 4 : Number(b.digits) || 6, typed = filled ? (pin ? 4 : Math.min(4, n)) : 0, code = "4829";
+      const boxes = Array.from({ length: n }, (_, k) => `<span class="${k < typed ? "f" : ""}${st === "Focused" && k === Math.min(typed, n - 1) ? " cur" : ""}">${k < typed ? (pin ? "•" : code[k]) : ""}</span>`).join("");
+      const msg = err ? `<small class="tf-help err">${pin ? "Wrong PIN. 2 tries left." : "That code isn't right. Check it and try again."}</small>` : !pin && b.resend !== false ? `<small class="tf-help otp-resend">Didn't get it? <b>Resend in 00:24</b></small>` : b.helper && pin ? `<small class="tf-help">Ask the account owner for the PIN.</small>` : "";
+      field = `${pin ? `<div class="pin-ic">${icon("lock")}</div>` : ""}<div class="tf tf-otp st-${st.toLowerCase()} ${pin ? "is-pin" : ""}">${b.labels === "Hidden" || pin ? "" : `<label class="tf-label">Verification code</label>`}<div class="otp" style="--n:${n}">${boxes}</div>${msg}</div>${b.keypad ? keypad() : ""}`;
+    }
+    const social = kind === "Mobile number" && b.social ? `<div class="f-or"><span>or</span></div><div class="f-social">${btn("Continue with Google", "secondary", null, "lg")}${btn("Continue with Apple", "secondary", null, "lg")}</div>` : "";
+    return `<section class="b-form fs-${(b.style || "Outlined").toLowerCase()} fk-${kind.toLowerCase().replace(/ /g, "-")}">${field}${link ? `<div class="f-link"><span>${esc(link)}</span></div>` : ""}${b.check && kind === "Mobile number" ? `<label class="f-check"><span class="cb on">${icon("check")}</span>${esc(b.check)}</label>` : ""}${button ? `<div class="f-cta">${btn(button, "primary", null, "lg")}</div>` : ""}${secondary ? `<div class="f-alt">${esc(secondary)}</div>` : ""}${social}${b.terms && kind === "Mobile number" ? `<p class="f-terms">By continuing, you agree to our <b>Terms of Use</b> and <b>Privacy Policy</b>.</p>` : ""}</section>`;
+  }
   function form(b, ctx) {
+    if (b.fieldType && b.fieldType !== "Custom") return specialForm(b, ctx);
     const fs = lines(b.fields);
     const social = b.social ? `<div class="f-or"><span>or</span></div><div class="f-social">${btn("Continue with Google", "secondary", null, "lg")}${btn("Continue with Apple", "secondary", null, "lg")}</div>` : "";
     return `<section class="b-form fs-${(b.style || "Outlined").toLowerCase()}">${fs.map(([l, ph], i) => textField(l, ph, i, b)).join("")}${b.link ? `<div class="f-link"><span>${esc(b.link)}</span></div>` : ""}${b.check ? `<label class="f-check"><span class="cb on">${icon("check")}</span>${esc(b.check)}</label>` : ""}${b.button ? `<div class="f-cta">${btn(b.button, "primary", null, "lg")}</div>` : ""}${b.secondary ? `<div class="f-alt">${esc(b.secondary)}</div>` : ""}${social}${b.terms ? `<p class="f-terms">By continuing, you agree to our <b>Terms of Use</b> and <b>Privacy Policy</b>.</p>` : ""}</section>`;

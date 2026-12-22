@@ -751,3 +751,30 @@ body.resizing .screen { pointer-events: none; }
 .cs-sq .ch-av { width: auto; }
 .cs-sq .ch-av span { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; font-size: 56px; }
 .cs-sq .ch-av b { font-weight: 600; color: var(--qp-color-text-primary); }
+
+/* ================= Text fields: mobile number, OTP, parental PIN */
+.otp[style*="--n"] { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.tf-otp .otp span.f { color: var(--qp-color-text-primary); font-weight: 700; }
+.st-error .otp span { border-color: var(--qp-color-status-error-default, #e5484d); }
+.otp-resend b { color: var(--qp-color-text-link, var(--qp-color-brand-primary-default)); font-weight: 600; }
+.fk-otp-verification .tf-otp, .fk-parental-pin .tf-otp { max-width: 380px; width: 100%; margin: 0 auto; }
+.fk-parental-pin { align-items: center; text-align: center; }
+.fk-parental-pin .tf-otp { max-width: 260px; }
+.fk-parental-pin .otp span { font-size: 30px; }
+.fk-parental-pin .tf-help { text-align: center; }
+.pin-ic { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%; background: var(--qp-color-brand-primary-subtle); color: var(--qp-color-icon-brand, var(--qp-color-brand-primary-default)); }
+.pin-ic .ic { width: 26px; height: 26px; }
+.tf-box.mob { padding-left: 0; }
+.mob-cc { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 14px; height: 100%; font-weight: 600; color: var(--qp-color-text-primary); white-space: nowrap; }
+.mob-cc b { display: grid; place-items: center; height: 18px; padding: 0 4px; border-radius: 3px; background: linear-gradient(180deg, #ff9933 33%, #fff 33% 66%, #138808 66%); color: transparent; width: 22px; overflow: hidden; font-size: 0; }
+.mob-cc .ic { width: 14px; height: 14px; color: var(--qp-color-text-secondary); }
+.mob-sep { width: 1px; align-self: stretch; margin: 10px 10px 10px 0; background: var(--qp-color-border-default); }
+.tf-cur { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: -2px; background: var(--qp-color-brand-primary-default); }
+.kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 300px; margin: 18px auto 0; }
+.kp span { display: grid; place-items: center; height: 56px; border-radius: 14px; background: var(--qp-color-surface-raised); font-size: 22px; font-weight: 600; color: var(--qp-color-text-primary); }
+.kp span.kp-x { background: transparent; }
+.kp span .ic { width: 22px; height: 22px; }
+.dev-tv .kp { max-width: 420px; } .dev-tv .kp span { height: 72px; font-size: 30px; }
+.dev-tv .kp span:nth-child(5) { box-shadow: 0 0 0 3px var(--qp-color-text-primary); transform: scale(1.04); }
+.fk-parental-pin .f-link, .fk-otp-verification .f-link { justify-content: center; text-align: center; }
+.fk-parental-pin .f-link span { margin: 0 auto; }

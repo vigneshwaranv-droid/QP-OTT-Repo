@@ -2,6 +2,16 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.14.0 — 22 Dec 2026
+
+- **Text fields: ready-made types.** The new *Type* dropdown on Text fields offers four options.
+  - **Custom fields:** as before, one field per line.
+  - **Mobile number only:** a country code picker (India flag, +91) and the number field. It shows the SMS helper, or an error for a short number, then *Get OTP*. *Use email instead*, terms and Google/Apple sign-in are optional.
+  - **OTP verification:** 4 or 6 digit boxes, and a *Didn't get it? Resend in 00:24* line that you can switch off. Then *Verify* and *Change number*. The error state outlines the boxes in red and says the code isn't right.
+  - **Parental PIN:** a lock icon, four masked boxes and *Forgot PIN?*, with a wrong-PIN error. On TV the number pad shows a focused key.
+  - OTP verification and Parental PIN can show an on-screen number pad.
+- **New page templates** under *Onboarding & sign-in*: **Mobile sign in** and **Parental PIN**. The **Verify code** template now uses the OTP verification type.
+
 ## 1.13.0 — 22 Dec 2026
 
 - **Onboarding styles**, the same on every device.
