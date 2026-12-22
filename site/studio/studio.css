@@ -498,3 +498,6 @@ body.resizing .screen { pointer-events: none; }
 .dev-tv .hero-cine .h-meta, .dev-tv .hero-strip .h-meta { font-size: var(--qp-type-body-md-size); }
 .dev-tv .hero-cine .h-eyebrow .c-tag { font-size: 15px; } .dev-web .hero-cine .h-eyebrow .c-tag { font-size: 12px; }
 .dev-web .hero-cine .h-meta { font-size: 13px; }
+/* card stack and poster on landscape screens: keep the 2:3 card a sensible size */
+.screen:not(.dev-mobile):not(.ori-portrait) .hero-stack .h-card, .screen:not(.dev-mobile):not(.ori-portrait) .hero-poster .h-card { width: 30%; }
+.screen:not(.dev-mobile):not(.ori-portrait) .hero-stack, .screen:not(.dev-mobile):not(.ori-portrait) .hero-poster { padding-top: var(--qp-space-xl); }

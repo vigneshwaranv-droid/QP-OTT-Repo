@@ -2,6 +2,11 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.8.1 — 22 Dec 2026
+
+- **Hero style catalogue in Figma.** The *QP OTT Screens* file now holds a *Hero Carousel* section on each device page (Mobile, Tablet, Web, TV) with all 8 hero styles as editable screens. The Studio's hero styles will be updated from those frames.
+- **Fix:** Card stack and Poster heroes on landscape screens (tablet landscape, web, TV) no longer blow the 2:3 card up to most of the screen width.
+
 ## 1.8.0 — 22 Dec 2026
 
 - **Client Studio: three new hero styles on every device.** These are Styles 6–8 in the hero's style dropdown.
