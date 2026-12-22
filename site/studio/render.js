@@ -193,12 +193,42 @@
   const dots = (n, at = 0) => `<div class="h-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === at ? "on" : ""}"></i>`).join("")}</div>`;
   function glow(b) { if (!b.glow) return ""; const [a, c2] = palOf(b.seed); return `<div class="h-glow"><i style="background:${a}"></i><i style="background:${c2}"></i></div>`; }
 
+  // sports fixtures for the Match hero (demo data, not real results)
+  const FIXTURES = [
+    { comp: "Champions Trophy · Final", sport: "cricket", a: ["IND", "India", "#1f6fd1"], b: ["AUS", "Australia", "#f2b705"], sa: "245/6", xa: "42.3 ov", sb: "287/8", xb: "50 ov", live: "India need 43 runs in 45 balls", up: "Today · 2:30 PM", done: "Australia won by 42 runs" },
+    { comp: "Premier League · Matchweek 18", sport: "football", a: ["MCI", "Manchester City", "#6cabdd"], b: ["ARS", "Arsenal", "#ef0107"], sa: "2", xa: "", sb: "1", xb: "", live: "67'  ·  Second half", up: "Sat · 11:00 PM", done: "Full time" },
+    { comp: "Pro Kabaddi · Qualifier 1", sport: "kabaddi", a: ["PAT", "Patna Pirates", "#2bb24c"], b: ["BEN", "Bengaluru Bulls", "#e3262f"], sa: "31", xa: "", sb: "28", xb: "", live: "2nd half · 6 min left", up: "Tomorrow · 8:00 PM", done: "Patna won by 3 points" },
+    { comp: "Indian Super League", sport: "football", a: ["KER", "Kerala Blasters", "#f9c80e"], b: ["BFC", "Bengaluru FC", "#0d4c92"], sa: "1", xa: "", sb: "1", xb: "", live: "38'  ·  First half", up: "Sun · 7:30 PM", done: "Full time · Draw" },
+    { comp: "Hockey Pro League", sport: "hockey", a: ["IND", "India", "#1f6fd1"], b: ["NED", "Netherlands", "#f36c21"], sa: "3", xa: "", sb: "2", xb: "", live: "Q3 · 08:12", up: "Fri · 9:30 PM", done: "India won 3–2" },
+    { comp: "T20 League · Match 34", sport: "cricket", a: ["MUM", "Mumbai", "#004ba0"], b: ["CHE", "Chennai", "#f9cd05"], sa: "178/4", xa: "18.2 ov", sb: "176/7", xb: "20 ov", live: "Mumbai need 0 runs · 10 balls left", up: "Today · 7:30 PM", done: "Mumbai won by 6 wickets" },
+    { comp: "Basketball · Regular season", sport: "basketball", a: ["LAL", "Los Angeles", "#552583"], b: ["BOS", "Boston", "#007a33"], sa: "98", xa: "", sb: "102", xb: "", live: "Q4 · 03:41", up: "Wed · 6:00 AM", done: "Boston won 112–104" },
+  ];
+  function matchHero(b, ctx, k, portrait) {
+    const f = FIXTURES[(((b.seed || 0) + k) % FIXTURES.length + FIXTURES.length) % FIXTURES.length], n = b.slides, car = b.carousel;
+    const on = (k2, d) => (b[k2] === undefined ? d : !!b[k2]);
+    const st = b.content === "Upcoming" ? "up" : b.content === "Live" || b.content === "Default" ? "live" : "done";
+    const size = ctx.device === "tv" || ctx.device === "web" ? "lg" : "md";
+    const badge = st === "live" ? `<span class="h-live"><i class="dot"></i>LIVE</span>` : st === "up" ? tag("Coming Soon", "inline") : b.content === "Premium" ? `<span class="c-ent ent-premium inline">${icon("crown")}<b>PREMIUM</b></span>` : b.content === "Ad" ? `<span class="h-ad">Sponsored</span>` : `<span class="m-hl">HIGHLIGHTS</span>`;
+    const team = (t, sc, x, win) => `<div class="m-team"><span class="m-crest" style="--c:${t[2]}">${esc(t[0])}</span><b class="m-name">${esc(t[1])}</b>${st === "up" ? "" : `<span class="m-sc${win ? " win" : ""}">${esc(sc)}${x ? `<small>${esc(x)}</small>` : ""}</span>`}</div>`;
+    const aWin = parseFloat(f.sa) >= parseFloat(f.sb);
+    const mid = st === "up" ? `<span class="m-vs is-time">${esc(f.up.split(" · ")[0])}<b>${esc(f.up.split(" · ")[1] || "")}</b></span>` : `<span class="m-vs">vs</span>`;
+    const cta = st === "up" ? btn("Remind me", "secondary", "bell", size) : b.content === "Premium" ? btn("Subscribe to watch", "premium", "crown", size) : btn(st === "live" ? b.cta || "Watch live" : "Watch highlights", "primary", "play", size);
+    const acts = (on("showCta", true) ? cta : "") + (on("showWatch", true) && st !== "done" ? iconBtn(st === "up" ? "plus" : "share", "glass", size) : "");
+    return `<section class="b-hero hero-match ${portrait ? "is-portrait" : "is-landscape"} m-${f.sport}" style="--ta:${f.a[2]};--tb:${f.b[2]}"><div class="m-card"><div class="m-bg"></div><div class="m-body">`
+      + (on("showTag", true) || on("showTitle", true) ? `<div class="m-top">${on("showTag", true) ? badge : ""}${on("showTitle", true) ? `<span class="m-comp">${esc(f.comp)}</span>` : ""}</div>` : "")
+      + `<div class="m-teams">${team(f.a, f.sa, f.xa, aWin)}${mid}${team(f.b, f.sb, f.xb, !aWin)}</div>`
+      + (on("showMeta", true) ? `<div class="m-status">${esc(st === "live" ? f.live : st === "up" ? f.up : f.done)}</div>` : "")
+      + (acts ? `<div class="h-actions s-${size}">${acts}</div>` : "")
+      + `</div></div>${car && b.ind ? dots(n, k) : ""}</section>`;
+  }
+
   // every hero layout works on every device; each device's styles pick the ones that suit it
-  const ALL_HERO = ["Full Bleed", "Card Stack", "Poster", "Card Carousel", "Billboard", "Spotlight", "Split"];
+  const ALL_HERO = ["Full Bleed", "Card Stack", "Poster", "Card Carousel", "Billboard", "Spotlight", "Split", "Thumb Strip", "Match", "Cinematic"];
   const HERO_LAYOUTS = { mobile: ALL_HERO, tablet: ALL_HERO, web: ALL_HERO, tv: ALL_HERO };
   // blend: the slide's own artwork, blurred, glows behind the hero and down into the page so the hero melts into the background
   function heroSlide(b, ctx, k) {
     if (b.blend === false) return heroSlideInner(b, ctx, k);
+    if (b.layout === "Match") return heroSlideInner({ ...b, glow: false }, ctx, k).replace('class="b-hero ', 'class="b-hero is-blend ');
     const html = heroSlideInner({ ...b, glow: false }, ctx, k); // the artwork's own glow replaces the generic colour glow
     return `<div class="h-amb" aria-hidden="true">${art(b.seed + k, "16:9")}</div>` + html.replace('class="b-hero ', 'class="b-hero is-blend ');
   }
@@ -228,6 +258,14 @@
     }
     if (layout === "Split") { // text panel beside the artwork (stacked on phones and portrait tablets)
       return `<section class="b-hero hero-split ${portrait ? "is-portrait" : "is-landscape"}">${glow(b)}<div class="hs-art">${art(s, portrait ? "4:3" : "16:9", "h-art")}<div class="hs-fade"></div></div><div class="hs-panel">${heroInfo(b, portrait ? "center" : "left", ctx, false, k)}${car && b.ind ? progress(n, portrait ? "center" : "left", k) : ""}</div>${mute}</section>`;
+    }
+    if (layout === "Thumb Strip") { // big artwork, info centred on phones, a strip of small thumbnails to jump between titles
+      const strip = car && b.ind ? `<div class="h-thumbs is-strip">${Array.from({ length: n }, (_, j) => `<div class="h-thumb${j === k ? " on" : ""}">${art(s0 + j, "16:9")}</div>`).join("")}</div>` : "";
+      return `<section class="b-hero hero-strip ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? "2:3" : "16:9", "h-art")}<div class="h-scrim-b"></div>${portrait ? "" : '<div class="h-scrim-l"></div>'}${glow(b)}<div class="hst-body">${heroInfo(b, portrait ? "center" : "left", ctx, false, k)}${strip}</div>${mute}</section>`;
+    }
+    if (layout === "Match") return matchHero(b, ctx, k, portrait);
+    if (layout === "Cinematic") { // edge-to-edge artwork, quiet left-aligned text, white pill button, dots in the middle
+      return `<section class="b-hero hero-cine ${portrait ? "is-portrait" : "is-landscape"}">${art(s, portrait ? "2:3" : "16:9", "h-art")}<div class="h-scrim-b"></div>${heroInfo(b, "left", ctx, false, k)}${car && b.ind ? dots(n, k) : ""}${mute}</section>`;
     }
     if (layout === "Billboard") {
       const rating = b.rate ? `<span class="h-rating">U/A 13+</span>` : "", centre = b.align === "center";

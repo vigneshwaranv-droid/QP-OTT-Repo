@@ -2,6 +2,20 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.8.0 — 22 Dec 2026
+
+- **Client Studio: three new hero styles on every device.** These are Styles 6–8 in the hero's style dropdown.
+  - **Style 6 · Thumbnail strip (Hotstar-like).**
+    - Large artwork with a full-width Watch button and a watchlist button.
+    - A strip of small thumbnails to jump between titles.
+    - On phones the strip sits under the button; on web and TV it sits at the bottom right.
+  - **Style 7 · Match card (FanCode-like).** A sports hero built in code, with no title artwork.
+    - Shows team crests in the team colours, the scores, the tournament, and the live status or start time.
+    - Each Type changes what it shows: Live shows the score and Watch live; Upcoming shows the start time and Remind me; other types show the final result and Watch highlights.
+    - The fixtures are made-up demo data.
+  - **Style 8 · Cinematic (Apple TV-like).** Edge-to-edge artwork with quiet, left-aligned text, a white pill Watch button and page dots in the centre.
+  - All three styles work with the Show switches and with Blend into page.
+
 ## 1.7.3 — 21 Dec 2026
 
 - **Client Studio:** the client's logo now sits at the top left of the builder, in place of the colour square. The builder uses the logo for dark backgrounds, or the light one if that's the only one uploaded. Until a logo is added, it shows the Quickplay flame with the client's name.
