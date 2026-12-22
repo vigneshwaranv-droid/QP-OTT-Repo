@@ -558,3 +558,36 @@ body.resizing .screen { pointer-events: none; }
 .mc-dots i { width: 6px; height: 6px; border-radius: 3px; background: #8e93a0; }
 .mc-dots i.on { width: 20px; background: var(--qp-color-brand-primary-default); }
 .is-blend.hero-glass .gs-glow { opacity: .55; }
+
+/* notes: counts on the canvas and in layers only while the Notes tab is open (like Figma comments) */
+#vBuild:not(.notes-on) .screen .blk.has-notes::before, #vBuild:not(.notes-on) .ly small.ly-note { display: none; }
+.rtabs button i.dot { min-width: 0; width: 7px; height: 7px; padding: 0; border-radius: 50%; }
+
+/* ================= Top 10: wide cards and ranked list */
+.t10-wide .c-card { overflow: hidden; }
+.t10w-n { position: absolute; left: 6px; bottom: -6px; z-index: 2; font-family: var(--qp-type-display-lg-family), Manrope, sans-serif; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: -.06em; color: var(--qp-color-text-primary); text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.t10-wide .c-card::after { content: ""; position: absolute; inset: 40% 0 0; z-index: 1; background: linear-gradient(0deg, rgba(0,0,0,.65), transparent); }
+.dev-web .t10w-n { font-size: 84px; } .dev-tv .t10w-n { font-size: 110px; }
+.rail-track.is-t10list { gap: var(--qp-space-lg); }
+.t10-col { flex: none; width: 86%; max-width: 380px; display: grid; gap: 12px; }
+.dev-web .t10-col { width: 400px; max-width: none; } .dev-tv .t10-col { width: 520px; max-width: none; }
+.t10-row { display: grid; grid-template-columns: 34px 112px minmax(0,1fr); align-items: center; gap: 12px; }
+.dev-web .t10-row { grid-template-columns: 44px 150px minmax(0,1fr); } .dev-tv .t10-row { grid-template-columns: 60px 200px minmax(0,1fr); }
+.t10-n { font-family: var(--qp-type-display-lg-family), Manrope, sans-serif; font-weight: 900; font-size: 34px; line-height: 1; letter-spacing: -.04em; text-align: center; color: var(--qp-color-text-primary); }
+.dev-web .t10-n { font-size: 44px; } .dev-tv .t10-n { font-size: 58px; }
+.t10-th { position: relative; width: 100%; aspect-ratio: 16 / 9; height: auto; overflow: hidden; }
+.t10-th .art { position: absolute; inset: 0; }
+.t10-txt { display: grid; gap: 3px; min-width: 0; }
+.t10-txt b { font-size: var(--qp-type-title-sm-size, 14px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--qp-color-text-primary); }
+.t10-txt span { font-size: 12px; color: var(--qp-color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ================= Genres: square cards and colour tiles */
+.g-below b { font-weight: 600; }
+.g-on { overflow: hidden; }
+.g-on::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(0deg, rgba(0,0,0,.75), transparent); }
+.g-on .g-name { position: absolute; left: 10px; right: 10px; bottom: 9px; z-index: 1; color: #fff; font-size: 15px; font-weight: 800; line-height: 1.15; }
+.dev-web .g-on .g-name, .dev-web .g-tile .g-name { font-size: 18px; } .dev-tv .g-on .g-name, .dev-tv .g-tile .g-name { font-size: 24px; }
+.g-tile { position: relative; overflow: hidden; background: var(--g); }
+.g-tile .g-name { position: absolute; left: 10px; top: 10px; right: 10px; z-index: 1; color: #fff; font-size: 15px; font-weight: 800; line-height: 1.15; }
+.g-cut { position: absolute; right: -14%; bottom: -6%; width: 62%; aspect-ratio: 1; transform: rotate(22deg); border-radius: 6px; overflow: hidden; box-shadow: -4px 6px 16px rgba(0,0,0,.35); }
+.g-cut .art { position: absolute; inset: 0; }

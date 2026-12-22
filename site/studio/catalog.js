@@ -34,7 +34,9 @@
     landscape: rail("Landscape rail", "16:9 cards", "tv", { type: "Landscape" }, { title: "Trending now" }),
     top10: rail("Top 10", "Ranked posters", "trophy", { type: "Top 10" }, { title: "Top 10 in India today", count: 10, seeAll: false }),
     square: rail("Square rail", "1:1 tiles", "grid", { type: "Square" }, { title: "Shows for kids" }),
-    circle: rail("Circles", "Genres, characters, stars", "kids", { type: "Circle" }, { title: "Browse by genre", seeAll: false }),
+    circle: (() => { const c = rail("Genres", "Genre tiles or circles", "kids", { type: "Circle" }, { title: "Browse by genre", seeAll: false });
+      c.content.splice(1, 0, { key: "genres", label: "Genres", type: "text", placeholder: "Action, Comedy, Drama", help: "Comma separated. Each name uses its genre image when there is one." });
+      return c; })(),
     live: rail("Live rail", "Channels and live events", "live", { type: "Live" }, { title: "Live now", tagText: "Live" }),
     matches: rail("Matches", "Upcoming and live fixtures", "trophy", { type: "Matches" }, { title: "Upcoming matches" }),
     shorts: rail("Shorts", "Vertical 9:16 clips", "shorts", { type: "Shorts" }, { title: "Shorts" }),
@@ -109,7 +111,10 @@
 
   // ---------------------------------------------------------------- styles (Style 1 for every component and device; more come from Figma)
   const S1 = (preset) => ({ mobile: [{ id: "s1", name: "Style 1", preset: preset.mobile || preset.all || {} }], tablet: [{ id: "s1", name: "Style 1", preset: preset.tablet || preset.all || {} }], web: [{ id: "s1", name: "Style 1", preset: preset.web || preset.all || {} }], tv: [{ id: "s1", name: "Style 1", preset: preset.tv || preset.all || {} }] });
-  const railStyle = (o) => S1({ all: { size: "S", titlePos: "None", header: "Default", tagPos: "top-right", tagEvery: "Some", top10Style: "Outline", play: false, progress: false, ...o } });
+  const RAIL_BASE = { size: "S", titlePos: "None", header: "Default", tagPos: "top-right", tagEvery: "Some", top10Style: "Outline", play: false, progress: false };
+  const railStyle = (o) => S1({ all: { ...RAIL_BASE, ...o } });
+  // the same numbered styles on every device
+  const everyDevice = (list) => { const l = list.map((x, i) => ({ id: "s" + (i + 1), name: "Style " + (i + 1), note: x[0], preset: { ...RAIL_BASE, ...x[1] } })); return { mobile: l, tablet: l, web: l, tv: l }; };
   const STYLES = {
     hero: {
       mobile: [
@@ -156,9 +161,21 @@
     cw: railStyle({ size: "R", titlePos: "Below", progress: true, play: true }),
     portrait: railStyle({}),
     landscape: railStyle({ size: "R", titlePos: "Below" }),
-    top10: railStyle({ top10Style: "Outline" }),
+    top10: everyDevice([
+      ["Outlined numbers", { top10Style: "Outline" }],
+      ["Solid numbers", { top10Style: "Solid" }],
+      ["Rank badge on the poster", { top10Style: "Label" }],
+      ["TOP 10 ribbon", { top10Style: "Corner" }],
+      ["Wide cards, number on the artwork", { top10Style: "Wide", size: "R" }],
+      ["Ranked list", { top10Style: "List" }],
+    ]),
     square: railStyle({ titlePos: "Below" }),
-    circle: railStyle({}),
+    circle: everyDevice([
+      ["Circles", { genreStyle: "Circle" }],
+      ["Square cards, name below", { genreStyle: "Square", size: "S" }],
+      ["Square cards, name on the image", { genreStyle: "On image", size: "S" }],
+      ["Colour tiles", { genreStyle: "Colour tile", size: "S" }],
+    ]),
     live: railStyle({ size: "R", titlePos: "Below", tagPos: "top-left", tagEvery: "All" }),
     matches: railStyle({ size: "R", titlePos: "Below", tagPos: "top-left" }),
     shorts: railStyle({}),

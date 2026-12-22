@@ -85,7 +85,7 @@
     return (artCache[key] = `url('data:image/svg+xml,${encodeURIComponent(svg)}')`);
   }
   // ---- uploaded images: a component's own images first (image n -> card n), then the shared library
-  const IMG = { byId: {}, library: [], bad: new Set(), defaults: [], useDefaults: true };
+  const IMG = { byId: {}, library: [], bad: new Set(), defaults: [], useDefaults: true, genres: {} };
   let CUR = null; // block being rendered
   const orient = (im) => (im.port && im.land ? "both" : im.w > im.h * 1.1 ? "land" : im.h > im.w * 1.1 ? "port" : "square");
   const isLand = (ratio) => ratio === "16:9" || ratio === "21:9" || ratio === "4:3";
@@ -133,7 +133,28 @@
     if (r === "9:16") return `width:var(--qp-size-card-2x3-${s}-width);height:calc(var(--qp-size-card-2x3-${s}-width) * 16 / 9)`;
     return `width:var(--qp-size-card-16x9-${s}-width);height:var(--qp-size-card-16x9-${s}-height)`;
   }
+  // genres: names come from the block; artwork is the block's own uploads, then the genre image library, then demo art
+  const GENRES = "Action, Comedy, Drama, Thriller & Suspense, Romance, Sci-Fi & Fantasy, Horror, Animation, Documentary, Music";
+  const GENRE_HUES = ["#e13300", "#1e3264", "#8d67ab", "#e8115b", "#148a08", "#509bf5", "#ba5d07", "#27856a", "#d84000", "#477d95"];
+  const genreList = (b) => String(b.genres || GENRES).split(",").map((x) => x.trim()).filter(Boolean);
+  function genreArt(name, k, ratio, cls = "") {
+    const own = CUR && (CUR.images || []).some((id) => IMG.byId[id]);
+    const key = String(name).toLowerCase().trim(), u = !own && (IMG.genres[key] || IMG.genres[key.replace(/\s+and\s+/g, " & ")] || IMG.genres[key.replace(/[^a-z0-9]/g, "")]);
+    return u ? `<div class="art is-photo ${cls}" style="background-image:url('${u.replace(/'/g, "%27")}')"></div>` : art(k, ratio, cls);
+  }
+  function genreCard(b, i) {
+    const names = genreList(b), name = names[i % names.length], k = b.seed + i, dims = cardSize("Square", b.size);
+    if (b.genreStyle === "Colour tile") return `<div class="c-item"><div class="c-card g-tile" style="${dims};--g:${GENRE_HUES[i % GENRE_HUES.length]}"><b class="g-name">${esc(name)}</b><div class="g-cut">${genreArt(name, k, "1:1")}</div></div></div>`;
+    if (b.genreStyle === "On image") return `<div class="c-item"><div class="c-card r-1x1 g-on" style="${dims}">${genreArt(name, k, "1:1")}<b class="g-name">${esc(name)}</b></div></div>`;
+    return `<div class="c-item"><div class="c-card r-1x1" style="${dims}">${genreArt(name, k, "1:1")}</div><div class="c-below g-below"><b>${esc(name)}</b></div></div>`;
+  }
   function card(b, i, ctx) {
+    if (b.type === "Circle" && b.genreStyle && b.genreStyle !== "Circle") return genreCard(b, i);
+    if (b.type === "Top 10" && b.top10Style === "Wide") { // 16:9 card with the rank set into the artwork
+      const k = b.seed + i, [t, sub] = titleOf(k, "16:9"), sz = b.size === "S" ? "R" : b.size;
+      const tg = b.tags && (b.tagEvery === "All" || i % 2 === 0) ? tag(b.tagText, b.tagPos) : "";
+      return `<div class="c-item t10-wide"><div class="c-card r-16x9" style="${cardSize("Landscape", sz)}">${art(k, "16:9")}<span class="t10w-n">${i + 1}</span>${tg}</div><div class="c-below"><b>${esc(t)}</b><span>${esc(sub)}</span></div></div>`;
+    }
     const type = b.type, k = b.seed + i, [t, sub] = titleOf(k, RATIO[type]);
     const size = type === "Feature" ? (b.size === "S" ? "L" : "XL") : type === "Big Portrait" ? (b.size === "S" ? "L" : "XL") : b.size;
     const dims = cardSize(type, size);
@@ -149,11 +170,11 @@
     if (type === "Branded") over += `<span class="c-brand">${esc(["Originals", "Studio 9", "Kids+", "Sports HQ", "Docu Club"][i % 5])}</span>`;
     const onTitle = (b.titlePos === "On card" || type === "Feature") && type !== "Circle" ? `<div class="c-on"><b>${esc(t)}</b>${type === "Feature" ? `<span>${esc(sub)} · New episodes every Friday</span>` : `<span>${esc(sub)}</span>`}</div>` : "";
     const artTitle = b.titlePos !== "On card" && type !== "Circle" && type !== "Feature" && type !== "Branded" && ratio !== "16:9" ? `<span class="art-title">${esc(t)}</span>` : "";
-    const below = b.titlePos === "Below" ? `<div class="c-below"><b>${esc(t)}</b>${type === "Continue Watching" ? `<span>S1 E${(i % 8) + 1} · ${[12, 24, 40, 8][i % 4]}m left</span>` : `<span>${esc(sub)}</span>`}</div>` : type === "Circle" ? `<div class="c-below center"><b>${esc(["Action", "Comedy", "Drama", "Kids", "Sports", "Thriller", "Romance", "Docu"][i % 8])}</b></div>` : "";
+    const below = b.titlePos === "Below" ? `<div class="c-below"><b>${esc(t)}</b>${type === "Continue Watching" ? `<span>S1 E${(i % 8) + 1} · ${[12, 24, 40, 8][i % 4]}m left</span>` : `<span>${esc(sub)}</span>`}</div>` : type === "Circle" ? `<div class="c-below center"><b>${esc(genreList(b)[i % genreList(b).length])}</b></div>` : "";
     let rank = "";
     if (type === "Top 10") rank = `<span class="rank r-${b.top10Style.toLowerCase()}">${i + 1}</span>`;
     const shape = type === "Circle" ? " is-circle" : "";
-    const cardHtml = `<div class="c-card${shape}${focus} r-${ratio.replace(":", "x")}" style="${dims}">${art(k, ratio, "", artTitle)}${type === "Top 10" && b.top10Style === "Corner" ? `<span class="c-corner">TOP<br>10</span>` : ""}${over}${onTitle}${type === "Top 10" && (b.top10Style === "Label") ? rank : ""}</div>`;
+    const cardHtml = `<div class="c-card${shape}${focus} r-${ratio.replace(":", "x")}" style="${dims}">${type === "Circle" ? genreArt(genreList(b)[i % genreList(b).length], k, ratio) : art(k, ratio, "", artTitle)}${type === "Top 10" && b.top10Style === "Corner" ? `<span class="c-corner">TOP<br>10</span>` : ""}${over}${onTitle}${type === "Top 10" && (b.top10Style === "Label") ? rank : ""}</div>`;
     if (type === "Top 10" && b.top10Style !== "Corner" && b.top10Style !== "Label") return `<div class="c-item top10 t10-${b.top10Style.toLowerCase()}" style="--ch:var(--qp-size-card-2x3-${size.toLowerCase()}-height)">${rank}<div>${cardHtml}${below}</div></div>`;
     return `<div class="c-item">${cardHtml}${below}</div>`;
   }
@@ -169,6 +190,11 @@
     return `<div class="rh"><h3>${esc(b.title)}</h3>${see}</div>`;
   }
   function rail(b, ctx) {
+    if (b.type === "Top 10" && b.top10Style === "List") { // ranked list: columns of three rows, swipe for more
+      const rows = Array.from({ length: b.count }, (_, i) => { const k = b.seed + i, [t, sub] = titleOf(k, "16:9"); return `<div class="t10-row"><span class="t10-n">${i + 1}</span><div class="c-card r-16x9 t10-th">${art(k, "16:9")}</div><div class="t10-txt"><b>${esc(t)}</b><span>${esc(sub)}</span></div></div>`; });
+      const cols = []; for (let i = 0; i < rows.length; i += 3) cols.push(`<div class="t10-col">${rows.slice(i, i + 3).join("")}</div>`);
+      return `<section class="b-rail">${railHeader(b)}<div class="rail-track is-t10list">${cols.join("")}</div></section>`;
+    }
     const items = Array.from({ length: b.count }, (_, i) => card(b, i, ctx)).join("");
     const arrows = ctx.device === "web" ? `<span class="rail-arrow left">${icon("chevronLeft")}</span><span class="rail-arrow right">${icon("chevron")}</span>` : "";
     return `<section class="b-rail">${railHeader(b)}<div class="rail-track ${b.type === "Top 10" ? "is-top10" : ""}">${items}${arrows}</div></section>`;

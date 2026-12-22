@@ -242,5 +242,217 @@
    "port": "/studio/defaults/pushpa-2-the-rule-2x3.webp",
    "land": "/studio/defaults/pushpa-2-the-rule-16x9.webp"
   }
+ ],
+ "genres": [
+  {
+   "name": "Action",
+   "img": "/studio/defaults/genres/action.webp",
+   "alt": [],
+   "aliases": [
+    "action"
+   ]
+  },
+  {
+   "name": "Action & War",
+   "img": "/studio/defaults/genres/action-war.webp",
+   "alt": [],
+   "aliases": [
+    "war",
+    "action and war"
+   ]
+  },
+  {
+   "name": "Adventure",
+   "img": "/studio/defaults/genres/adventure.webp",
+   "alt": [],
+   "aliases": []
+  },
+  {
+   "name": "Animation",
+   "img": "/studio/defaults/genres/animation.webp",
+   "alt": [],
+   "aliases": [
+    "animated",
+    "anime",
+    "cartoons"
+   ]
+  },
+  {
+   "name": "College Romance",
+   "img": "/studio/defaults/genres/college-romance.webp",
+   "alt": [],
+   "aliases": [
+    "youth"
+   ]
+  },
+  {
+   "name": "Comedy",
+   "img": "/studio/defaults/genres/comedy.webp",
+   "alt": [
+    "/studio/defaults/genres/comedy-2.webp"
+   ],
+   "aliases": [
+    "funny"
+   ]
+  },
+  {
+   "name": "Cricket",
+   "img": "/studio/defaults/genres/cricket.webp",
+   "alt": [],
+   "aliases": []
+  },
+  {
+   "name": "Documentary",
+   "img": "/studio/defaults/genres/documentary.webp",
+   "alt": [],
+   "aliases": [
+    "docu",
+    "documentaries"
+   ]
+  },
+  {
+   "name": "Drama",
+   "img": "/studio/defaults/genres/drama.webp",
+   "alt": [
+    "/studio/defaults/genres/drama-2.webp",
+    "/studio/defaults/genres/drama-3.webp"
+   ],
+   "aliases": [
+    "dramas"
+   ]
+  },
+  {
+   "name": "Erotica",
+   "img": "/studio/defaults/genres/erotica.webp",
+   "alt": [],
+   "aliases": []
+  },
+  {
+   "name": "Fantasy",
+   "img": "/studio/defaults/genres/fantasy.webp",
+   "alt": [],
+   "aliases": []
+  },
+  {
+   "name": "Football",
+   "img": "/studio/defaults/genres/football.webp",
+   "alt": [],
+   "aliases": [
+    "soccer"
+   ]
+  },
+  {
+   "name": "History & True Stories",
+   "img": "/studio/defaults/genres/history-true-stories.webp",
+   "alt": [],
+   "aliases": [
+    "history",
+    "true stories",
+    "biopic"
+   ]
+  },
+  {
+   "name": "Horror",
+   "img": "/studio/defaults/genres/horror.webp",
+   "alt": [],
+   "aliases": [
+    "scary"
+   ]
+  },
+  {
+   "name": "Lifestyle",
+   "img": "/studio/defaults/genres/lifestyle.webp",
+   "alt": [],
+   "aliases": []
+  },
+  {
+   "name": "Music",
+   "img": "/studio/defaults/genres/music.webp",
+   "alt": [],
+   "aliases": [
+    "musical",
+    "concerts"
+   ]
+  },
+  {
+   "name": "Mythology & Devotional",
+   "img": "/studio/defaults/genres/mythology-devotional.webp",
+   "alt": [],
+   "aliases": [
+    "mythology",
+    "devotional",
+    "mythological"
+   ]
+  },
+  {
+   "name": "Originals",
+   "img": "/studio/defaults/genres/originals.webp",
+   "alt": [],
+   "aliases": [
+    "original"
+   ]
+  },
+  {
+   "name": "Reality & Shows",
+   "img": "/studio/defaults/genres/reality-shows.webp",
+   "alt": [],
+   "aliases": [
+    "reality",
+    "reality shows",
+    "tv shows"
+   ]
+  },
+  {
+   "name": "Romance",
+   "img": "/studio/defaults/genres/romance.webp",
+   "alt": [],
+   "aliases": [
+    "romantic",
+    "love"
+   ]
+  },
+  {
+   "name": "Sci-Fi",
+   "img": "/studio/defaults/genres/sci-fi.webp",
+   "alt": [],
+   "aliases": [
+    "scifi",
+    "science fiction"
+   ]
+  },
+  {
+   "name": "Sci-Fi & Fantasy",
+   "img": "/studio/defaults/genres/sci-fi-fantasy.webp",
+   "alt": [],
+   "aliases": [
+    "sci-fi and fantasy"
+   ]
+  },
+  {
+   "name": "Tennis",
+   "img": "/studio/defaults/genres/tennis.webp",
+   "alt": [],
+   "aliases": []
+  },
+  {
+   "name": "Thriller & Suspense",
+   "img": "/studio/defaults/genres/thriller-suspense.webp",
+   "alt": [],
+   "aliases": [
+    "thriller",
+    "suspense",
+    "crime"
+   ]
+  },
+  {
+   "name": "UFC",
+   "img": "/studio/defaults/genres/ufc.webp",
+   "alt": [],
+   "aliases": [
+    "mma",
+    "fight",
+    "combat sports"
+   ]
+  }
  ]
 }

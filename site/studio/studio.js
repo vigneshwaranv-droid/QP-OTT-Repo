@@ -145,6 +145,8 @@
       const c = await (await fetch("/studio/defaults/catalog.json")).json();
       for (const t of c.titles) DEMO["demo:" + t.id] = { url: t.port, port: t.port, land: t.land, title: t.title, sub: [t.genres && t.genres[0], t.rating].filter(Boolean).join(" · "), description: t.description, genres: t.genres, rating: t.rating, w: 2, h: 3 };
       R.IMG.defaults = Object.keys(DEMO);
+      R.IMG.genres = {}; // genre image library: name and aliases → image
+      for (const g of c.genres || []) for (const n of [g.name, ...(g.aliases || [])]) R.IMG.genres[String(n).toLowerCase()] ??= g.img;
     } catch { R.IMG.defaults = []; }
   }
   function syncImages() { R.IMG.byId = { ...DEMO }; R.IMG.useDefaults = !D || D.brand.defaultArt !== "sample"; for (const [k, im] of Object.entries(D.images || {})) { R.IMG.byId[k] = { ...im, url: im.url || im.port || im.land }; if (!im.url) { probe(im.port); probe(im.land); } } R.IMG.library = D.library || []; }
@@ -534,7 +536,8 @@
   function renderRtabs() {
     const p = page(), open = p ? [...p.blocks, D.chrome.topbar, D.chrome.nav].reduce((n, x) => n + (x.notes || []).filter((q) => !q.done).length, 0) : 0;
     UI.rtab = UI.rtab || "design";
-    $("#rtabs").innerHTML = `<button class="${UI.rtab === "design" ? "on" : ""}" data-rtab="design">Design</button><button class="${UI.rtab === "notes" ? "on" : ""}" data-rtab="notes">Notes${open ? `<i>${open}</i>` : ""}</button>`;
+    $("#rtabs").innerHTML = `<button class="${UI.rtab === "design" ? "on" : ""}" data-rtab="design">Design</button><button class="${UI.rtab === "notes" ? "on" : ""}" data-rtab="notes" title="${open ? open + " open" : "No open notes"}">Notes${open ? `<i class="dot"></i>` : ""}</button>`;
+    $("#vBuild").classList.toggle("notes-on", UI.rtab === "notes"); // note counts show on the canvas and layers only on this tab
     $("#props").hidden = UI.rtab !== "design"; $("#notesPane").hidden = UI.rtab !== "notes";
     if (UI.rtab === "notes") renderNotes();
   }

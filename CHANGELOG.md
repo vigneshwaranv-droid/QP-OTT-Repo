@@ -2,6 +2,27 @@
 
 Newest first. Mirrors the Change Log page in the QP OTT Components Figma file. Every release is published together with QP Foundations.
 
+## 1.10.0 — 22 Dec 2026
+
+- **Notes behave like Figma comments.** The yellow note counts on the canvas and in Layers show only while the Notes tab is open. The tab itself shows a small dot when there are open notes.
+- **Top 10 rail: 6 styles on every device.**
+  1. Outlined numbers
+  2. Solid numbers
+  3. Rank badge on the poster
+  4. TOP 10 ribbon
+  5. Wide cards with the number on the artwork
+  6. Ranked list: columns of three rows, each with number, thumbnail, title and genre
+- **Genres** (previously "Circles"): 4 styles on every device.
+  1. Circles
+  2. Square cards with the name below
+  3. Square cards with the name on the image
+  4. Colour tiles
+  - A new *Genres* field sets the names, separated by commas.
+- **Genre image library.** 25 genres from Quickplay's own artwork, stored in `defaults/genres/` and listed in `catalog.json`.
+  - Genres: Action, Action & War, Adventure, Animation, College Romance, Comedy, Cricket, Documentary, Drama, Erotica, Fantasy, Football, History & True Stories, Horror, Lifestyle, Music, Mythology & Devotional, Originals, Reality & Shows, Romance, Sci-Fi, Sci-Fi & Fantasy, Tennis, Thriller & Suspense, UFC.
+  - Names are matched with common aliases, such as Thriller, Mythology or Soccer.
+  - Images the client uploads to the block still come first. Genres without an image fall back to the demo artwork.
+
 ## 1.9.0 — 22 Dec 2026
 
 - **Mobile hero Styles 6 and 7 rebuilt from the Figma style catalogue** (*QP OTT Screens → Mobile → Hero Carousel*). Tablet, web and TV keep their versions of these styles.
