@@ -159,7 +159,23 @@
     if (cs === "Tile") return `<div class="c-item cw-s5"><div class="cw-tile"><div class="c-card r-16x9 cw-th">${art(k, "16:9")}<span class="c-play">${icon("play")}</span></div><div class="cw-txt"><b>${esc(t)}</b><span>${ep}</span>${bar("sm")}<small>${left}</small></div></div></div>`;
     return "";
   }
+  // editorial, live and shorts styles beyond the basic card
+  const descOf = (k) => { const im = CUR && pickImg(CUR, k - (CUR.seed || 0), "16:9"); return (im && im.description) || "A gripping new story, handpicked by our editors for this week."; };
+  const CHANNELS = [["Quickplay News", "#d7263d"], ["Sports 1", "#1b998b"], ["Movies HD", "#5b5bed"], ["Kids Zone", "#f4a259"], ["Music Live", "#c03fd8"], ["Docu Plus", "#2e86de"]];
+  function extraCard(b, i, ctx) {
+    const k = b.seed + i, [t, sub] = titleOf(k, "16:9"), big = ctx.device === "web" || ctx.device === "tv";
+    const fs = b.featStyle, ls = b.liveStyle, ss = b.shortsStyle;
+    if (fs === "Split") return `<div class="c-item ft-split"><div class="c-card ft-card"><div class="ft-art">${art(k, "16:9")}</div><div class="ft-panel"><span class="ft-eye">Editor's pick</span><b>${esc(t)}</b><span class="ft-meta">${esc(sub)}</span><p>${esc(descOf(k))}</p><div class="ft-acts">${btn("Watch now", "primary", "play", big ? "md" : "sm")}${iconBtn("plus", "glass", big ? "md" : "sm")}</div></div></div></div>`;
+    if (fs === "Posters") return `<div class="c-item"><div class="c-card r-2x3" style="${cardSize("Portrait", b.size === "S" ? "L" : b.size)}">${art(k, "2:3")}${i % 2 === 0 ? tag("New Season", "top-left") : ""}<div class="c-on"><b>${esc(t)}</b><span>${esc(sub)}</span></div></div></div>`;
+    if (fs === "Preview") return `<div class="c-item ft-prev"><div class="c-card r-16x9" style="${cardSize("Landscape", b.size === "S" ? "L" : b.size)}">${art(k, "16:9")}<span class="ft-trailer">${icon("play")}Trailer</span><span class="ft-mute">${icon("mute")}</span><span class="c-progress"><i style="width:${[30, 55, 20, 70][i % 4]}%"></i></span></div><div class="ft-below"><div class="c-below"><b>${esc(t)}</b><span>${esc(sub)}</span></div><div class="ft-acts">${iconBtn("play", "secondary", "sm")}${iconBtn("plus", "glass", "sm")}</div></div></div>`;
+    if (fs === "Square") return `<div class="c-item"><div class="c-card r-1x1" style="${cardSize("Square", b.size === "S" ? "L" : b.size)}">${art(k, "1:1")}<div class="c-on"><b>${esc(t)}</b><span>${esc(sub)}</span></div></div></div>`;
+    if (ls === "Channels") { const [ch, c] = CHANNELS[i % CHANNELS.length]; return `<div class="c-item lv-ch"><div class="c-card r-16x9" style="${cardSize("Landscape", b.size)}"><div class="lv-logo" style="--c:${c}"><b>${esc(ch)}</b></div><span class="mc-live lv-tag"><i></i>LIVE</span></div><div class="c-below"><b>Now: ${esc(t)}</b><span>${["7:00", "7:30", "8:00", "6:45"][i % 4]} – ${["8:30", "9:00", "9:30", "8:15"][i % 4]} PM</span></div><span class="cw-bar sm"><i style="width:${[40, 65, 20, 80][i % 4]}%"></i></span></div>`; }
+    if (ls === "Now and next") { const [, nx] = titleOf(k + 7, "16:9"); const [t2] = titleOf(k + 7, "16:9"); return `<div class="c-item lv-nn"><div class="c-card r-16x9" style="${cardSize("Landscape", b.size)}">${art(k, "16:9")}${tag("Live", "top-left")}<span class="c-livetime">${["Ends in 42m", "Ends in 1h 10m", "Ends in 18m", "Ends in 55m"][i % 4]}</span></div><span class="cw-bar sm"><i style="width:${[40, 65, 20, 80][i % 4]}%"></i></span><div class="c-below"><b>${esc(t)}</b><span>Next: ${esc(t2)}</span></div></div>`; }
+    if (ss === "Creator") return `<div class="c-item sh-cr"><div class="c-card r-9x16" style="${cardSize("Shorts", b.size)}">${art(k, "9:16")}<span class="c-shorts">${icon("shorts")}</span><div class="sh-info"><span class="sh-views">${icon("eye")}${["1.2M", "856K", "2.4M", "320K", "4.1M"][i % 5]}</span><span class="sh-by"><i style="--c:${CHANNELS[i % CHANNELS.length][1]}"></i>${esc(["@quickplay", "@sportsdaily", "@cinemaclips", "@funnybone", "@musicbox"][i % 5])}</span></div></div></div>`;
+    return "";
+  }
   function card(b, i, ctx) {
+    if (b.featStyle || b.liveStyle || b.shortsStyle) { const x = extraCard(b, i, ctx); if (x) return x; }
     if (b.type === "Continue Watching" && b.cwStyle && b.cwStyle !== "Classic") return cwCard(b, i);
     if (b.type === "Circle" && b.genreStyle && b.genreStyle !== "Circle") return genreCard(b, i);
     if (b.type === "Top 10" && b.top10Style === "Wide") { // 16:9 card with the rank set into the artwork
