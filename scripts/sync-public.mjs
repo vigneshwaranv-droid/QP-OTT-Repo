@@ -1,4 +1,5 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,4 +19,12 @@ await cp(path.join(site, "studio"), path.join(pub, "studio"), {
 });
 for (const asset of ["logo.png", "favicon-32.png", "favicon-64.png", "apple-touch-icon.png"]) {
   await cp(path.join(site, asset), path.join(pub, asset));
+}
+
+// Editor scripts written in TypeScript (lib/studio) are served as plain browser scripts.
+const typed = path.join(root, "..", "lib", "studio");
+for (const file of await readdir(typed)) {
+  if (!file.endsWith(".ts") || file.endsWith(".d.ts")) continue;
+  const code = stripTypeScriptTypes(await readFile(path.join(typed, file), "utf8"));
+  await writeFile(path.join(pub, "studio", file.replace(/\.ts$/, ".js")), code);
 }
