@@ -2,9 +2,9 @@
   "name": "qp-ott-repo",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=22.13" },
+  "engines": { "node": ">=20.9" },
   "scripts": {
-    "sync:public": "node scripts/sync-public.mjs",
+    "sync:public": "node scripts/sync-public.mjs && tsc -p lib/studio/tsconfig.json",
     "dev": "npm run sync:public && next dev",
     "build": "npm run sync:public && next build",
     "start": "next start",
