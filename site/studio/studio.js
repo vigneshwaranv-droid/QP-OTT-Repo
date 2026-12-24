@@ -25,6 +25,10 @@
 
   // ================================================================== state
   let ME = null, CLIENTS = [], D = null, REV = 0, VIEW_ONLY = false;
+  // Inside the platform shell the Next.js app owns sign in, the client list and brand setup (React). This builder only
+  // asks the shell to move there; opened on its own it still shows its own screens.
+  const EMBEDDED = (() => { try { return window.parent !== window; } catch { return false; } })();
+  const parentNav = (to, id) => window.parent.postMessage({ type: "qp-studio-nav", to, id }, location.origin);
   const UI = { view: "", device: "mobile", orientation: "portrait", mode: "dark", zoom: "fit", pageId: null, selected: null, menuOpen: false, step: 0, pPage: null, pDevice: "mobile", pMode: "dark", spDevice: "mobile" };
   const DEFAULT_BRAND = () => ({ colors: { primary: "#5b5bf6", secondary: "#ff6b35", bgDark: "", bgLight: "" }, palette: [], logoDark: null, logoLight: null, fonts: { heading: { source: "google", family: "Manrope" }, body: { source: "google", family: "Inter" } }, radius: "Soft", buttons: "Rounded", treatment: "static", modes: "both", defaultMode: "dark" });
   const page = () => (D && (D.pages.find((p) => p.id === UI.pageId) || D.pages[0])) || null;
@@ -197,7 +201,7 @@
       REV = r.rev; D.updatedAt = r.updatedAt; D.updatedBy = r.updatedBy; setSave("saved");
     } catch (e) {
       if (e.status === 409) { setSave("conflict"); conflict(e.data); }
-      else if (e.status === 401) { setSave("error"); toast("Your session ended. Sign in again; your changes are kept in this tab."); showLogin(); }
+      else if (e.status === 401) { setSave("error"); toast("Your session ended. Sign in again; your changes are kept in this tab."); showLogin(); } // stays in the builder so unsaved edits in this tab survive
       else { setSave("error"); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 5000); if (e.status === 413) toast(e.message); }
     } finally { saving = false; if (again) { again = false; saveNow(); } }
   }
@@ -239,13 +243,13 @@
   async function route() {
     const m = /^#\/c\/([\w]+)(?:\/(brand|present))?/.exec(location.hash);
     if (VIEW_ONLY) return showPresent();
-    if (!ME) return showLogin();
-    if (!m) { D = null; return showClients(); }
+    if (!ME) return EMBEDDED ? parentNav("login") : showLogin();
+    if (!m) { D = null; return EMBEDDED ? parentNav("clients") : showClients(); }
     if (!D || D.id !== m[1]) {
       try { const r = await api("client", { id: m[1] }); D = r.doc; REV = r.rev; normalise(); snap = JSON.stringify(D); hist.past = []; hist.future = []; syncImages(); loadFonts(D.brand); setSave("saved"); UI.mode = D.brand.defaultMode || "dark"; UI.pageId = null; UI.selected = null; UI.ltab = null; }
-      catch (e) { toast(e.message); location.hash = "#/"; return; }
+      catch (e) { toast(e.message); if (EMBEDDED) parentNav("clients"); else location.hash = "#/"; return; }
     }
-    if (m[2] === "brand") return showSetup();
+    if (m[2] === "brand") return EMBEDDED ? parentNav("brand", m[1]) : showSetup();
     if (m[2] === "present") return showPresent();
     showBuild();
   }
@@ -438,29 +442,85 @@
   function showBuild() { show("build"); if (!modesAllowed().includes(UI.mode)) UI.mode = modesAllowed()[0]; renderBuild(); }
   function renderBuild() { renderLtabs(); renderTop(); renderPages(); renderLibrary(); renderLayers(); renderProps(); renderImgLib(); renderCanvas(); }
   const refresh = () => { renderLtabs(); renderTop(); renderPages(); renderLayers(); renderProps(); renderImgLib(); renderCanvas(); };
+  const RAIL_IC = {
+    pages: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    components: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M17 13.5v7M13.5 17h7"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/>',
+    images: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5L6 20"/>',
+  };
   function renderLtabs() {
     if (!UI.ltab) UI.ltab = D.pages.length ? "components" : "pages";
     const p = page(), n = { pages: D.pages.length, components: Object.values(K.COMPONENTS).filter((c) => !c.app).length, layers: p ? p.blocks.length : 0, images: (D.library || []).length };
     const lab = { pages: "Pages", components: "Components", layers: "Layers", images: "Images" };
-    $("#ltabs").innerHTML = Object.keys(lab).map((k) => `<button class="${UI.ltab === k ? "on" : ""}" data-ltab="${k}" role="tab" aria-selected="${UI.ltab === k}" title="${lab[k]} (${n[k]})">${lab[k]}</button>`).join("");
+    const open = UI.lopen !== false;
+    $("#ltabs").innerHTML = Object.keys(lab).map((k) => `<button class="${UI.ltab === k && open ? "on" : ""}" data-ltab="${k}" role="tab" aria-selected="${UI.ltab === k}" aria-label="${lab[k]}" title="${lab[k]} (${n[k]})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RAIL_IC[k]}</svg></button>`).join("");
     $$("[data-lpanel]").forEach((x) => (x.hidden = x.dataset.lpanel !== UI.ltab));
+    $("#work").classList.toggle("l-closed", !open);
+    $("#lTitle").textContent = lab[UI.ltab]; $("#lCount").textContent = n[UI.ltab];
+    $("#lSearchBox").hidden = UI.ltab === "images";
+    $("#lSearch").placeholder = { pages: "Search pages", components: "Search components", layers: "Search layers" }[UI.ltab] || "Search";
   }
   function renderTop() {
     const lg = D.brand.logoDark || D.brand.logoLight; // the studio is dark, so prefer the logo made for dark backgrounds
     $("#clientChip").title = D.name;
     $("#clientChip").innerHTML = lg ? `<img class="cc-logo" src="${esc(lg)}" alt="${esc(D.name)}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))">` : `<img class="cc-qp" src="/logo.png" alt=""><b>${esc(D.name)}</b>`;
     $("#deviceSeg").innerHTML = Object.keys(DEV).map((k) => `<button class="${UI.device === k ? "on" : ""}" data-device="${k}">${devIcon(k)}<span>${DEV[k].label}</span></button>`).join("");
-    $("#oriBtn").hidden = UI.device !== "tablet" && UI.device !== "mobile"; $("#oriBtn").textContent = UI.orientation === "portrait" ? "Portrait" : "Landscape";
+    { const turns = UI.device === "tablet" || UI.device === "mobile", ob = $("#oriBtn"); ob.disabled = !turns; ob.textContent = orientationOf(UI.device, UI.orientation) === "portrait" ? "Portrait" : "Landscape"; ob.title = turns ? "Rotate the screen" : DEV[UI.device].label + " is landscape only"; } // always there, so nothing shifts when the device changes
     const modes = modesAllowed(); $$("#appearSeg button").forEach((b) => { b.classList.toggle("on", b.dataset.v === UI.mode); b.hidden = !modes.includes(b.dataset.v); });
     $("#undoBtn").disabled = !hist.past.length; $("#redoBtn").disabled = !hist.future.length;
   }
-  const newPageMenu = (big) => `<button class="np-blank" data-newpage="blank">${icon("plus")}<span><b>Blank page</b><small>Start from scratch and add components</small></span></button>` + K.TEMPLATE_GROUPS.map(([g, items]) => `<div class="np-g">${esc(g)}</div><div class="np-items${big ? " big" : ""}">${items.map(([k, l]) => `<button data-newpage="${k}">${icon(K.PAGE_ICONS[k] || "grid")}<span>${esc(l)}</span></button>`).join("")}</div>`).join("");
+  // ---- wireframe skeletons: a tiny, label-free sketch of each component, so the side panels read like a layout
+  const SK = (() => {
+    const l = (w, c = "") => `<u class="sk-l${c ? " " + c : ""}" style="width:${w}%"></u>`, pill = (w) => `<u class="sk-pill"${w ? ` style="width:${w}%"` : ""}></u>`;
+    const cards = (n, c, inner = "") => `<span class="sk-row">${`<b class="sk-c ${c}">${inner}</b>`.repeat(n)}</span>`;
+    const rail = (n, c, inner) => l(36, "h") + cards(n, c, inner);
+    const ep = (n) => Array.from({ length: n }, () => `<span class="sk-ep"><b class="sk-c l"></b><span>${l(82)}${l(54)}</span></span>`).join("");
+    const M = {
+      hero: `<b class="sk-art"></b><span class="sk-end">${l(58, "h")}${l(38)}${pill(34)}</span>`,
+      cw: l(36, "h") + cards(3, "l", '<i class="sk-bar"></i>'), portrait: rail(4, "p"), landscape: rail(3, "l"), top10: l(36, "h") + cards(4, "p", "<em></em>"),
+      square: rail(4, "s"), circle: rail(5, "o"), live: l(36, "h") + cards(3, "l", '<s class="sk-live"></s>'),
+      matches: l(36, "h") + `<span class="sk-row">${'<b class="sk-c m"><i class="sk-dot"></i><i class="sk-dot"></i></b>'.repeat(2)}</span>`,
+      shorts: rail(4, "v"), feature: l(36, "h") + cards(1, "w") + l(50), branded: l(36, "h") + cards(4, "s"),
+      chips: `<span class="sk-row">${'<u class="sk-pill chip"></u>'.repeat(4)}</span>`,
+      banner: `<b class="sk-ban">${l(52, "h")}${l(34)}${pill(24)}</b>`,
+      grid: `<span class="sk-grid">${'<b class="sk-c p"></b>'.repeat(6)}</span>`,
+      search: `<span class="sk-search"><i class="sk-dot"></i>${l(40)}</span>`,
+      detail: cards(1, "w") + l(60, "h") + l(40) + `<span class="sk-row">${pill()}${pill()}</span>`,
+      player: `<b class="sk-c w play"><i class="sk-play"></i><i class="sk-seek"></i></b>`,
+      episodes: l(30, "h") + ep(2), heading: l(52, "h") + l(34),
+      form: '<u class="sk-in"></u>'.repeat(3) + `<u class="sk-btn"></u>`, buttons: '<u class="sk-btn"></u><u class="sk-btn ghost"></u>', spacer: '<u class="sk-space"></u>',
+      profile: `<span class="sk-ep"><b class="sk-c o"></b><span>${l(60, "h")}${l(40)}</span></span>`,
+      list: `<span class="sk-li">${l(52)}<i class="sk-chev"></i></span>`.repeat(3),
+      plans: `<span class="sk-row">${'<b class="sk-c q"></b>'.repeat(2)}</span>`,
+      onboarding: cards(1, "w") + `<u class="sk-dots"></u><u class="sk-btn"></u>`,
+      choices: `<span class="sk-grid g4">${'<b class="sk-c o"></b>'.repeat(8)}</span>`,
+    };
+    return (k) => `<span class="sk k-${k}">${M[k] || M.heading}</span>`;
+  })();
+  // a whole page as a miniature sketch: shared top bar, its components stacked, shared navigation
+  const pageThumb = (kinds, chrome = true) => `<span class="pt">${chrome ? '<span class="pt-top"><u class="a"></u><u></u><u></u></span>' : ""}<span class="pt-in${chrome ? "" : " bare"}">${kinds.slice(0, 7).map(SK).join("") || '<span class="pt-empty"></span>'}</span>${chrome ? '<span class="pt-nav"><u class="on"></u><u></u><u></u><u></u></span>' : ""}</span>`;
+  const blankBtn = `<button class="np-blank" data-newpage="blank">${icon("plus")}<span><b>Blank page</b><small>Start from scratch and add components</small></span></button>`;
+  const newPageMenu = (big) => blankBtn + K.TEMPLATE_GROUPS.map(([g, items]) => `<div class="np-g">${esc(g)}</div>` + (big
+    ? `<div class="np-items big">${items.map(([k, l]) => `<button data-newpage="${k}">${icon(K.PAGE_ICONS[k] || "grid")}<span>${esc(l)}</span></button>`).join("")}</div>`
+    : `<div class="np-items cards">${items.map(([k, l]) => { const t = K.TEMPLATES[k]; return `<button data-newpage="${k}" title="${esc(l)}">${pageThumb(t.blocks.map((b) => b.kind), t.chrome !== "none")}<span class="np-l">${esc(l)}</span></button>`; }).join("")}</div>`)).join("");
   function renderPages() {
     $("#newMenu").innerHTML = UI.menuOpen ? newPageMenu() : ""; $("#newMenu").hidden = !UI.menuOpen;
-    $("#pageList").innerHTML = (D.pages.length ? "" : `<p class="muted small">No pages yet. Use + New page to start from a blank page or a template.</p>`) + D.pages.map((p) => `<button class="pg${page() && p.id === page().id ? " on" : ""}" data-page="${p.id}">${icon(K.PAGE_ICONS[p.kind] || "grid")}<span>${esc(p.name)}</span>${p.inNav ? '<i class="nav-dot" title="In navigation"></i>' : ""}<small>${p.blocks.length}</small></button>`).join("");
+    $("#pageList").innerHTML = (D.pages.length ? "" : `<p class="muted small lp-empty">No pages yet. Use + New page to start from a blank page or a template.</p>`) + D.pages.map((p) => `<button class="pg${page() && p.id === page().id ? " on" : ""}" data-page="${p.id}" title="${esc(p.name)}">${pageThumb(p.blocks.map((b) => b.kind), p.chrome !== "none")}<span class="pg-n"><span class="pg-t">${icon(K.PAGE_ICONS[p.kind] || "grid")}<b>${esc(p.name)}</b>${p.inNav ? '<i class="nav-dot" title="In navigation"></i>' : ""}</span><small>${p.blocks.length} ${p.blocks.length === 1 ? "component" : "components"}</small></span></button>`).join("");
+    applySearch();
   }
   function renderLibrary() {
-    $("#library").innerHTML = K.GROUPS.map(([g, keys]) => `<div class="lib-g">${esc(g)}</div>` + keys.map((k) => { const d = K.COMPONENTS[k]; return `<button class="lib" data-add="${k}" draggable="true" title="Add ${esc(d.label)}">${icon(d.icon)}<span><b>${esc(d.label)}</b><small>${esc(d.hint)}</small></span>${icon("plus", "add")}</button>`; }).join("")).join("");
+    $("#library").innerHTML = K.GROUPS.map(([g, keys]) => `<div class="lib-g">${esc(g)}</div>` + keys.map((k) => { const d = K.COMPONENTS[k]; return `<button class="lib" data-add="${k}" draggable="true" title="Add ${esc(d.label)} · ${esc(d.hint)}"><span class="lib-th">${SK(k)}<i class="lib-plus">${icon("plus")}</i></span><span class="lib-n"><b>${esc(d.label)}</b></span></button>`; }).join("")).join("");
+    applySearch();
+  }
+  // the search box in the side panel filters whichever list is open; group headings hide when nothing under them matches
+  function applySearch() {
+    const q = (UI.q || "").trim().toLowerCase(), hit = (el) => !q || el.textContent.toLowerCase().includes(q);
+    $$("#pageList .pg, #layers .ly:not(.app-wide), #newMenu .np-blank, #newMenu .np-items > button, #library .lib").forEach((el) => (el.hidden = !hit(el)));
+    let head = null, any = false;
+    const close = () => { if (head) head.hidden = !!q && !any; };
+    for (const el of $("#library").children) { if (el.classList.contains("lib-g")) { close(); head = el; any = false; } else any ||= !el.hidden; }
+    close();
+    $$("#newMenu .np-items").forEach((g) => { const some = [...g.children].some((c) => !c.hidden); g.hidden = !some; if (g.previousElementSibling) g.previousElementSibling.hidden = !some; });
   }
   function renderLayers() {
     const p = page(); if (!p) { $("#layers").innerHTML = `<p class="muted">No page yet.</p>`; return; }
@@ -474,7 +534,7 @@
     if (!p) {
       const size = paint(screen, { pg: { id: "_none", name: "", blocks: [], chrome: "none" }, device: UI.device, orientation: UI.orientation, mode: UI.mode, selectable: true });
       screen.innerHTML = `<div class="app is-bare"><main class="app-main"><div class="start-app"><div class="sa-head">${icon("flame")}<b>Build ${esc(D.name)}'s app</b><span>Pick a starting point. Every component starts on Style 1 for each device.</span></div>${newPageMenu(true)}</div></main></div>`;
-      UI.size = size; fitTo($("#stage"), $("#frame"), screen, size, UI.zoom); positionOverlay(); return;
+      UI.size = size; refit(); renderBpBar(); return;
     }
     const key = p.id + UI.device + UI.orientation, prev = $("#screen .app-main"), same = prev && renderCanvas.key === key, st = same ? prev.scrollTop : 0;
     const samePage = prev && String(renderCanvas.key || "").startsWith(p.id);
@@ -482,6 +542,7 @@
     const side = {}; if (samePage) $$("#screen .blk[data-id]").forEach((el) => { const all = [...el.querySelectorAll("*")]; all.forEach((n, i) => { if (n.scrollLeft > 0) (side[el.dataset.id] ||= []).push([i, n.scrollLeft]); }); });
     const size = paint(screen, { pg: p, device: UI.device, orientation: UI.orientation, mode: UI.mode, selectable: true });
     renderCanvas.key = key; UI.size = size;
+    if (!same) { const f = $("#frame"); f.classList.remove("in"); void f.offsetWidth; f.classList.add("in"); }
     const main = $("#screen .app-main");
     if (main) {
       main.scrollTop = st;
@@ -491,8 +552,21 @@
       for (const [id, list] of Object.entries(side)) { const el = $(`#screen .blk[data-id="${id}"]`); if (!el) continue; const all = el.querySelectorAll("*"); for (const [i, x] of list) if (all[i]) all[i].scrollLeft = x; }
       main.addEventListener("scroll", onAppScroll, { passive: true }); onAppScroll.call(main);
     }
-    const s = fitTo($("#stage"), $("#frame"), screen, size, UI.zoom); $("#zoomLabel").textContent = Math.round(s * 100) + "%";
-    positionOverlay();
+    refit(); renderBpBar();
+    if (UI.flash) { const el = $(`#screen .blk[data-id="${UI.flash}"]`); if (el) el.classList.add("blk-in"); UI.flash = null; }
+  }
+  // fit or zoom the screen into the stage, and keep the readouts in step
+  function refit() {
+    if (UI.view !== "build" || !UI.size) return;
+    const s = fitTo($("#stage"), $("#frame"), $("#screen"), UI.size, UI.zoom); UI.scale = s;
+    $("#zoomLabel").textContent = Math.round(s * 100) + "%"; positionOverlay();
+  }
+  function zoomAnim() { const st = $("#stage"); st.classList.add("zooming"); clearTimeout(zoomAnim.t); zoomAnim.t = setTimeout(() => { st.classList.remove("zooming"); positionOverlay(); }, 380); }
+  // the bar above the screen shows its size; the device itself is chosen in the top bar
+  function renderBpBar() {
+    if (!UI.size) return;
+    const [W, H] = UI.size;
+    $("#bpMeta").innerHTML = `<b>${W}</b> × ${H}`;
   }
   function onAppScroll() { const app = this.closest(".app"); if (app) app.classList.toggle("is-scrolled", this.scrollTop > 40); positionOverlay(); }
   function positionOverlay() {
@@ -623,7 +697,7 @@
   function addBlock(kind, at) {
     if (!page()) { const np = { id: "p" + uid(), kind: "custom", name: uniqueName("Page 1"), inNav: false, blocks: [] }; D.pages.push(np); UI.pageId = np.id; }
     const p = page(), b = newBlock(kind), i = at != null ? at : UI.selected ? p.blocks.findIndex((x) => x.id === UI.selected) + 1 : p.blocks.length;
-    p.blocks.splice(i, 0, b); UI.selected = b.id; commit(); refresh();
+    p.blocks.splice(i, 0, b); UI.selected = b.id; UI.flash = b.id; commit(); refresh();
     requestAnimationFrame(() => { const el = $(`#screen .blk[data-id="${b.id}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(positionOverlay, 400); });
     toast(`${K.COMPONENTS[kind].label} added`);
   }
@@ -762,7 +836,7 @@
     const t = e.target.closest("button, [data-sel], [data-open], [data-go], .pg, label.sw, [data-img-act], [data-lib-add]") || e.target;
     if (t.dataset.dlg) { const cb = dlgCb; if (t.dataset.dlg !== "create") closeDialog(); if (cb) await cb(t.dataset.dlg); if (t.dataset.dlg === "create") closeDialog(); return; }
     if (t.id === "dlg") return closeDialog();
-    if (t.hasAttribute && t.hasAttribute("data-go-clients")) { location.hash = "#/"; return; }
+    if (t.hasAttribute && t.hasAttribute("data-go-clients")) { if (EMBEDDED) parentNav("clients"); else location.hash = "#/"; return; }
     // clients
     if (t.id === "newClientBtn" || t.id === "newClientCard" || e.target.closest("#newClientCard")) return newClientDialog();
     if (t.id === "logoutBtn") { await api("logout", { method: "POST" }).catch(() => {}); ME = null; D = null; return showLogin(); }
@@ -809,13 +883,14 @@
     if (t.dataset.device) { UI.device = t.dataset.device; UI.zoom = "fit"; renderCanvas.key = ""; refresh(); return; }
     if (t.id === "oriBtn") { UI.orientation = UI.orientation === "portrait" ? "landscape" : "portrait"; refresh(); return; }
     if (t.closest && t.closest("#appearSeg") && t.dataset.v) { UI.mode = t.dataset.v; refresh(); return; }
-    if (t.id === "brandBtn") { UI.step = 0; location.hash = `#/c/${D.id}/brand`; return; }
+    if (t.id === "brandBtn") { UI.step = 0; if (EMBEDDED) parentNav("brand", D.id); else location.hash = `#/c/${D.id}/brand`; return; }
     if (t.id === "presentBtn") { UI.pPage = page() ? page().id : null; UI.pDevice = UI.device; UI.pMode = UI.mode; location.hash = `#/c/${D.id}/present`; return; }
     if (t.id === "shareBtn") return shareDialog(D.id);
     if (t.id === "undoBtn") return undo();
     if (t.id === "redoBtn") return redo();
-    if (t.id === "zoomBtn") { const z = ["fit", "0.5", "0.75", "1"]; UI.zoom = z[(z.indexOf(UI.zoom) + 1) % z.length]; renderCanvas(); return; }
-    if (t.dataset.ltab) { UI.ltab = t.dataset.ltab; renderLtabs(); return; }
+    if (t.id === "zoomBtn") { UI.zoom = "fit"; zoomAnim(); refit(); return; }
+    if (t.id === "zoomIn" || t.id === "zoomOut") { const st = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2], cur = UI.scale || 1; UI.zoom = String(t.id === "zoomIn" ? st.find((x) => x > cur + 0.01) || 2 : [...st].reverse().find((x) => x < cur - 0.01) || 0.25); zoomAnim(); refit(); return; }
+    if (t.dataset.ltab) { UI.lopen = UI.ltab === t.dataset.ltab && UI.lopen !== false ? false : true; UI.ltab = t.dataset.ltab; UI.q = ""; $("#lSearch").value = ""; renderLtabs(); applySearch(); return; }
     if (t.id === "newPage") { UI.menuOpen = !UI.menuOpen; renderPages(); return; }
     if (t.dataset.newpage) return addPage(t.dataset.newpage);
     if (UI.menuOpen && !e.target.closest("#newMenu")) { UI.menuOpen = false; renderPages(); }
@@ -859,6 +934,7 @@
   });
   document.addEventListener("input", (e) => {
     const t = e.target;
+    if (t.id === "lSearch") { UI.q = t.value; applySearch(); return; }
     if (t.dataset.dname != null) { D.name = t.value; scheduleSave(); renderSetupPreview(); return; }
     if (t.dataset.numGrp) { const g = t.dataset.numGrp, n = Number(t.value); if (Number.isNaN(n)) return; D.brand[g] = { ...(D.brand[g] || {}), [t.dataset.numK]: n }; scheduleSave(); renderSetupPreview(); return; }
     if (t.dataset.palVal != null) { const i = Number(t.dataset.palVal); D.brand.palette[i].value = t.value; const sm = t.parentNode.querySelector("small"); if (sm) sm.textContent = t.value; scheduleSave(); return; }
@@ -916,17 +992,41 @@
     if (e.key === "Escape") { UI.selected = null; refresh(); }
   });
   // drag: library → screen/layers, reorder layers, files → component
-  let drag = null;
-  document.addEventListener("dragstart", (e) => { const lib = e.target.closest("[data-add]"), ly = e.target.closest(".ly"); drag = lib ? { add: lib.dataset.add } : ly ? { move: Number(ly.dataset.idx) } : null; if (drag) e.dataTransfer.setData("text/plain", "x"); });
-  document.addEventListener("dragover", (e) => {
-    const files = [...(e.dataTransfer?.types || [])].includes("Files"), ly = e.target.closest(".ly"), blk = e.target.closest("#screen .blk");
-    $$(".drop-before, .drop-files").forEach((x) => x.classList.remove("drop-before", "drop-files"));
-    if (files && (blk || e.target.closest("#imgLibSec"))) { e.preventDefault(); (blk || $("#imgLibSec")).classList.add("drop-files"); return; }
-    if (drag && (ly || blk || e.target.closest("#stage") || e.target.closest("#layers"))) { e.preventDefault(); (ly || blk) && (ly || blk).classList.add("drop-before"); }
+  let drag = null, dropAt = null;
+  const dropLine = () => { let l = $("#dropLine"); if (!l) { l = document.createElement("div"); l.id = "dropLine"; l.className = "drop-line"; l.hidden = true; $("#stage").appendChild(l); } return l; };
+  const clearDrop = () => { $$(".drop-before, .drop-after, .drop-files").forEach((x) => x.classList.remove("drop-before", "drop-after", "drop-files")); const l = $("#dropLine"); if (l) l.hidden = true; dropAt = null; };
+  const endDrag = () => { drag = null; clearDrop(); document.body.classList.remove("dragging"); $$(".is-dragging").forEach((x) => x.classList.remove("is-dragging")); };
+  document.addEventListener("dragstart", (e) => {
+    const lib = e.target.closest("[data-add]"), ly = e.target.closest(".ly");
+    drag = lib ? { add: lib.dataset.add } : ly ? { move: Number(ly.dataset.idx) } : null; if (!drag) return;
+    e.dataTransfer.setData("text/plain", "x"); e.dataTransfer.effectAllowed = lib ? "copy" : "move";
+    const src = lib || ly; src.classList.add("is-dragging");
+    // a floating card follows the pointer: the component's sketch, or the layer row
+    const g = document.createElement("div"); g.className = "drag-ghost"; g.innerHTML = lib ? `<span class="dg-th">${lib.querySelector(".lib-th .sk")?.outerHTML || ""}</span><b>${lib.querySelector(".lib-n b")?.textContent || ""}</b>` : `<b>${ly.querySelector(".ly-name")?.textContent || "Component"}</b>`;
+    document.body.appendChild(g); e.dataTransfer.setDragImage(g, 24, 24); setTimeout(() => g.remove(), 0);
+    setTimeout(() => document.body.classList.add("dragging"), 0);
   });
+  document.addEventListener("dragover", (e) => {
+    const files = [...(e.dataTransfer?.types || [])].includes("Files"), ly = e.target.closest(".ly:not(.app-wide)"), blk = e.target.closest("#screen .blk");
+    clearDrop();
+    if (files && (blk || e.target.closest("#imgLibSec"))) { e.preventDefault(); (blk || $("#imgLibSec")).classList.add("drop-files"); return; }
+    if (!drag || !(ly || blk || e.target.closest("#stage") || e.target.closest("#layers"))) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = drag.add ? "copy" : "move";
+    const p = page(), el = ly || blk;
+    if (!p || !el) { if (p && e.target.closest("#stage")) { dropAt = p.blocks.length; const last = $$("#screen .blk").pop(); if (last) placeLine(last, true); } return; }
+    const r = el.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2, i = ly ? Number(ly.dataset.idx) : p.blocks.findIndex((b) => b.id === el.dataset.id);
+    dropAt = i + (after ? 1 : 0);
+    if (ly) ly.classList.add(after ? "drop-after" : "drop-before"); else placeLine(el, after);
+  });
+  // the line on the canvas that shows where the component will land
+  function placeLine(el, after) {
+    const st = $("#stage").getBoundingClientRect(), r = el.getBoundingClientRect(), main = el.closest(".app-main")?.getBoundingClientRect() || r, l = dropLine();
+    const y = Math.min(main.bottom - 2, Math.max(main.top, after ? r.bottom : r.top));
+    Object.assign(l.style, { left: main.left - st.left + $("#stage").scrollLeft + "px", width: main.width + "px", top: y - st.top + $("#stage").scrollTop + "px" }); l.hidden = false;
+  }
   document.addEventListener("drop", (e) => {
-    $$(".drop-before, .drop-files").forEach((x) => x.classList.remove("drop-before", "drop-files"));
-    const files = e.dataTransfer?.files, blk = e.target.closest("#screen .blk"), ly = e.target.closest(".ly");
+    const at0 = dropAt; clearDrop();
+    const files = e.dataTransfer?.files, blk = e.target.closest("#screen .blk");
     if (files && files.length && UI.view === "build") {
       e.preventDefault();
       if (e.target.closest("#imgLibSec")) return uploadImages(files, "library");
@@ -934,12 +1034,12 @@
       return;
     }
     if (!drag) return; e.preventDefault();
-    if (!page()) { if (drag.add) addBlock(drag.add); drag = null; return; }
-    const p = page(); let at = ly ? Number(ly.dataset.idx) : blk ? p.blocks.findIndex((b) => b.id === blk.dataset.id) : p.blocks.length;
-    if (drag.add) addBlock(drag.add, at); else if (drag.move != null) { const [m] = p.blocks.splice(drag.move, 1); if (drag.move < at) at -= 1; p.blocks.splice(at, 0, m); UI.selected = m.id; commit(); refresh(); }
-    drag = null;
+    if (!page()) { if (drag.add) addBlock(drag.add); endDrag(); return; }
+    const p = page(); let at = at0 != null ? at0 : p.blocks.length;
+    if (drag.add) addBlock(drag.add, at); else if (drag.move != null) { const [m] = p.blocks.splice(drag.move, 1); if (drag.move < at) at -= 1; p.blocks.splice(at, 0, m); UI.selected = m.id; UI.flash = m.id; commit(); refresh(); }
+    endDrag();
   });
-  document.addEventListener("dragend", () => { drag = null; });
+  document.addEventListener("dragend", endDrag);
   // resizable side panes (widths remembered on this computer)
   (function panes() {
     const work = $("#vBuild .work"), get = (k, d) => { try { return Number(localStorage.getItem("qp-studio-" + k)) || d; } catch { return d; } };
@@ -953,13 +1053,64 @@
   })();
   window.addEventListener("resize", () => rerenderScreens());
   $("#stage").addEventListener("scroll", positionOverlay);
+  $("#stage").addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey) || UI.view !== "build") return; e.preventDefault(); const z = Math.min(2, Math.max(0.25, (UI.scale || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); UI.zoom = String(Math.round(z * 100) / 100); refit(); }, { passive: false });
+  // panels folding or being dragged wider change the stage size: keep the screen fitted as it moves
+  new ResizeObserver(() => { if (UI.view === "build" && !document.body.classList.contains("resizing")) refit(); }).observe($("#stage"));
+
+
+  // ---- dropdowns: the browser's own list is replaced by a dark menu that matches the rest of the studio
+  (function dropdowns() {
+    let menu = null, cur = null, hl = -1, items = [];
+    const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    const close = () => { if (menu) menu.remove(); if (cur) cur.removeAttribute("aria-expanded"); menu = cur = null; hl = -1; items = []; };
+    const mark = (i, scroll = true) => { items.forEach((x, k) => x.classList.toggle("hl", k === i)); hl = i; if (scroll && items[i]) items[i].scrollIntoView({ block: "nearest" }); };
+    const pick = (i) => { const s = cur, o = items[i] && s.options[items[i].dataset.i]; if (!o || o.disabled) return; close(); s.selectedIndex = o.index; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); s.focus(); };
+    function open(s) {
+      close(); cur = s; s.setAttribute("aria-expanded", "true");
+      const m = document.createElement("div"); m.className = "cs-menu"; m.setAttribute("role", "listbox");
+      const add = (o) => { const d = document.createElement("div"); d.className = "cs-opt" + (o.selected ? " on" : "") + (o.disabled ? " dis" : ""); d.dataset.i = o.index; d.setAttribute("role", "option"); d.innerHTML = `<span></span>${o.selected ? CHECK : ""}`; d.firstChild.textContent = o.textContent; items.push(d); return d; };
+      for (const c of s.children) {
+        if (c.tagName === "OPTGROUP") { const g = document.createElement("div"); g.className = "cs-grp"; g.textContent = c.label; m.append(g); for (const o of c.children) m.append(add(o)); }
+        else if (c.tagName === "OPTION") m.append(add(c));
+      }
+      document.body.append(m); menu = m;
+      const r = s.getBoundingClientRect();
+      m.style.minWidth = Math.max(r.width, 200) + "px"; m.style.maxWidth = Math.min(380, innerWidth - 16) + "px"; m.style.width = "max-content"; m.style.maxHeight = "340px";
+      const w = m.offsetWidth, h = Math.min(m.scrollHeight, 340);
+      m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+      const below = innerHeight - r.bottom - 12, up = r.top - 12, flip = below < h && up > below;
+      m.style.top = (flip ? Math.max(8, r.top - 6 - h) : r.bottom + 6) + "px"; m.classList.toggle("up", flip);
+      mark(Math.max(0, items.findIndex((x) => x.classList.contains("on"))));
+    }
+    document.addEventListener("mousedown", (e) => {
+      const s = e.target.closest && e.target.closest("select");
+      if (s && !s.multiple && !s.disabled) { e.preventDefault(); s.focus(); cur === s ? close() : open(s); return; }
+      if (menu && !e.target.closest(".cs-menu")) close();
+    }, true);
+    document.addEventListener("click", (e) => { const o = e.target.closest && e.target.closest(".cs-opt"); if (o && menu) pick(items.indexOf(o)); });
+    document.addEventListener("mouseover", (e) => { const o = e.target.closest && e.target.closest(".cs-opt"); if (o && menu) mark(items.indexOf(o), false); });
+    document.addEventListener("keydown", (e) => {
+      if (menu) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); mark(Math.min(items.length - 1, Math.max(0, hl + (e.key === "ArrowDown" ? 1 : -1)))); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); pick(hl); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); const s = cur; close(); s.focus(); }
+        else if (e.key === "Tab") close();
+        return;
+      }
+      const s = e.target;
+      if (s && s.tagName === "SELECT" && !s.multiple && !s.disabled && [" ", "Enter", "ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(s); }
+    }, true);
+    window.addEventListener("resize", close);
+    document.addEventListener("scroll", (e) => { if (menu && !(e.target.nodeType === 1 && e.target.closest(".cs-menu"))) close(); }, true);
+  })();
 
   // ================================================================== boot
   (async function boot() {
     const v = /^\/studio\/v\/([\w-]+)/.exec(location.pathname);
-    if (v) {
+    const viewToken = (v && v[1]) || new URLSearchParams(location.search).get("viewToken");
+    if (viewToken && /^[\w-]+$/.test(viewToken)) {
       VIEW_ONLY = true; await loadDemo();
-      try { const r = await api("view", { query: { t: v[1] } }); D = r.doc; normalise(); syncImages(); loadFonts(D.brand); document.title = `${D.name} · App preview`; UI.pMode = D.brand.defaultMode || "dark"; UI.pDevice = innerWidth < 700 ? "mobile" : "mobile"; showPresent(); }
+      try { const r = await api("view", { query: { t: viewToken } }); D = r.doc; normalise(); syncImages(); loadFonts(D.brand); document.title = `${D.name} · App preview`; UI.pMode = D.brand.defaultMode || "dark"; UI.pDevice = innerWidth < 700 ? "mobile" : "mobile"; showPresent(); }
       catch (e) { document.body.innerHTML = `<div class="dead-link"><img src="/logo.png" alt=""><h1>This link isn't active</h1><p>Ask your Quickplay contact for a new one.</p></div>`; }
       return;
     }

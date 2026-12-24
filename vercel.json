@@ -1,12 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": "site",
+  "framework": "nextjs",
   "headers": [
     {
-      "source": "/previews/(.*)",
+      "source": "/_legacy/previews/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -15,7 +12,7 @@
       ]
     },
     {
-      "source": "/data.json",
+      "source": "/_legacy/data.json",
       "headers": [
         {
           "key": "Cache-Control",
@@ -24,7 +21,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.(js|css|html)",
+      "source": "/_legacy/(.*)\\.(js|css|html)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -33,7 +30,7 @@
       ]
     },
     {
-      "source": "/",
+      "source": "/_legacy/",
       "headers": [
         {
           "key": "Cache-Control",
@@ -57,12 +54,6 @@
           "value": "no-referrer"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/studio/v/:token",
-      "destination": "/studio/index.html"
     }
   ]
 }

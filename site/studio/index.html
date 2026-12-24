@@ -33,7 +33,7 @@
 <!-- clients -->
 <section class="view v-clients" id="vClients" hidden>
   <header class="bar">
-    <a class="brand" href="/studio/"><img src="/logo.png" alt=""><span><b>Client Studio</b><small>Quickplay</small></span></a>
+    <a class="brand" href="index.html"><img src="/logo.png" alt=""><span><b>Client Studio</b><small>Quickplay</small></span></a>
     <div class="bar-mid"><input type="search" id="clientSearch" placeholder="Search clients" class="search-in"></div>
     <div class="bar-end"><span class="who" id="whoName"></span><button class="btn ghost" id="logoutBtn">Sign out</button><button class="btn primary" id="newClientBtn">+ New client</button></div>
   </header>
@@ -66,8 +66,6 @@
     <div class="client-chip" id="clientChip"></div>
     <div class="bar-mid">
       <div class="seg dev" id="deviceSeg" role="group" aria-label="Device"></div>
-      <button class="btn ghost sm" id="oriBtn" hidden>Portrait</button>
-      <div class="seg sm" id="appearSeg" role="group" aria-label="Appearance"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
     </div>
     <div class="bar-end">
       <span class="save-state" data-save-state></span>
@@ -78,24 +76,43 @@
       <button class="btn primary" id="presentBtn">Present</button>
     </div>
   </header>
-  <div class="work">
-    <aside class="pane left">
-      <div class="ltabs" id="ltabs" role="tablist"></div>
-      <div class="lpanel" data-lpanel="pages">
-        <div class="sec-h"><h2>Pages</h2><button class="btn ghost sm" id="newPage">+ New page</button></div>
-        <div id="newMenu" class="new-menu" hidden></div>
-        <div id="pageList" class="pages"></div>
+  <div class="work" id="work">
+    <nav class="rail" id="ltabs" role="tablist" aria-label="Library"></nav>
+    <aside class="pane left" id="leftPane">
+      <div class="lhead">
+        <div class="lh-t"><h2 id="lTitle">Pages</h2><span class="lh-n" id="lCount"></span></div>
+        <label class="lsearch" id="lSearchBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg><input type="search" id="lSearch" placeholder="Search" autocomplete="off" spellcheck="false"></label>
       </div>
-      <div class="lpanel" data-lpanel="components" hidden><p class="muted small">Click to add below the selected component, or drag onto the screen.</p><div id="library" class="library"></div></div>
-      <div class="lpanel" data-lpanel="layers" hidden><div id="layers" class="layers"></div><p class="muted small" style="margin-top:10px">Drag to reorder. The top bar and navigation are shared by every page.</p></div>
-      <div class="lpanel" data-lpanel="images" id="imgLibSec" hidden><div id="imgLib"></div></div>
+      <div class="lbody">
+        <div class="lpanel" data-lpanel="pages">
+          <div class="sec-h"><h2>All pages</h2><button class="btn ghost sm" id="newPage">+ New page</button></div>
+          <div id="newMenu" class="new-menu" hidden></div>
+          <div id="pageList" class="pages"></div>
+        </div>
+        <div class="lpanel" data-lpanel="components" hidden><p class="muted small lp-hint">Click to add below the selected component, or drag onto the screen.</p><div id="library" class="library"></div></div>
+        <div class="lpanel" data-lpanel="layers" hidden><div id="layers" class="layers"></div><p class="muted small lp-hint" style="margin-top:10px">Drag to reorder. The top bar and navigation are shared by every page.</p></div>
+        <div class="lpanel" data-lpanel="images" id="imgLibSec" hidden><div id="imgLib"></div></div>
+      </div>
     </aside>
     <div class="resizer" data-resize="left" title="Drag to resize"></div>
-    <main class="stage" id="stage">
-      <div class="frame" id="frame"><div id="screen" class="screen"></div></div>
-      <div id="selbox" class="selbox" hidden><span id="selname"></span></div>
-      <div class="zoom"><button class="btn ghost sm" id="zoomBtn">Zoom <b id="zoomLabel">100%</b></button></div>
-    </main>
+    <div class="canvas-col">
+      <div class="bp-bar" id="bpBar">
+        <div class="seg sm" id="appearSeg" role="group" aria-label="Appearance"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+        <div class="bp-end">
+          <span class="bp-size" id="bpMeta" title="Screen size in px"></span>
+          <button class="btn ghost sm ori" id="oriBtn" title="Rotate the screen">Portrait</button>
+          <div class="bp-zoom" role="group" aria-label="Zoom">
+            <button class="zb" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+            <button class="zl" id="zoomBtn" title="Fit to screen">Zoom <b id="zoomLabel">100%</b></button>
+            <button class="zb" id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12M12 6v12"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <main class="stage" id="stage">
+        <div class="frame" id="frame"><div id="screen" class="screen"></div></div>
+        <div id="selbox" class="selbox" hidden><span id="selname"></span></div>
+      </main>
+    </div>
     <div class="resizer" data-resize="right" title="Drag to resize"></div>
     <aside class="pane right"><div class="rtabs" id="rtabs"></div><div id="props"></div><div id="notesPane" hidden></div></aside>
   </div>

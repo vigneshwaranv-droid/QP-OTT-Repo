@@ -9,9 +9,11 @@ The **Quickplay OTT design system** in code form: the tokens, styles and compone
 
 Figma is the source of truth. Everything in this repo is exported from it and rebuilt with `scripts/build.py`.
 
-**Documentation site:** https://qp-ott-repo.vercel.app — `site/` is a static docs site (foundations, components with previews, token reference, changelog) that re-themes live by brand, appearance, device and treatment. It deploys to Vercel with no build step (`vercel.json` serves `site/`), and every push to `main` redeploys it automatically. Preview locally with `python3 -m http.server -d site`.
+**Web app:** https://qp-ott-repo.vercel.app — the application shell uses Next.js App Router, TypeScript, Tailwind CSS, and GSAP. Run `npm install`, then `npm run dev` from the repository root. `npm run build` prepares the existing site assets and builds the Next.js app for Vercel.
 
-**Client Studio:** https://qp-ott-repo.vercel.app/studio/ is for Quickplay managers, PMs and sales, and needs the team password. For each new client, set up their brand: logo, colours, fonts and shape. Then build their app from templates and components, choosing each component's style separately for mobile, tablet, web and TV. Everything autosaves to a shared cloud database (Upstash Redis via `api/studio.js`). Each client can have a view-only link. To set up, add Upstash Redis to the Vercel project and set `TEAM_PASSWORD` in Environment Variables.
+The docs, App Builder, and Client Studio are mounted from `site/` inside the Next.js shell to preserve their existing behavior during the migration. `npm run sync:public` copies the legacy static assets into the ignored `public/` build directory. New shell UI uses Tailwind; the legacy application screens still use their existing styles and scripts and can be migrated incrementally.
+
+**Client Studio:** https://qp-ott-repo.vercel.app/studio/ is for Quickplay managers, PMs and sales, and needs the team password. For each new client, set up their brand: logo, colours, fonts and shape. Then build their app from templates and components, choosing each component's style separately for mobile, tablet, web and TV. Everything autosaves to a shared cloud database (Upstash Redis through the Next.js `/api/studio` route). Each client can have a view-only link. To set up, add Upstash Redis to the Vercel project and set `TEAM_PASSWORD` in Environment Variables.
 
 **Demo artwork:** `site/studio/defaults/catalog.json` lists the Quickplay demo catalogue (title, description, rating, genres, plus `port` 2:3 and `land` 16:9 WebP files in the same folder). To add a title, put `<slug>-2x3.webp` (600×900) and `<slug>-16x9.webp` (1600×900) there and add an entry to the list.
 
@@ -79,11 +81,16 @@ components/
   README.md      Index of every Figma page with counts
   pages/*.md     Per page: each component, its variant axes and properties, usage notes, Figma links
   inventory.json Machine-readable inventory (names, keys, node ids, properties, descriptions)
-site/            Static documentation site (index.html, app.js, app.css, data.json, previews/, css/)
+app/             Next.js App Router routes and API handlers
+components/      Design-system docs and reusable UI components
+lib/             Client Studio Redis handler
+site/            Existing docs, builder and studio assets, copied to public/ at build time
+public/          Generated static assets (ignored; created by scripts/sync-public.mjs)
 figma-export/    Raw JSON pulled from the Figma files (input to the build)
 scripts/build.py      Rebuilds tokens/, styles/ and components/ from figma-export/
 scripts/build_site.py Rebuilds site/data.json and site/css/ from the above
-vercel.json      Vercel config: serves site/ as a static deployment
+scripts/sync-public.mjs Copies site assets into public/ for the Next.js app
+vercel.json      Vercel config for the Next.js deployment
 CHANGELOG.md
 ```
 
