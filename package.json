@@ -2,6 +2,7 @@
   "name": "qp-ott-repo",
   "version": "1.0.0",
   "private": true,
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "sync:public": "node scripts/sync-public.mjs",
     "dev": "npm run sync:public && next dev",
