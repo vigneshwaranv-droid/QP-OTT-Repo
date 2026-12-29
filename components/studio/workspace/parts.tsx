@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
 import { cn } from "../../../lib/utils";
 import { useWorkspace } from "./store";
 
@@ -8,6 +9,11 @@ import { useWorkspace } from "./store";
 export function RIcon({ name, className }: { name: string; className?: string }) {
   const { R } = useWorkspace();
   return <span aria-hidden className={cn("inline-grid size-4 shrink-0 place-items-center [&_svg]:size-full [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:1.75]", className)} dangerouslySetInnerHTML={{ __html: R.icon(name) }} />;
+}
+
+/** The highlight behind the active option of a segmented control. It glides between options that share an `id`. */
+export function ActivePill({ id }: { id: string }) {
+  return <motion.span layoutId={id} aria-hidden className="absolute inset-0 rounded-[6px] bg-s5" transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.8 }} />;
 }
 
 export function Seg<T extends string | number | boolean>({
@@ -23,6 +29,7 @@ export function Seg<T extends string | number | boolean>({
   label: string;
   className?: string;
 }) {
+  const pill = React.useId();
   return (
     <div role="radiogroup" aria-label={label} className={cn("inline-flex h-8 shrink-0 rounded-ctl border border-line bg-s1 p-0.5", className)}>
       {options.map((o) => {
@@ -35,11 +42,12 @@ export function Seg<T extends string | number | boolean>({
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              "min-w-[64px] flex-1 rounded-[6px] px-2.5 text-[13px] transition-colors duration-150 ease-qp outline-none focus-visible:outline-2 focus-visible:outline-accent",
-              on ? "bg-s5 font-medium text-fg" : "text-fg-2 hover:text-fg",
+              "relative min-w-[64px] flex-1 rounded-[6px] px-2.5 text-[13px] transition-colors duration-150 ease-qp outline-none focus-visible:outline-2 focus-visible:outline-accent",
+              on ? "font-medium text-fg" : "text-fg-2 hover:text-fg",
             )}
           >
-            {o.label}
+            {on && <ActivePill id={pill} />}
+            <span className="relative">{o.label}</span>
           </button>
         );
       })}

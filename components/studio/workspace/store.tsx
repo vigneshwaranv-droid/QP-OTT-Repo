@@ -14,11 +14,14 @@ import {
   type WorkDoc,
   chromeOf,
   clone,
+  duplicatePage,
   ensureChrome,
+  ensureFlows,
   makePage,
   modesAllowed,
   newBlock,
   placeNewPage,
+  removePage,
 } from "../../../lib/workspace/model";
 import type { ScreenHost } from "./screen-frame";
 
@@ -26,6 +29,12 @@ export type LeftTab = "flows" | "pages" | "components" | "layers";
 export type Picker = null | "component" | "page";
 export type UI = {
   view: "design" | "sitemap";
+  /** the Sitemap shows either the page structure or the prototype connections */
+  sitemap: "structure" | "prototype";
+  /** Page Design shows every device side by side; `device` is the one being edited */
+  allDevices: boolean;
+  /** how much larger than "all of them fit" the side-by-side screens are */
+  allZoom: number;
   device: Device;
   orientation: Orientation;
   mode: Mode;
@@ -60,7 +69,9 @@ type Ctx = {
   setHost: (h: ScreenHost | null) => void;
   select: (id: string | null, opts?: { scroll?: boolean }) => void;
   goPage: (id: string) => void;
-  addPage: (kind: string) => void;
+  addPage: (kind: string, flowId?: string) => void;
+  copyPage: (id: string) => string | null;
+  deletePage: (id: string) => void;
   addBlock: (kind: string, at?: number) => void;
 };
 
@@ -107,6 +118,9 @@ export function WorkspaceProvider({
     const pageId = url?.get("page") ?? null;
     return {
       view: "design",
+      sitemap: "structure",
+      allDevices: saved.allDevices ?? true,
+      allZoom: 1,
       device: saved.device ?? "mobile",
       orientation: "portrait",
       mode: modesAllowed(doc).includes(saved.mode ?? "dark") ? saved.mode ?? "dark" : modesAllowed(doc)[0],
@@ -127,11 +141,11 @@ export function WorkspaceProvider({
   // remember a few view choices, and keep the open page in the address bar
   useEffect(() => {
     try {
-      localStorage.setItem(UI_KEY, JSON.stringify({ device: ui.device, mode: ui.mode, leftOpen: ui.leftOpen }));
+      localStorage.setItem(UI_KEY, JSON.stringify({ allDevices: ui.allDevices, device: ui.device, mode: ui.mode, leftOpen: ui.leftOpen }));
     } catch {
       /* private mode */
     }
-  }, [ui.device, ui.mode, ui.leftOpen]);
+  }, [ui.allDevices, ui.device, ui.mode, ui.leftOpen]);
   useEffect(() => {
     const url = new URL(window.location.href);
     if (ui.pageId) url.searchParams.set("page", ui.pageId);
@@ -210,16 +224,35 @@ export function WorkspaceProvider({
   const goPage = useCallback((id: string) => setUI({ pageId: id, selected: null, picker: null }), [setUI]);
 
   const addPage = useCallback(
-    (kind: string) => {
+    (kind: string, flowId?: string) => {
       const p = makePage(K, docRef.current, kind);
       commit((d) => {
+        const flow = flowId ? ensureFlows(d).find((f) => f.id === flowId) : undefined;
         d.pages.push(p);
-        placeNewPage(d, p, ui.pageId);
+        if (flow) flow.pageIds.push(p.id);
+        else placeNewPage(d, p, ui.pageId);
       });
       setUI({ pageId: p.id, selected: null, picker: null, leftTab: p.blocks.length ? "layers" : "components" });
       toast(p.blocks.length ? `${p.name} page added` : "Blank page added. Name it, then add components.");
     },
     [K, commit, setUI, toast, ui.pageId],
+  );
+
+  const copyPage = useCallback(
+    (id: string) => {
+      let copy: Page | null = null;
+      commit((d) => { copy = duplicatePage(d, id); });
+      return (copy as Page | null)?.id ?? null;
+    },
+    [commit],
+  );
+  const deletePage = useCallback(
+    (id: string) => {
+      const name = docRef.current.pages.find((p) => p.id === id)?.name;
+      commit((d) => removePage(d, id));
+      toast(`${name} deleted. Press Ctrl+Z to undo.`);
+    },
+    [commit, toast],
   );
 
   const addBlock = useCallback(
@@ -237,6 +270,7 @@ export function WorkspaceProvider({
           p = np;
           pid = np.id;
         }
+        if (kind === "splash" && !p.blocks.length) p.chrome = "none"; // a splash covers the app bars
         const i = at ?? (ui.selected && !ui.selected.startsWith("chrome:") ? p.blocks.findIndex((x) => x.id === ui.selected) + 1 : p.blocks.length);
         p.blocks.splice(Math.max(0, Math.min(i, p.blocks.length)), 0, clone(b));
       });
@@ -269,6 +303,8 @@ export function WorkspaceProvider({
     select,
     goPage,
     addPage,
+    copyPage,
+    deletePage,
     addBlock,
   };
   return <WorkspaceCtx.Provider value={value}>{children}</WorkspaceCtx.Provider>;

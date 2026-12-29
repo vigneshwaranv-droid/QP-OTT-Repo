@@ -19,7 +19,8 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 min-w-48 origin-top-right animate-menu-in rounded-card border border-line-strong bg-s2 p-1 text-sm text-fg shadow-[0_16px_40px_rgb(0_0_0/0.6)]",
+          "z-50 min-w-48 origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-card border border-line-strong bg-s2 p-1 text-sm text-fg shadow-[0_16px_40px_rgb(0_0_0/0.6)]",
+          "data-[state=open]:animate-menu-in data-[state=closed]:animate-menu-out",
           className,
         )}
         {...props}

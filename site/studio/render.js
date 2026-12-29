@@ -551,6 +551,12 @@
     return `<section class="b-profile pl-${(b.layout || "Row").toLowerCase()}">${av}<div class="pf-txt"><b>${esc(b.name)}</b><span>${esc(b.detail)}</span>${plan}</div>${b.edit ? (b.layout === "Centred" ? btn("Edit profile", "secondary", "edit", "sm") : iconBtn("edit", "glass")) : ""}</section>`;
   }
 
+  // the client's image or video over the whole screen; their logo until one is added
+  function splash(b, ctx) {
+    const m = b.media, url = m && m.url ? esc(m.url) : "", fit = b.splashFit === "contain" ? " is-fit" : "";
+    if (!url) return `<section class="b-splash"><div class="sp-logo">${logo(ctx.brand)}</div></section>`;
+    return `<section class="b-splash${fit}">${m.type === "video" ? `<video src="${url}" muted autoplay playsinline preload="auto"></video>` : `<img src="${url}" alt="">`}</section>`;
+  }
   function onboarding(b, ctx) {
     const dots = b.dots > 1 ? `<div class="ob-dots">${Array.from({ length: b.dots }, (_, k) => `<i class="${k === (b.active || 0) ? "on" : ""}"></i>`).join("")}</div>` : "";
     const acts = `<div class="ob-acts">${b.primary ? btn(b.primary, "primary", null, "lg") : ""}${b.secondary ? btn(b.secondary, b.layout === "Full bleed" || b.layout === "Poster wall" ? "glass" : "secondary", null, "lg") : ""}</div>`;
@@ -597,7 +603,7 @@
     return `<section class="b-buttons bl-${(b.layout || "Stacked").toLowerCase().replace(/ /g, "-")} ba-${(b.align || "Centre").toLowerCase()}">${items}</section>`;
   }
   function spacer(b) { return `<div class="b-spacer" style="height:${Number(b.height) || 24}px"></div>`; }
-  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, player, plans, heading, form, list, profile, onboarding, choices, buttons, spacer };
+  const RAW = { hero, rail, chips, banner, grid, search, detail, episodes, player, plans, heading, form, list, profile, splash, onboarding, choices, buttons, spacer };
   const wrap = (fn) => (b, ctx) => { CUR = b; try { return fn(b, ctx); } finally { CUR = null; } };
   const RENDER = Object.fromEntries(Object.entries(RAW).map(([k, fn]) => [k, wrap(fn)]));
   const register = (name, fn) => { RENDER[name] = wrap(fn); }; // for lib/studio/*.ts

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Bookmark, ChevronRight, Copy, ExternalLink, FileText, MoreHorizontal, Shuffle, Trash2, Workflow } from "lucide-react";
 import {
   type Block,
   type ContentField,
+  type Media,
   type Page,
   DEVICES,
   DEVICE_KEYS,
@@ -32,16 +33,20 @@ import {
 import { cn } from "../../../lib/utils";
 import { Button } from "../../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../../ui/dropdown-menu";
-import { FieldLabel, IconButton, RIcon, Row, Seg, Switch, inputCls, selectCls } from "./parts";
+import { ActivePill, FieldLabel, IconButton, RIcon, Row, Seg, Switch, inputCls, selectCls } from "./parts";
 import { ScreenFrame, type PaintOptions } from "./screen-frame";
 import { StylePicker, PageStylePicker } from "./style-picker";
 import { NotesPanel } from "./notes-panel";
 import { useWorkspace } from "./store";
+import { MediaField } from "./media-field";
 
 export function RightPanel() {
   const { ui, setUI, page, selected, doc, K } = useWorkspace();
   const notes = page ? openNotes([...page.blocks, ...(doc.chrome?.topbar ? [doc.chrome.topbar] : []), ...(doc.chrome?.nav ? [doc.chrome.nav] : [])]) : 0;
   void K;
+  const pill = useId();
+  // fade when the panel shows something else, not while its values are being edited
+  const showing = ui.rightTab === "notes" ? "notes" : !page ? "empty" : ui.picker === "component" && selected ? "styles" : ui.picker === "page" ? "page-styles" : (selected?.id ?? page.id);
   return (
     <aside aria-label="Style and properties" className="flex w-[320px] shrink-0 flex-col border-l border-line bg-canvas">
       <div className="p-4 pb-0">
@@ -52,14 +57,15 @@ export function RightPanel() {
               role="tab"
               aria-selected={ui.rightTab === t}
               onClick={() => setUI({ rightTab: t })}
-              className={cn("rounded-[6px] text-[13px] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-accent", ui.rightTab === t ? "bg-s5 font-medium text-fg" : "text-fg-2 hover:text-fg")}
+              className={cn("relative rounded-[6px] text-[13px] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-accent", ui.rightTab === t ? "font-medium text-fg" : "text-fg-2 hover:text-fg")}
             >
-              {t === "design" ? "Style & properties" : `Notes${notes ? ` ${notes}` : ""}`}
+              {ui.rightTab === t && <ActivePill id={pill} />}
+              <span className="relative">{t === "design" ? "Style & properties" : `Notes${notes ? ` ${notes}` : ""}`}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div key={showing} className="min-h-0 flex-1 animate-fade-in overflow-y-auto p-4">
         {ui.rightTab === "notes" ? (
           <NotesPanel />
         ) : !page ? (
@@ -218,7 +224,11 @@ function BlockProps() {
           return (
             <div key={f.key}>
               {head}
-              <Field f={f} b={b} values={values} preset={st.preset} onChange={(v) => edit((x) => setVal(x, f.key, v, ui.device, ui.scope))} onReset={() => edit((x) => { if (x.over?.[ui.device]) { delete x.over[ui.device]![f.key]; if (!Object.keys(x.over[ui.device]!).length) delete x.over[ui.device]; } })} />
+              <Field f={f} b={b} values={values} preset={st.preset} onChange={(v) => edit((x) => {
+                // the first image or video goes on every device, until one gets its own
+                const first = f.type === "media" && !x[f.key] && !overriddenOn(x, f.key).length;
+                setVal(x, f.key, v, ui.device, f.shared || first ? "all" : ui.scope);
+              })} onReset={() => edit((x) => { if (x.over?.[ui.device]) { delete x.over[ui.device]![f.key]; if (!Object.keys(x.over[ui.device]!).length) delete x.over[ui.device]; } })} />
             </div>
           );
         })}
@@ -283,6 +293,7 @@ function Field({ f, b, values, preset, onChange, onReset }: { f: ContentField; b
       </div>
     );
   }
+  if (f.type === "media") return <MediaField label={f.label} help={f.help} dot={dot} value={(val as Media | null) ?? null} onChange={(v) => onChange(v, true)} />;
   if (f.type === "toggle") {
     return (
       <Row label={f.label} hint={f.help}>

@@ -21,7 +21,7 @@ export function PopoverContent({ className, align = "start", sideOffset = 10, co
         collisionPadding={collisionPadding}
         className={cn(
           "z-50 w-[320px] origin-[var(--radix-popover-content-transform-origin)] rounded-[20px] border border-line-strong bg-s3 text-fg shadow-[0_24px_64px_rgb(0_0_0/0.65)] outline-none",
-          "data-[state=open]:animate-[pop-in_160ms_var(--ease-qp)] data-[state=closed]:animate-[pop-out_120ms_var(--ease-qp)]",
+          "data-[state=open]:animate-[pop-in_200ms_var(--ease-soft)] data-[state=closed]:animate-[pop-out_120ms_var(--ease-qp)_forwards]",
           className,
         )}
         {...props}

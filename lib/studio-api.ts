@@ -67,6 +67,26 @@ function toBase64(blob: Blob): Promise<string> {
   });
 }
 
+/** What a link points at, found by loading it. Null when it can't be shown. */
+export async function mediaTypeOf(url: string): Promise<"image" | "video" | null> {
+  const opens = (el: HTMLImageElement | HTMLVideoElement, event: string) =>
+    new Promise<boolean>((resolve) => {
+      const done = (ok: boolean) => { clearTimeout(t); resolve(ok); };
+      const t = setTimeout(() => done(false), 10000);
+      el.addEventListener(event, () => done(true), { once: true });
+      el.addEventListener("error", () => done(false), { once: true });
+      el.src = url;
+    });
+  if (await opens(new Image(), "load")) return "image";
+  const v = document.createElement("video");
+  v.muted = true;
+  v.preload = "metadata";
+  const ok = await opens(v, "loadedmetadata");
+  v.removeAttribute("src");
+  v.load();
+  return ok ? "video" : null;
+}
+
 /** Shrink a raster image before upload; SVG passes through untouched. */
 export async function downscale(file: File, max: number, type = "image/png", quality = 0.86) {
   if (file.type === "image/svg+xml") return { blob: file as Blob, type: file.type };

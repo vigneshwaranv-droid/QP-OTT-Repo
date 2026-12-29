@@ -8,14 +8,12 @@ import {
   type Page,
   blockLabel,
   chromeOf,
-  clone,
   eff,
   ensureFlows,
   flowsOf,
   movePageToFlow,
   styleFor,
   uid,
-  uniqueName,
 } from "../../../lib/workspace/model";
 import { cn } from "../../../lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../../ui/dropdown-menu";
@@ -29,11 +27,21 @@ const TABS: { key: LeftTab; label: string; icon: typeof Folder }[] = [
   { key: "layers", label: "Layers", icon: Layers },
 ];
 
+/** The width eases between the icon rail and the full panel; each keeps its own fixed width, so nothing reflows on the way. */
 export function LeftPanel() {
+  const { ui } = useWorkspace();
+  return (
+    <div className={cn("shrink-0 overflow-hidden border-r border-line bg-canvas transition-[width] duration-[240ms] ease-soft", ui.leftOpen ? "w-[248px]" : "w-16")}>
+      <LeftPanelContent key={ui.leftOpen ? "panel" : "rail"} />
+    </div>
+  );
+}
+
+function LeftPanelContent() {
   const { ui, setUI } = useWorkspace();
   if (!ui.leftOpen) {
     return (
-      <nav aria-label="Side panel" className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line bg-canvas py-3">
+      <nav aria-label="Side panel" className="flex h-full w-[63px] animate-fade-in flex-col items-center gap-1 py-3">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -50,7 +58,7 @@ export function LeftPanel() {
     );
   }
   return (
-    <aside aria-label="Side panel" className="flex w-[248px] shrink-0 flex-col border-r border-line bg-canvas">
+    <aside aria-label="Side panel" className="flex h-full w-[247px] animate-fade-in flex-col">
       <nav className="space-y-0.5 p-4 pb-3">
         {TABS.map((t) => (
           <button
@@ -65,7 +73,7 @@ export function LeftPanel() {
         ))}
       </nav>
       <div className="mx-4 h-px bg-line" />
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-6 pt-3">
+      <div key={ui.leftTab} className="min-h-0 flex-1 animate-fade-in overflow-y-auto px-2 pb-6 pt-3">
         {ui.leftTab === "flows" && <FlowsTab />}
         {ui.leftTab === "pages" && <PagesTab />}
         {ui.leftTab === "components" && <ComponentsTab />}
@@ -76,18 +84,18 @@ export function LeftPanel() {
 }
 
 // ------------------------------------------------------------------ new page menu (blank or a template)
-export function NewPageMenu({ children, align = "start" }: { children: React.ReactNode; align?: "start" | "end" | "center" }) {
+export function NewPageMenu({ children, align = "start", side = "right", flowId }: { children: React.ReactNode; align?: "start" | "end" | "center"; side?: "right" | "bottom"; /** adds the page to this flow */ flowId?: string }) {
   const { K, addPage } = useWorkspace();
   const [open, setOpen] = useState(false);
   const pick = (k: string) => {
     setOpen(false);
-    addPage(k);
+    addPage(k, flowId);
   };
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align={align} side="right" sideOffset={12} collisionPadding={16} className="z-50 max-h-[min(640px,80vh)] w-[300px] animate-menu-in overflow-y-auto rounded-card border border-line-strong bg-s2 p-2 shadow-[0_16px_40px_rgb(0_0_0/0.6)]">
+        <Popover.Content align={align} side={side} sideOffset={12} collisionPadding={16} className="z-50 max-h-[min(640px,80vh)] w-[300px] origin-[var(--radix-popover-content-transform-origin)] overflow-y-auto data-[state=open]:animate-menu-in data-[state=closed]:animate-menu-out rounded-card border border-line-strong bg-s2 p-2 shadow-[0_16px_40px_rgb(0_0_0/0.6)]">
           <button type="button" onClick={() => pick("blank")} className="flex w-full items-center gap-3 rounded-ctl p-2.5 text-left outline-none hover:bg-white/[0.06] focus-visible:bg-white/[0.06]">
             <span className="grid size-8 place-items-center rounded-ctl border border-dashed border-line-strong text-fg-2">
               <Plus className="size-4" />
@@ -118,30 +126,15 @@ export function NewPageMenu({ children, align = "start" }: { children: React.Rea
 
 // ------------------------------------------------------------------ pages, grouped by flow
 function PagesTab() {
-  const { doc, page, goPage, commit, toast } = useWorkspace();
+  const { doc, page, goPage, copyPage, deletePage } = useWorkspace();
   const [q, setQ] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const flows = flowsOf(doc);
   const match = (p: Page) => !q || p.name.toLowerCase().includes(q.toLowerCase());
 
   const dup = (p: Page) => {
-    const c2 = { ...clone(p), id: "p" + uid(), name: uniqueName(doc, p.name + " copy"), pageStyle: p.pageStyle };
-    c2.blocks.forEach((b) => (b.id = uid()));
-    commit((d) => {
-      d.pages.splice(d.pages.findIndex((x) => x.id === p.id) + 1, 0, c2);
-      if (d.flows?.length) {
-        const f = d.flows.find((x) => x.pageIds.includes(p.id));
-        if (f) f.pageIds.splice(f.pageIds.indexOf(p.id) + 1, 0, c2.id);
-      }
-    });
-    goPage(c2.id);
-  };
-  const del = (p: Page) => {
-    commit((d) => {
-      d.pages = d.pages.filter((x) => x.id !== p.id);
-      if (d.flows) for (const f of d.flows) f.pageIds = f.pageIds.filter((x) => x !== p.id);
-    });
-    toast(`${p.name} deleted. Press Ctrl+Z to undo.`);
+    const id = copyPage(p.id);
+    if (id) goPage(id);
   };
 
   return (
@@ -173,7 +166,7 @@ function PagesTab() {
               <Folder className="size-3.5" /> {f.name}
             </div>
             {pages.map((p) => (
-              <PageRow key={p.id} p={p} on={p.id === page?.id} renaming={renaming === p.id} setRenaming={setRenaming} onOpen={() => goPage(p.id)} onDup={() => dup(p)} onDel={() => del(p)} />
+              <PageRow key={p.id} p={p} on={p.id === page?.id} renaming={renaming === p.id} setRenaming={setRenaming} onOpen={() => goPage(p.id)} onDup={() => dup(p)} onDel={() => deletePage(p.id)} />
             ))}
           </div>
         );
@@ -303,7 +296,7 @@ function FlowsTab() {
             {f.id !== "_loose" && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" aria-label={`${f.name} options`} className="grid size-6 place-items-center rounded-[6px] text-fg-3 opacity-0 outline-none hover:bg-white/[0.08] hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100">
+                  <button type="button" aria-label={`${f.name} options`} className="grid size-6 place-items-center rounded-[6px] text-fg-3 opacity-0 outline-none transition-[opacity,color,background-color] hover:bg-white/[0.08] hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100">
                     <MoreHorizontal className="size-4" />
                   </button>
                 </DropdownMenuTrigger>
@@ -361,7 +354,7 @@ function ComponentsTab() {
                   <span className="block truncate text-[13px] text-fg">{d.label}</span>
                   <span className="block truncate text-xs text-fg-3">{d.hint}</span>
                 </span>
-                <Plus className="size-4 text-fg-3 opacity-0 group-hover:opacity-100" />
+                <Plus className="size-4 text-fg-3 opacity-0 transition-opacity group-hover:opacity-100" />
               </button>
             );
           })}

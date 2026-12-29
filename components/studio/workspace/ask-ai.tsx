@@ -43,14 +43,14 @@ export function AskAI() {
 
   return (
     <div className="pointer-events-none absolute bottom-6 right-6 z-30 flex flex-col items-end">
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="wait">
         {open ? (
           <motion.section
             key="panel"
             initial={{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Ask AI"
             className="pointer-events-auto w-[344px] rounded-panel border border-line-strong bg-s2 p-3 shadow-[0_20px_60px_rgb(0_0_0/0.7)]"
           >
@@ -94,8 +94,11 @@ export function AskAI() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => setOpen(true)}
-            className="pointer-events-auto flex h-12 items-center gap-2 rounded-full bg-fg px-5 text-sm font-medium text-canvas shadow-[0_12px_32px_rgb(0_0_0/0.5)] outline-none transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="pointer-events-auto flex h-12 items-center gap-2 rounded-full bg-fg px-5 text-sm font-medium text-canvas shadow-[0_12px_32px_rgb(0_0_0/0.5)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Sparkles className="size-4" /> Ask AI
           </motion.button>

@@ -98,7 +98,7 @@ export function ScreenFrame({
         onLoad={() => void attach()}
         tabIndex={opts.selectable ? 0 : -1}
         aria-hidden={opts.selectable ? undefined : true}
-        className={cn("absolute left-0 top-0 origin-top-left border-0 bg-transparent", !opts.selectable && "pointer-events-none")}
+        className={cn("absolute left-0 top-0 origin-top-left border-0 bg-transparent transition-opacity duration-300 ease-qp", host ? "opacity-100" : "opacity-0", !opts.selectable && "pointer-events-none")}
         style={{ width: W, height: H, transform: `scale(${scale})` }}
       />
     </div>

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Cloud, CloudOff, Eye, Monitor, Palette, PanelLeft, Redo2, Share, Smartphone, Tablet, Tv, Undo2, Loader2, Check, Copy } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronDown, Cloud, CloudOff, Columns3, Eye, Monitor, Palette, PanelLeft, Redo2, Share, Smartphone, Tablet, Tv, Undo2, Loader2, Check, Copy } from "lucide-react";
 import { api } from "../../../lib/studio-api";
 import { DEVICES, DEVICE_KEYS, type Device } from "../../../lib/workspace/model";
 import { cn } from "../../../lib/utils";
 import { Button } from "../../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../../ui/dropdown-menu";
-import { IconButton, Switch } from "./parts";
+import { ActivePill, IconButton, Switch } from "./parts";
 import { useWorkspace } from "./store";
 
 const DEVICE_ICON: Record<Device, typeof Smartphone> = { mobile: Smartphone, tablet: Tablet, web: Monitor, tv: Tv };
@@ -20,6 +21,7 @@ export function TopBar() {
   const { doc, ui, setUI, page, save, undo, redo, canUndo, canRedo, goPage } = useWorkspace();
   const router = useRouter();
   const [share, setShare] = useState(false);
+  const pill = useId();
   const primary = doc.brand.colors.primary || "#5b5bf6";
   const SaveIcon = save === "saved" ? Cloud : save === "error" || save === "conflict" ? CloudOff : Loader2;
 
@@ -70,34 +72,38 @@ export function TopBar() {
               role="tab"
               aria-selected={ui.view === v}
               onClick={() => setUI({ view: v })}
-              className={cn("rounded-[6px] px-3 text-[13px] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-accent", ui.view === v ? "bg-s5 font-medium text-fg" : "text-fg-2 hover:text-fg")}
+              className={cn("relative rounded-[6px] px-3 text-[13px] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-accent", ui.view === v ? "font-medium text-fg" : "text-fg-2 hover:text-fg")}
             >
-              {v === "sitemap" ? "Sitemap" : "Page Design"}
+              {ui.view === v && <ActivePill id={`${pill}-view`} />}
+              <span className="relative">{v === "sitemap" ? "Sitemap" : "Page Design"}</span>
             </button>
           ))}
         </div>
-        <div role="radiogroup" aria-label="Device" className={cn("flex h-9 rounded-ctl border border-line bg-s1 p-0.5", ui.view === "sitemap" && "opacity-40")}>
-          {DEVICE_KEYS.map((d) => {
-            const Icon = DEVICE_ICON[d];
+        <div role="radiogroup" aria-label="Device" className={cn("flex h-9 rounded-ctl border border-line bg-s1 p-0.5 transition-opacity duration-200 ease-qp", ui.view === "sitemap" && "opacity-40")}>
+          {(["all", ...DEVICE_KEYS] as const).map((d) => {
+            const Icon = d === "all" ? Columns3 : DEVICE_ICON[d];
+            const on = d === "all" ? ui.allDevices : !ui.allDevices && ui.device === d;
+            const name = d === "all" ? "All devices side by side" : DEVICES[d].label;
             return (
               <button
                 key={d}
                 role="radio"
-                aria-checked={ui.device === d}
-                aria-label={DEVICES[d].label}
-                title={DEVICES[d].label}
+                aria-checked={on}
+                aria-label={name}
+                title={name}
                 disabled={ui.view === "sitemap"}
-                onClick={() => setUI({ device: d, zoom: "fit" })}
-                className={cn("grid w-9 place-items-center rounded-[6px] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-accent [&_svg]:size-4", ui.device === d ? "bg-s5 text-fg" : "text-fg-3 hover:text-fg")}
+                onClick={() => setUI(d === "all" ? { allDevices: true, allZoom: 1 } : { allDevices: false, device: d, zoom: "fit" })}
+                className={cn("relative grid w-9 place-items-center rounded-[6px] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-accent [&_svg]:size-4", on ? "text-fg" : "text-fg-3 hover:text-fg")}
               >
-                <Icon />
+                {on && <ActivePill id={`${pill}-device`} />}
+                <Icon className="relative" />
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="flex min-w-0 items-center justify-end gap-1.5">
+      <div className="flex items-center justify-end gap-1.5">
         <span className={cn("mr-1 hidden items-center gap-1.5 text-[13px] lg:flex", save === "error" || save === "conflict" ? "text-danger" : "text-fg-3")} title={doc.updatedBy ? `Last edit by ${doc.updatedBy}` : undefined}>
           <SaveIcon className={cn("size-4", (save === "saving" || save === "unsaved") && "animate-spin")} />
           {SAVE_TEXT[save]}
@@ -109,8 +115,8 @@ export function TopBar() {
           <Redo2 />
         </IconButton>
         <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
-          <Link href={`/studio/c/${doc.id}/brand`}>
-            <Palette /> Brand
+          <Link href={`/studio/c/${doc.id}/brand`} aria-label="Brand" title="Brand">
+            <Palette /> <span className="hidden xl:inline">Brand</span>
           </Link>
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setShare(true)}>
@@ -122,7 +128,7 @@ export function TopBar() {
           </a>
         </Button>
       </div>
-      {share && <ShareDialog clientId={doc.id} onClose={() => setShare(false)} />}
+      <AnimatePresence>{share && <ShareDialog key="share" clientId={doc.id} onClose={() => setShare(false)} />}</AnimatePresence>
     </header>
   );
 }
@@ -149,8 +155,8 @@ function ShareDialog({ clientId, onClose }: { clientId: string; onClose: () => v
   };
   const url = sh?.enabled && sh.token ? `${window.location.origin}/studio/v/${sh.token}` : "";
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/60 p-6" role="dialog" aria-modal aria-labelledby="share-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-md rounded-panel border border-line-strong bg-s2 p-6 shadow-2xl">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="fixed inset-0 z-[70] grid place-items-center bg-black/60 p-6" role="dialog" aria-modal aria-labelledby="share-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <motion.div initial={{ y: 10, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 6, scale: 0.98 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-md rounded-panel border border-line-strong bg-s2 p-6 shadow-2xl">
         <h2 id="share-title" className="text-base font-semibold">Share a view-only link</h2>
         <p className="mt-2 text-sm text-fg-2">Clients can browse their app&apos;s pages on every device. They can&apos;t edit, notes stay hidden, and the link always shows the latest version.</p>
         {err && <p className="mt-3 text-sm text-danger">{err}</p>}
@@ -185,8 +191,8 @@ function ShareDialog({ clientId, onClose }: { clientId: string; onClose: () => v
         <div className="mt-6 flex justify-end">
           <Button variant="secondary" onClick={onClose}>Done</Button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

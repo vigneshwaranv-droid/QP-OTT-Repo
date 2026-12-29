@@ -303,6 +303,7 @@
       main.parentElement?.classList.toggle("is-scrolled", main.scrollTop > 40);
     }
     restoreSlides();
+    if (!selectable) screen.querySelectorAll("video").forEach((v) => { v.autoplay = false; v.pause(); }); // previews stay still
     emit({ type: "painted", size: [W, H] });
     return [W, H];
   }

@@ -10,10 +10,12 @@ import { cn } from "../../lib/utils";
 
 const TabsCtx = React.createContext<{ value?: string; group: string }>({ group: "tabs" });
 
-type TabsProps = React.ComponentProps<typeof TabsPrimitive.Root>;
+/** `group` names the highlight, so it can glide between two copies of the same tabs on different pages. */
+type TabsProps = React.ComponentProps<typeof TabsPrimitive.Root> & { group?: string };
 
-export function Tabs({ className, value, defaultValue, onValueChange, ...props }: TabsProps) {
-  const group = React.useId();
+export function Tabs({ className, value, defaultValue, onValueChange, group: groupName, ...props }: TabsProps) {
+  const id = React.useId();
+  const group = groupName ?? id;
   const [inner, setInner] = React.useState(defaultValue);
   const current = value ?? inner;
   return (

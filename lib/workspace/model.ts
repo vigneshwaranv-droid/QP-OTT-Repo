@@ -1,6 +1,6 @@
 /* The Studio workspace model: pages, blocks, flows, styles and notes on a client document.
    Mirrors the rules in site/studio/studio.js so a client edited here opens unchanged in the
-   classic editor, and the other way round. New fields (flows, savedStyles, pageStyles,
+   classic editor, and the other way round. New fields (flows, links, savedStyles, pageStyles,
    page.pageStyle) are ignored by the classic editor and kept when it saves. */
 
 import type { Brand } from "../brand";
@@ -31,6 +31,10 @@ export type Page = {
   [key: string]: unknown;
 };
 export type Flow = { id: string; name: string; pageIds: string[] };
+/** A prototype connection: tapping the page, or one block on it, opens another page. */
+export type Link = { id: string; from: string; block?: string; to: string };
+/** A splash screen's picture or clip: an uploaded file, or a link to one. */
+export type Media = { url: string; type: "image" | "video"; name?: string };
 export type SavedPageStyle = { id: string; name: string; kind: string; chrome?: Page["chrome"]; blocks: { kind: string; styles?: Block["styles"]; [k: string]: unknown }[] };
 
 export type StyleDef = { id: string; name: string; note?: string; preset: Record<string, unknown> };
@@ -49,6 +53,8 @@ export type ContentField = {
   unit?: string;
   group?: string;
   dflt?: unknown;
+  /** one value for every device, whatever the edit scope */
+  shared?: boolean;
   when?: (b: Record<string, unknown>, style?: Record<string, unknown>) => unknown;
 };
 export type ComponentDef = {
@@ -88,6 +94,7 @@ export type WorkDoc = {
   updatedAt?: string;
   updatedBy?: string;
   flows?: Flow[];
+  links?: Link[];
   savedStyles?: Record<string, string[]>;
   pageStyles?: SavedPageStyle[];
   [key: string]: unknown;
@@ -225,7 +232,7 @@ const FLOW_OF: Record<string, string> = {
   home: "Browse", movies: "Browse", shows: "Browse", sports: "Browse", kids: "Browse", search: "Browse", mylist: "Browse",
   detail: "Title", player: "Title",
   settings: "Account", editprofile: "Account", profiles: "Account", plans: "Account", list: "Account",
-  onboarding: "Onboarding", signin: "Onboarding", mobile: "Onboarding", signup: "Onboarding", otp: "Onboarding", pin: "Onboarding", preferences: "Onboarding", languages: "Onboarding",
+  splash: "Onboarding", onboarding: "Onboarding", signin: "Onboarding", mobile: "Onboarding", signup: "Onboarding", otp: "Onboarding", pin: "Onboarding", preferences: "Onboarding", languages: "Onboarding",
 };
 const FLOW_ORDER = ["Browse", "Title", "Account", "Onboarding", "Other"];
 /** The document's flows, or a suggested grouping by page type until someone edits them. */
@@ -256,6 +263,53 @@ export function movePageToFlow(doc: WorkDoc, pageId: string, flowId: string) {
   const to = flows.find((f) => f.id === flowId);
   if (to) to.pageIds.push(pageId);
 }
+/** Moves a page one place up (-1) or down (1) within its flow. */
+export function movePageInFlow(doc: WorkDoc, pageId: string, dir: -1 | 1) {
+  // only pages that still exist count, so a leftover id can't swallow a move
+  const ids = flowOfPage(doc, pageId)?.pageIds ?? [];
+  const f = ensureFlows(doc).find((x) => x.pageIds.includes(pageId));
+  const i = ids.indexOf(pageId), j = i + dir;
+  if (!f || i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  f.pageIds = ids;
+}
+/** Copies a page to just below the original, with the connections that start from it. */
+export function duplicatePage(doc: WorkDoc, pageId: string): Page | null {
+  const at = doc.pages.findIndex((p) => p.id === pageId);
+  if (at < 0) return null;
+  const p = doc.pages[at];
+  const copy: Page = { ...clone(p), id: "p" + uid(), name: uniqueName(doc, p.name + " copy") };
+  const ids = new Map<string, string>();
+  for (const b of copy.blocks) {
+    const id = uid();
+    ids.set(b.id, id);
+    b.id = id;
+  }
+  doc.pages.splice(at + 1, 0, copy);
+  const f = doc.flows?.find((x) => x.pageIds.includes(pageId));
+  if (f) f.pageIds.splice(f.pageIds.indexOf(pageId) + 1, 0, copy.id);
+  const own = linksOf(doc).filter((l) => l.from === pageId);
+  if (own.length) doc.links = [...(doc.links ?? []), ...own.map((l) => ({ ...l, id: "l" + uid(), from: copy.id, ...(l.block ? { block: ids.get(l.block) } : {}) }))];
+  return copy;
+}
+export function removePage(doc: WorkDoc, pageId: string) {
+  doc.pages = doc.pages.filter((p) => p.id !== pageId);
+  for (const f of doc.flows ?? []) f.pageIds = f.pageIds.filter((x) => x !== pageId);
+  if (doc.links) doc.links = doc.links.filter((l) => l.from !== pageId && l.to !== pageId);
+}
+
+// ------------------------------------------------------------------ prototype connections
+/** The connections whose pages and block still exist. */
+export function linksOf(doc: WorkDoc): Link[] {
+  const pages = new Map(doc.pages.map((p) => [p.id, p]));
+  return (doc.links ?? []).filter((l) => pages.has(l.to) && pages.has(l.from) && (!l.block || pages.get(l.from)!.blocks.some((b) => b.id === l.block)));
+}
+/** Connects a page or block to a page. Each one opens a single page, so this replaces its earlier connection. */
+export function setLink(doc: WorkDoc, from: string, block: string | undefined, to: string) {
+  if (from === to) return;
+  doc.links = [...linksOf(doc).filter((l) => l.from !== from || l.block !== block), { id: "l" + uid(), from, ...(block ? { block } : {}), to }];
+}
+
 /** A new page joins the flow of the page it was added from, or its type's usual flow. */
 export function placeNewPage(doc: WorkDoc, page: Page, fromPageId?: string | null) {
   if (!doc.flows?.length) return; // suggested flows pick it up by type

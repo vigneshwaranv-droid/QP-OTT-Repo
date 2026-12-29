@@ -157,6 +157,22 @@ body.is-preview .screen .blk:hover::after { display: none; }
   .pane.left { width: 220px; } .pane.right { width: 260px; }
 }
 
+/* motion for the builder's own controls; the app preview is untouched */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .seg button, .pg, .lib, .lib .add, .ly, .np-blank, .np-items button, .ep-add button, select, input[type="text"] {
+    transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out, transform .15s ease-out;
+  }
+  .btn:active:not(:disabled), .lib:active { transform: scale(.98); }
+  .im-th > button { transition: opacity .15s ease-out; }
+  .toast { transition: opacity .2s ease-out, transform .3s cubic-bezier(.22, 1, .36, 1); }
+  .help { animation: uiFade .2s ease-out; }
+  .help-card { animation: uiPop .28s cubic-bezier(.22, 1, .36, 1); }
+  .new-menu { animation: uiDrop .22s cubic-bezier(.22, 1, .36, 1); }
+}
+@keyframes uiFade { from { opacity: 0; } }
+@keyframes uiPop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes uiDrop { from { opacity: 0; transform: translateY(-6px); } }
+
 /* ================================================================== Part 2: app components */
 .screen { background: var(--qp-color-background-canvas); color: var(--qp-color-text-primary); font-family: var(--qp-type-body-md-family), Inter, sans-serif; font-size: var(--qp-type-body-md-size); line-height: 1.4; }
 .screen .ic { width: var(--qp-size-icon-md); height: var(--qp-size-icon-md); flex: none; }

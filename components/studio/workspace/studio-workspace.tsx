@@ -97,9 +97,10 @@ export function StudioWorkspace({ clientId }: { clientId: string }) {
           </motion.div>
         )}
       </AnimatePresence>
+      <AnimatePresence>
       {conflict && (
-        <div className="absolute inset-0 z-[60] grid place-items-center bg-black/60 p-6" role="dialog" aria-modal aria-labelledby="conflict-title">
-          <div className="w-full max-w-md rounded-panel border border-line-strong bg-s2 p-6 shadow-2xl">
+        <motion.div key="conflict" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="absolute inset-0 z-[60] grid place-items-center bg-black/60 p-6" role="dialog" aria-modal aria-labelledby="conflict-title">
+          <motion.div initial={{ y: 10, scale: 0.98 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-md rounded-panel border border-line-strong bg-s2 p-6 shadow-2xl">
             <h2 id="conflict-title" className="text-base font-semibold">Someone else changed this client</h2>
             <p className="mt-2 text-sm text-fg-2">
               {conflict.doc.updatedBy || "A teammate"} saved changes while you were editing. Load their version, or keep yours and replace theirs.
@@ -108,9 +109,10 @@ export function StudioWorkspace({ clientId }: { clientId: string }) {
               <Button variant="ghost" onClick={() => resolve("theirs")}>Load their version</Button>
               <Button variant="primary" onClick={() => resolve("mine")}>Keep mine</Button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </main>
   );
 }
@@ -131,7 +133,7 @@ function Shell() {
       } else if (mod && e.key.toLowerCase() === "y" && !typing) {
         e.preventDefault();
         redo();
-      } else if ((e.key === "Delete" || e.key === "Backspace") && !typing && selected && !isChrome && page) {
+      } else if ((e.key === "Delete" || e.key === "Backspace") && !typing && ui.view === "design" && selected && !isChrome && page) {
         e.preventDefault();
         const id = selected.id;
         commit((d) => {
@@ -146,7 +148,7 @@ function Shell() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, selected, isChrome, page, commit, select, ui.picker, setUI]);
+  }, [undo, redo, selected, isChrome, page, commit, select, ui.picker, ui.view, setUI]);
 
   return (
     <div className="flex h-full flex-col">
@@ -154,7 +156,7 @@ function Shell() {
       <div className="flex min-h-0 flex-1">
         <LeftPanel />
         <div className="relative min-w-0 flex-1">
-          {ui.view === "sitemap" ? <Sitemap /> : <Canvas />}
+          <div key={ui.view} className="h-full animate-fade-in">{ui.view === "sitemap" ? <Sitemap /> : <Canvas />}</div>
           {ui.view === "design" && <AskAI />}
         </div>
         {ui.view === "design" && <RightPanel />}

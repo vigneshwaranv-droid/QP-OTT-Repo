@@ -361,4 +361,20 @@ pre.code .c { color: #8d93a1; } pre.code .s { color: #8ee8fa; } pre.code .k { co
   .theme-switch .dot { width: 16px; height: 16px; }
   h1 { font-size: 32px; }
 }
+
+/* ---------------------------------------------------------------- motion */
+:root { --site-ease: cubic-bezier(.22, 1, .36, 1); }
+.btn, .icon-btn, .nav-link, .copy, .chip, .search, .search-results a, .theme-switch button, .select select, .table td, .tile .meta {
+  transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out, transform .15s ease-out;
+}
+.btn:active, .icon-btn:active, .theme-switch button:active { transform: scale(.98); }
+.tile { transition: transform .3s var(--site-ease), border-color .2s; }
+.toast { transition: opacity .2s ease-out, transform .3s var(--site-ease); }
+.search-results { animation: drop .2s var(--site-ease); }
+.lightbox { animation: fade .2s ease-out; }
+.lightbox img { animation: pop .3s var(--site-ease); }
+.main.no-rise .page { animation: none; } /* same page repainted in another theme or device: no entrance */
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.98); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

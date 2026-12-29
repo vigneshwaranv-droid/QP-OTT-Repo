@@ -156,7 +156,7 @@ function ClientCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: EASE, delay: Math.min(index + 1, 8) * 0.03 }}
-      className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-s2 transition-colors duration-150 ease-qp hover:border-line-strong hover:bg-s3"
+      className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-s2 transition-[color,background-color,border-color,translate] duration-200 ease-soft hover:-translate-y-0.5 hover:border-line-strong hover:bg-s3"
     >
       <div className="relative grid h-28 place-items-center" style={{ background: primary }}>
         {c.logo ? (

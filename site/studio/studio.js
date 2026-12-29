@@ -132,7 +132,9 @@
   const eff = (b, dev) => ({ ...((K.COMPONENTS[b.kind] || {}).defaults || {}), ...b, ...((b.over && b.over[dev]) || {}) });
   const getVal = (b, key) => eff(b, UI.device)[key];
   function setVal(b, key, val) {
-    if (UI.scope === "all") { b[key] = val; if (b.over) for (const d of Object.keys(b.over)) { delete b.over[d][key]; if (!Object.keys(b.over[d]).length) delete b.over[d]; } return; }
+    const f = ((K.COMPONENTS[b.kind] || {}).content || []).find((c) => c.key === key);
+    // shared fields have one value for every device; so does the first image or video, until a device gets its own
+    if (UI.scope === "all" || (f && (f.shared || (f.type === "media" && !b[key] && !overriddenOn(b, key).length)))) { b[key] = val; if (b.over) for (const d of Object.keys(b.over)) { delete b.over[d][key]; if (!Object.keys(b.over[d]).length) delete b.over[d]; } return; }
     b.over = b.over || {}; b.over[UI.device] = { ...(b.over[UI.device] || {}), [key]: val };
   }
   const overriddenOn = (b, key) => Object.keys(b.over || {}).filter((d) => key in b.over[d]);
@@ -602,6 +604,7 @@
     else if (p.type === "textarea") input = `<textarea data-k="${p.key}" rows="${p.rows || 3}">${esc(val ?? "")}</textarea>`;
     else if (p.type === "text") input = `<input type="text" data-k="${p.key}" value="${esc(val ?? "")}" placeholder="${esc(p.placeholder || "")}">`;
     else if (p.type === "range") input = `<div class="rng"><input type="range" data-k="${p.key}" min="${p.min}" max="${p.max}" step="${p.step || 1}" value="${val}" data-unit="${p.unit || ""}"><output>${val}${p.unit || ""}</output></div>`;
+    else if (p.type === "media") input = `${val && val.url ? `<p class="muted small">${esc(val.name || val.url)}</p>` : ""}<div class="row"><label class="btn ghost sm">${val && val.url ? "Replace" : "Upload image or video"}<input type="file" accept="image/*,video/mp4,video/webm" data-media="${p.key}" hidden></label>${val && val.url ? `<button class="btn ghost sm" data-media-clear="${p.key}">Remove</button>` : ""}</div>`;
     else if (p.type === "navitems") {
       const items = navPages().filter((x) => x.inNav), others = D.pages.filter((x) => !x.inNav);
       input = `<div class="nv-list">${items.map((x, i) => `<div class="nv-row${i >= 5 ? " over" : ""}"><span class="nv-ic">${icon(x.navIcon || R.NAV_ICONS[x.kind] || "grid")}</span><select data-nav-icon="${x.id}" title="Icon">${K.NAV_ICONS.map((n) => `<option ${n === (x.navIcon || R.NAV_ICONS[x.kind] || "grid") ? "selected" : ""}>${n}</option>`).join("")}</select><input type="text" data-nav-name="${x.id}" value="${esc(x.name)}" maxlength="24"><button class="btn icon sm" data-nav-mv="-1" data-pid="${x.id}" ${i ? "" : "disabled"} title="Move up">↑</button><button class="btn icon sm" data-nav-mv="1" data-pid="${x.id}" ${i < items.length - 1 ? "" : "disabled"} title="Move down">↓</button><button class="btn icon sm" data-nav-rm="${x.id}" title="Remove from the menu">×</button></div>`).join("") || `<p class="muted small">No menu items yet.</p>`}</div>
@@ -698,6 +701,7 @@
   function addBlock(kind, at) {
     if (!page()) { const np = { id: "p" + uid(), kind: "custom", name: uniqueName("Page 1"), inNav: false, blocks: [] }; D.pages.push(np); UI.pageId = np.id; }
     const p = page(), b = newBlock(kind), i = at != null ? at : UI.selected ? p.blocks.findIndex((x) => x.id === UI.selected) + 1 : p.blocks.length;
+    if (kind === "splash" && !p.blocks.length) p.chrome = "none"; // a splash covers the app bars
     p.blocks.splice(i, 0, b); UI.selected = b.id; UI.flash = b.id; commit(); refresh();
     requestAnimationFrame(() => { const el = $(`#screen .blk[data-id="${b.id}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(positionOverlay, 400); });
     toast(`${K.COMPONENTS[kind].label} added`);
@@ -710,6 +714,13 @@
     if (a === "dup") { const c2 = { ...clone(p.blocks[i]), id: uid() }; p.blocks.splice(i + 1, 0, c2); UI.selected = c2.id; }
     if (a === "del") { p.blocks.splice(i, 1); UI.selected = (p.blocks[i] || p.blocks[i - 1] || {}).id || null; }
     commit(); refresh();
+  }
+  async function uploadMedia(file, key) {
+    const b = sel(), video = /^video\/(mp4|webm)$/.test(file.type); if (!b) return;
+    if (!video && !/^image\//.test(file.type)) return toast("Choose an image, or an MP4 or WebM video.");
+    if (video && file.size > 2_000_000) return toast("Videos can be up to 2 MB here. For a bigger one, add a link in the new workspace.");
+    try { toast("Uploading…"); const d = video ? { blob: file, type: file.type } : await downscale(file, 1920); const a = await uploadAsset(d.blob, d.type); setVal(b, key, { url: a.url, type: video ? "video" : "image", name: file.name }); commit(); refresh(); toast(video ? "Video added" : "Image added"); }
+    catch (e) { toast(e.message); }
   }
   async function uploadImages(files, target, key = "images", alpha = false) {
     files = [...files].filter((f) => /^image\//.test(f.type)).slice(0, 60); if (!files.length) return toast("Choose image files (JPG, PNG or WebP).");
@@ -811,8 +822,46 @@
     show("present");
     if (!D.pages.length) { if (!VIEW_ONLY) { toast("Add a page first"); location.hash = `#/c/${D.id}`; } else { $("#pPages").innerHTML = ""; $("#pScreen").removeAttribute("style"); $("#pScreen").innerHTML = `<div class="p-empty"><b>Nothing to show yet</b></div>`; } return; }
     const modes = modesAllowed(); if (!modes.includes(UI.pMode)) UI.pMode = D.brand.defaultMode && modes.includes(D.brand.defaultMode) ? D.brand.defaultMode : modes[0];
-    if (!UI.pPage || !D.pages.some((p) => p.id === UI.pPage)) UI.pPage = (D.pages.find((p) => p.inNav) || D.pages[0]).id;
-    renderPresent();
+    if (!UI.pPage || !D.pages.some((p) => p.id === UI.pPage)) UI.pPage = (D.pages.find((p) => splashOf(p) && splashTarget(p)) || D.pages.find((p) => p.inNav) || D.pages[0]).id; // a connected splash opens the app
+    splashOn = null; renderPresent();
+  }
+  /** The page a tap opens: the connection of that block, or of the whole page when no block is given. */
+  function protoTarget(pageId, blockId) {
+    const l = (D.links || []).find((x) => x.from === pageId && (x.block || "") === (blockId || ""));
+    return l && D.pages.some((p) => p.id === l.to) ? l.to : null;
+  }
+  // splash screens: stay for their number of seconds, then open the connected page
+  const splashOf = (p) => p.blocks.find((b) => b.kind === "splash" && !eff(b, UI.pDevice).hidden);
+  const splashTarget = (p) => protoTarget(p.id, splashOf(p).id) || protoTarget(p.id);
+  let splashTimer = 0, splashOn = null; // which splash is being timed, so a repaint doesn't start it again
+  function runSplash(pg) {
+    const b = splashOf(pg), key = b ? [pg.id, UI.pDevice, UI.pMode].join() : null;
+    if (key && key === splashOn) return;
+    clearTimeout(splashTimer); splashOn = key;
+    const to = b && splashTarget(pg); if (!to) return;
+    let started = false;
+    const start = () => {
+      if (started || splashOn !== key) return;
+      started = true; clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => { if (splashOn !== key || UI.view !== "present" || UI.pPage !== pg.id) return; UI.pPage = to; renderPresent(); }, (Number(eff(b, UI.pDevice).seconds) || 3) * 1000);
+    };
+    const v = $("#pScreen .b-splash video");
+    if (v && v.readyState < 2) { v.addEventListener("loadeddata", start, { once: true }); v.addEventListener("error", start, { once: true }); splashTimer = setTimeout(start, 4000); } // a slow video still gets its full time
+    else start();
+  }
+  /** Taps in Preview: app navigation first, then the tapped block's connection, then the page's. */
+  function presentTap(target) {
+    if (!target.closest("#pScreen") || target.closest(".h-progress, .h-dots, .h-thumb")) return;
+    const go = target.closest("[data-go]"), hist = UI.pHist || (UI.pHist = []);
+    let to = null;
+    if (go) {
+      if (go.classList.contains("tb-back")) { while (hist.length && !to) { const id = hist.pop(); if (D.pages.some((p) => p.id === id)) to = id; } }
+      if (to) { UI.pPage = to; renderPresent(); return; } // back along the prototype
+      to = go.dataset.go;
+    } else { const blk = target.closest(".blk[data-id]"); to = (blk && protoTarget(UI.pPage, blk.dataset.id)) || protoTarget(UI.pPage); }
+    if (!to || to === UI.pPage) return;
+    if (!splashOf(D.pages.find((p) => p.id === UI.pPage))) hist.push(UI.pPage); // Back never returns to a splash
+    UI.pPage = to; renderPresent();
   }
   function renderPresent() {
     if (UI.view !== "present" || !D.pages.length) return;
@@ -825,7 +874,11 @@
     const pg = D.pages.find((p) => p.id === UI.pPage);
     const size = paint($("#pScreen"), { pg, device: UI.pDevice, orientation: UI.pDevice === "tablet" ? "landscape" : "portrait", mode: UI.pMode });
     fitTo($("#pStage"), $("#pFrame"), $("#pScreen"), size, "fit", 40);
+    // prototype connections drawn in the workspace's Sitemap
+    $("#pScreen").classList.toggle("has-link", !!protoTarget(pg.id));
+    $$("#pScreen .blk[data-id]").forEach((el) => el.classList.toggle("has-link", !!protoTarget(pg.id, el.dataset.id)));
     const main = $("#pScreen .app-main"); if (main) main.addEventListener("scroll", onAppScroll, { passive: true });
+    runSplash(pg);
   }
 
   // ================================================================== events
@@ -874,13 +927,14 @@
     if (t.dataset.logoClear) { D.brand[t.dataset.logoClear] = null; commit(); renderSetup(); return; }
     if (t.dataset.fsrc) { const k = t.dataset.fsrc, f = D.brand.fonts[k]; D.brand.fonts[k] = t.dataset.v === "google" ? { source: "google", family: f.source === "google" ? f.family : k === "heading" ? "Manrope" : "Inter" } : { ...f, source: "upload" }; commit(); loadFonts(D.brand); renderSetup(); return; }
     // present
-    if (t.dataset.ppage) { UI.pPage = t.dataset.ppage; renderPresent(); return; }
+    if (t.dataset.ppage) { UI.pHist = []; UI.pPage = t.dataset.ppage; splashOn = null; renderPresent(); return; }
     if (t.dataset.pdev) { UI.pDevice = t.dataset.pdev; renderPresent(); return; }
     if (t.dataset.pmode) { UI.pMode = t.dataset.pmode; renderPresent(); return; }
     if (t.id === "pExit") { location.hash = `#/c/${D.id}`; return; }
-    if (UI.view === "present") { const go = e.target.closest("#pScreen [data-go]"); if (go && go.dataset.go) { UI.pPage = go.dataset.go; renderPresent(); } return; }
+    if (UI.view === "present") { presentTap(e.target); return; }
     if (UI.view !== "build") return;
     // builder
+    if (t.dataset.mediaClear) { const b = sel(); if (b) { setVal(b, t.dataset.mediaClear, null); commit(); refresh(); } return; }
     if (t.dataset.device) { UI.device = t.dataset.device; UI.zoom = "fit"; renderCanvas.key = ""; refresh(); return; }
     if (t.id === "oriBtn") { UI.orientation = UI.orientation === "portrait" ? "landscape" : "portrait"; refresh(); return; }
     if (t.closest && t.closest("#appearSeg") && t.dataset.v) { UI.mode = t.dataset.v; refresh(); return; }
@@ -977,6 +1031,7 @@
     if (t.dataset.k && b) { commit(); refresh(); return; }
     if (t.dataset.pageK === "inNav") { page().inNav = t.checked; commit(); refresh(); return; }
     if (t.dataset.pageK === "name") { commit(); refresh(); return; }
+    if (t.dataset.media && t.files.length) { uploadMedia(t.files[0], t.dataset.media); t.value = ""; return; }
     if (t.dataset.upload && t.files.length) { uploadImages(t.files, t.dataset.upload === "library" ? "library" : UI.selected, t.dataset.imgKey || "images", !!t.dataset.alpha); t.value = ""; return; }
     if (t.id === "sheetFile" && t.files[0]) { importSheet(t.files[0]); t.value = ""; }
   });

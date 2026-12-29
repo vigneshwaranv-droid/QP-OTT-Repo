@@ -88,7 +88,7 @@
     const count = (n) => `<span class="count">${n}</span>`;
     $("#sidebar").innerHTML = `
       <div class="nav-group"><div class="nav-title">Start</div>
-        ${link("/", "Overview")}<a class="nav-link" href="builder/">App Builder</a>${link("/changelog", "Changelog")}</div>
+        ${link("/", "Overview")}${link("/changelog", "Changelog")}</div>
       <div class="nav-group"><div class="nav-title">Foundations</div>
         ${FOUNDATION_PAGES.map(([k, l]) => link("/foundations/" + k, l)).join("")}
         ${assetPages().map((p) => link("/components/" + p.slug, p.title, count(p.items.length))).join("")}</div>
@@ -147,8 +147,7 @@
         <h1>One design system for every streaming brand and screen.</h1>
         <p class="lede">Tokens, styles and components behind Quickplay's white-label apps. Pick a brand, appearance and device in the top bar and the whole system — including this site — re-themes from the same source as Figma.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="builder/">Build your app</a>
-          <a class="btn" href="#/components">Browse components</a>
+          <a class="btn primary" href="#/components">Browse components</a>
           <a class="btn" href="#/foundations/color">Foundations</a>
           <a class="btn" href="#/patterns/mobile">Device patterns</a>
           <a class="btn" href="${D.files.repo}" target="_blank" rel="noopener">GitHub ↗</a>
@@ -484,6 +483,7 @@
     else if (parts[0] === "changelog") html = pageChangelog();
     else if (parts[0] === "patterns") { html = pagePatterns(parts[1]); active = "/patterns/" + (parts[1] || "mobile"); if (parts[2] && !keepScroll) after = () => { const el = document.getElementById("p-" + parts[2]); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }; }
     else html = pageOverview(), active = "/";
+    $("#main").classList.toggle("no-rise", !!keepScroll);
     $("#main").innerHTML = html;
     renderSidebar(active);
     $("#sidebar").classList.remove("open");

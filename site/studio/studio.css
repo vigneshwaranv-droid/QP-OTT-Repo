@@ -110,7 +110,7 @@ input[type="password"]:focus, input[type="search"]:focus { border-color: var(--b
 .p-ctrl .seg button { display: inline-flex; align-items: center; gap: 6px; } .p-ctrl svg { width: 15px; height: 15px; }
 .p-stage { flex: 1; min-height: 0; display: flex; padding: 20px; overflow: hidden; }
 .p-stage .frame { margin: auto; }
-#pScreen [data-go] { cursor: pointer; }
+#pScreen [data-go], #pScreen.has-link, #pScreen .has-link { cursor: pointer; }
 .p-foot { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; color: var(--b-faint); font-size: 12px; }
 .p-foot img { width: 16px; height: 16px; }
 .p-foot[hidden] { display: none; }
@@ -1263,3 +1263,13 @@ body.dragging #vBuild .rail button, body.dragging #vBuild .bar { pointer-events:
 .cs-opt.dis { opacity: .35; cursor: default; }
 .cs-grp { padding: 10px 10px 4px; color: #80848b; font: 500 11px Inter, sans-serif; }
 select[aria-expanded="true"] { border-color: rgba(255,255,255,.4) !important; }
+
+/* ---- splash screen: one image or video over the whole screen */
+.app-main:has(> .blk > .b-splash) { padding-top: 0 !important; }
+.app-main > .blk:has(> .b-splash) { height: 100%; padding-top: 0 !important; margin-top: 0 !important; }
+.app-main:has(> .blk > .b-splash) > .app-endpad { display: none; }
+.b-splash { position: relative; height: 100%; overflow: hidden; display: grid; place-items: center; background: var(--qp-color-background-canvas); }
+.b-splash > img, .b-splash > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.b-splash.is-fit > img, .b-splash.is-fit > video { object-fit: contain; }
+.sp-logo { transform: scale(2); }
+.dev-tv .sp-logo { transform: scale(2.6); }

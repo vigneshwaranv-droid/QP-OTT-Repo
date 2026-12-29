@@ -1,5 +1,6 @@
 "use client";
 
+import { startTransition, useOptimistic } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,7 +11,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 const destinations = [
   { href: "/", label: "Design system" },
-  { href: "/builder", label: "App Builder" },
   { href: "/studio", label: "Client Studio" },
 ];
 
@@ -23,7 +23,13 @@ function activeTab(pathname: string) {
 export function PlatformHeader({ context, children }: { context?: string; children?: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const current = activeTab(pathname);
+  // the highlight moves on click, while the next page is still loading
+  const [current, setCurrent] = useOptimistic(activeTab(pathname));
+  const go = (href: string) =>
+    startTransition(() => {
+      setCurrent(href);
+      router.push(href);
+    });
 
   return (
     <header className="relative z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-canvas px-4 sm:px-6">
@@ -35,7 +41,7 @@ export function PlatformHeader({ context, children }: { context?: string; childr
         <span className="hidden text-sm font-medium sm:inline">QP OTT</span>
       </Link>
 
-      <Tabs value={current} onValueChange={(href) => router.push(href)} className="min-w-0">
+      <Tabs group="platform-nav" value={current} onValueChange={go} className="min-w-0">
         <TabsList aria-label="Main navigation">
           {destinations.map((d) => (
             <TabsTrigger key={d.href} value={d.href} onMouseEnter={() => router.prefetch(d.href)}>
@@ -57,7 +63,7 @@ export function PlatformHeader({ context, children }: { context?: string; childr
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             {destinations.map((d) => (
-              <DropdownMenuItem key={d.href} onSelect={() => router.push(d.href)}>
+              <DropdownMenuItem key={d.href} onSelect={() => go(d.href)}>
                 {d.label}
               </DropdownMenuItem>
             ))}

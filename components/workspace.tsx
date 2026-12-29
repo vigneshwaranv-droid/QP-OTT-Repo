@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { LinearProgress } from "@mui/material";
@@ -20,6 +20,7 @@ type FrameNav = { type: "qp-studio-nav"; to: "clients" | "brand" | "login"; id?:
 export function Workspace({ title, legacyPath, token, hash = "" }: WorkspaceProps) {
   const router = useRouter();
   const [loaded, setLoaded] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
 
   // the embedded studio asks us to move between the React screens (clients, brand setup)
   useEffect(() => {
@@ -35,13 +36,14 @@ export function Workspace({ title, legacyPath, token, hash = "" }: WorkspaceProp
   const base = token ? `${legacyPath}?viewToken=${encodeURIComponent(token)}` : legacyPath;
   const frameUrl = `${base}${hash}`;
 
+  // the server-rendered iframe can finish loading before React attaches onLoad; pick it up either way
+  useEffect(() => {
+    const d = frame.current?.contentDocument;
+    if (d?.readyState === "complete" && d.URL !== "about:blank") setLoaded(true);
+  }, [frameUrl]);
+
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="flex h-dvh min-h-[420px] flex-col bg-canvas"
-    >
+    <main className="flex h-dvh min-h-[420px] flex-col bg-canvas">
       <PlatformHeader context={token ? title : undefined} />
       <section aria-label={title} className="relative min-h-0 flex-1 overflow-hidden bg-canvas">
         <AnimatePresence>
@@ -61,6 +63,7 @@ export function Workspace({ title, legacyPath, token, hash = "" }: WorkspaceProp
         </AnimatePresence>
         <iframe
           key={frameUrl}
+          ref={frame}
           title={title}
           src={frameUrl}
           onLoad={() => setLoaded(true)}
@@ -68,6 +71,6 @@ export function Workspace({ title, legacyPath, token, hash = "" }: WorkspaceProp
           allow="clipboard-read; clipboard-write"
         />
       </section>
-    </motion.main>
+    </main>
   );
 }
