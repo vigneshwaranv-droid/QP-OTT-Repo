@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Screen</title>
+<!-- One app screen for the React Studio workspace (see lib/studio/screen-host.ts). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/qp-tokens.css?v=1.17.0">
+<link rel="stylesheet" href="/studio/base.css?v=1.17.0">
+<link rel="stylesheet" href="/studio/studio.css?v=1.17.0">
+<link rel="stylesheet" href="/studio/title.css?v=1.17.0">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent !important; }
+  body { display: block; }
+  /* the parent page draws the device frame and scales the iframe */
+  #screen.screen { position: relative; box-shadow: none !important; border-radius: 0 !important; transform: none; }
+  .screen .app-main { scrollbar-width: none; }
+  .screen .app-main::-webkit-scrollbar { display: none; }
+  .screen .blk.is-sel:hover::after { display: none; }
+</style>
+</head>
+<body>
+<div id="screen" class="screen"></div>
+<script src="/studio/render.js?v=1.17.0"></script>
+<script src="/studio/title-detail.js?v=1.17.0"></script>
+<script src="/studio/catalog.js?v=1.17.0"></script>
+<script src="/studio/title-catalog.js?v=1.17.0"></script>
+<script src="/studio/screen-host.js?v=1.17.0"></script>
+</body>
+</html>
